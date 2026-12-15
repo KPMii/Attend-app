@@ -61,11 +61,12 @@ export default function StudentCouncilHome() {
           <Text style={styles.sectionLabel}>Attendance</Text>
           <TouchableOpacity
             style={styles.startCard}
-            onPress={() => router.push("/student/scanner/QRScanner")}
+            onPress={() => router.push("/student/qrcode")}
           >
-            <Text style={styles.startTitle}>Start Attendance</Text>
+            <Text style={styles.startTitle}>Show My QR Code</Text>
             <Text style={styles.startSub}>
-              Scan your faculty's QR code to record your attendance.
+              Let your instructor scan your personal QR to record your
+              attendance.
             </Text>
           </TouchableOpacity>
 

@@ -14,15 +14,14 @@ export default function StudentLayout() {
     if (loading || hasRedirected.current) return;
     if (!role) return;
 
-    // Student council officers are still students, so they may use the
-    // QR scanner to record their own attendance in class & event sessions.
-    const isScannerRoute =
-      pathname === "/student/scanner/QRScanner" ||
-      pathname === "/student/debug-scan";
+    // Student council officers are still students, so they may open their
+    // personal QR code to have their own attendance scanned in class & events.
+    const isStudentPassRoute =
+      pathname === "/student/qrcode" || pathname === "/student/debug-scan";
 
     if (
       role !== "student" &&
-      !(role === "student_council_officer" && isScannerRoute)
+      !(role === "student_council_officer" && isStudentPassRoute)
     ) {
       hasRedirected.current = true;
       if (role === "student_council_officer") {

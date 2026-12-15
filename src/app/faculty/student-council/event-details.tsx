@@ -1,7 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import * as Print from "expo-print";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -127,12 +125,6 @@ export default function EventDetails() {
     await shareExcel(html, `event_attendance_${Date.now()}`);
   };
 
-  const handleExportPdf = async () => {
-    const html = buildEventHtml(rows, eventInfo);
-    const { uri } = await Print.printToFileAsync({ html });
-    if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
-  };
-
   const presentCount = rows.filter((r) => r.status === "present").length;
   const lateCount = rows.filter((r) => r.status === "late").length;
 
@@ -173,12 +165,12 @@ export default function EventDetails() {
           style={styles.resumeBtn}
           onPress={() =>
             router.push({
-              pathname: "/faculty/qrgenerator",
-              params: { resume: id },
+              pathname: "/faculty/scanner",
+              params: { sessionId: id },
             })
           }
         >
-          <Text style={styles.resumeBtnText}>🔄 Resume / Continue Session</Text>
+          <Text style={styles.resumeBtnText}>🔄 Resume Scan</Text>
         </TouchableOpacity>
 
         <View style={styles.exportRow}>
@@ -190,9 +182,6 @@ export default function EventDetails() {
             onPress={handleExportExcel}
           >
             <Text style={styles.exportBtnText}>📊 Excel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.exportBtn} onPress={handleExportPdf}>
-            <Text style={styles.exportBtnText}>📑 PDF</Text>
           </TouchableOpacity>
         </View>
 
@@ -216,78 +205,6 @@ export default function EventDetails() {
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-/**
- * Build the HTML for the PDF export — matches the report generator layout
- * with the dark-themed header and attendance table.
- */
-function buildEventHtml(
-  rows: Row[],
-  eventInfo: { eventName: string; room: string; createdAt: string } | null,
-): string {
-  const statusColor: Record<string, string> = {
-    present: "#2e7d32",
-    late: "#e65100",
-    absent: "#c62828",
-  };
-
-  const presentCount = rows.filter((r) => r.status === "present").length;
-  const lateCount = rows.filter((r) => r.status === "late").length;
-
-  const rowsHtml = rows
-    .map(
-      (r) => `
-    <tr>
-      <td>${r.full_name}</td>
-      <td>${r.school_id_no ?? "—"}</td>
-      <td style="text-align:center; color:${statusColor[r.status] ?? "#666"}; font-weight:bold; text-transform:capitalize;">
-        ${r.status}
-      </td>
-      <td style="text-align:center; color:#666;">
-        ${r.scannedAt ? new Date(r.scannedAt).toLocaleTimeString() : "—"}
-      </td>
-    </tr>`,
-    )
-    .join("");
-
-  const title = eventInfo?.eventName ?? "Event";
-  const subtitle = eventInfo?.room ?? "—";
-  const date = eventInfo?.createdAt ?? new Date().toISOString();
-
-  return `
-    <html>
-      <head><meta charset="utf-8" /><style>
-        body { font-family: Helvetica, Arial, sans-serif; padding: 32px; color: #222; }
-        h1 { font-size: 20px; margin-bottom: 4px; }
-        .meta { color: #666; font-size: 13px; margin-bottom: 16px; }
-        .summary { display: flex; gap: 24px; margin-bottom: 24px; }
-        .summary-box { text-align: center; }
-        .summary-num { font-size: 22px; font-weight: bold; }
-        .summary-label { font-size: 11px; color: #666; text-transform: uppercase; }
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; background: #f5f5f5; padding: 8px; font-size: 12px; text-transform: uppercase; color: #666; }
-        td { padding: 8px; border-bottom: 1px solid #eee; font-size: 13px; }
-      </style></head>
-      <body>
-        <h1>${title} — ${subtitle}</h1>
-        <div class="meta">${new Date(date).toLocaleString()}</div>
-        <div class="summary">
-          <div class="summary-box"><div class="summary-num" style="color:#2e7d32;">${presentCount}</div><div class="summary-label">Present</div></div>
-          <div class="summary-box"><div class="summary-num" style="color:#e65100;">${lateCount}</div><div class="summary-label">Late</div></div>
-          <div class="summary-box"><div class="summary-num" style="color:#666;">${rows.length}</div><div class="summary-label">Total Scanned</div></div>
-        </div>
-        <table>
-          <thead><tr>
-            <th>Student</th><th>School ID</th>
-            <th style="text-align:center;">Status</th>
-            <th style="text-align:center;">Time Scanned</th>
-          </tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </body>
-    </html>
-  `;
 }
 
 const styles = StyleSheet.create({

@@ -92,11 +92,11 @@ export default function StudentHome() {
           <Text style={styles.sectionLabel}>Attendance</Text>
           <TouchableOpacity
             style={styles.startCard}
-            onPress={() => router.push("/student/scanner/QRScanner")}
+            onPress={() => router.push("/student/qrcode")}
           >
-            <Text style={styles.startTitle}>Scan Attendance QR</Text>
+            <Text style={styles.startTitle}>Show My QR Code</Text>
             <Text style={styles.startSub}>
-              Scan the QR code shown by your instructor to record your
+              Let your instructor scan your personal QR code to record your
               attendance
             </Text>
           </TouchableOpacity>

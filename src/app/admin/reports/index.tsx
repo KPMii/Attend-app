@@ -1,5 +1,3 @@
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -16,15 +14,12 @@ import { supabase } from "../../../lib/supabase";
 
 type Section = { id: string; name: string };
 type SessionRow = { id: string; subject: string; created_at: string };
-type ExportFormat = "pdf" | "csv";
 
 export default function Reports() {
   const [sections, setSections] = useState<Section[]>([]);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
     null,
   );
-
-  const [exportFormat, setExportFormat] = useState<ExportFormat>("pdf");
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
@@ -114,25 +109,14 @@ export default function Reports() {
         return;
       }
 
-      if (exportFormat === "csv") {
-        const csv = buildSingleCsv(data.rows);
-        await shareCsv(
-          csv,
-          `attendance_${data.sectionName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}`,
-        );
-      } else {
-        const html = buildSingleSessionHtml({
-          sectionName: data.sectionName,
-          subject: data.subject,
-          sessionDate: data.sessionDate,
-          rows: data.rows,
-        });
-        const { uri } = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
-      }
+      const csv = buildSingleCsv(data.rows);
+      await shareCsv(
+        csv,
+        `attendance_${data.sectionName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}`,
+      );
 
       logAction("session_created", {
-        description: `Generated ${exportFormat.toUpperCase()} single-session report`,
+        description: "Generated CSV single-session report",
       });
     } catch (err) {
       console.error("Report generation error:", err);
@@ -204,42 +188,6 @@ export default function Reports() {
           </View>
         )}
 
-        <Text style={styles.label}>Export Format</Text>
-        <View style={styles.formatToggleRow}>
-          <TouchableOpacity
-            style={[
-              styles.formatToggle,
-              exportFormat === "pdf" && styles.formatToggleActive,
-            ]}
-            onPress={() => setExportFormat("pdf")}
-          >
-            <Text
-              style={[
-                styles.formatToggleText,
-                exportFormat === "pdf" && styles.formatToggleTextActive,
-              ]}
-            >
-              PDF
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.formatToggle,
-              exportFormat === "csv" && styles.formatToggleActive,
-            ]}
-            onPress={() => setExportFormat("csv")}
-          >
-            <Text
-              style={[
-                styles.formatToggleText,
-                exportFormat === "csv" && styles.formatToggleTextActive,
-              ]}
-            >
-              Excel (CSV)
-            </Text>
-          </TouchableOpacity>
-        </View>
-
         {error && <Text style={styles.errorText}>{error}</Text>}
 
         <TouchableOpacity
@@ -248,91 +196,12 @@ export default function Reports() {
           disabled={generating}
         >
           <Text style={styles.generateBtnText}>
-            {generating
-              ? "Generating..."
-              : `Generate ${exportFormat === "pdf" ? "PDF" : "CSV"} Report`}
+            {generating ? "Generating..." : "Generate CSV Report"}
           </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-function buildSingleSessionHtml({
-  sectionName,
-  subject,
-  sessionDate,
-  rows,
-}: {
-  sectionName: string;
-  subject: string;
-  sessionDate: string;
-  rows: {
-    name: string;
-    schoolId: string;
-    status: string;
-    scannedAt: string | null;
-  }[];
-}) {
-  const statusColor: Record<string, string> = {
-    present: "#2e7d32",
-    late: "#e65100",
-    absent: "#c62828",
-  };
-
-  const presentCount = rows.filter((r) => r.status === "present").length;
-  const lateCount = rows.filter((r) => r.status === "late").length;
-  const absentCount = rows.filter((r) => r.status === "absent").length;
-
-  const rowsHtml = rows
-    .map(
-      (r) => `
-    <tr>
-      <td>${r.name}</td>
-      <td>${r.schoolId}</td>
-      <td style="text-align:center; color:${statusColor[r.status]}; font-weight:bold; text-transform:capitalize;">
-        ${r.status}
-      </td>
-      <td style="text-align:center; color:#666;">
-        ${r.scannedAt ? new Date(r.scannedAt).toLocaleTimeString() : "—"}
-      </td>
-    </tr>`,
-    )
-    .join("");
-
-  return `
-    <html>
-      <head><meta charset="utf-8" /><style>
-        body { font-family: Helvetica, Arial, sans-serif; padding: 32px; color: #222; }
-        h1 { font-size: 20px; margin-bottom: 4px; }
-        .meta { color: #666; font-size: 13px; margin-bottom: 16px; }
-        .summary { display: flex; gap: 24px; margin-bottom: 24px; }
-        .summary-box { text-align: center; }
-        .summary-num { font-size: 22px; font-weight: bold; }
-        .summary-label { font-size: 11px; color: #666; text-transform: uppercase; }
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; background: #f5f5f5; padding: 8px; font-size: 12px; text-transform: uppercase; color: #666; }
-        td { padding: 8px; border-bottom: 1px solid #eee; font-size: 13px; }
-      </style></head>
-      <body>
-        <h1>${subject} — ${sectionName}</h1>
-        <div class="meta">${new Date(sessionDate).toLocaleString()}</div>
-        <div class="summary">
-          <div class="summary-box"><div class="summary-num" style="color:#2e7d32;">${presentCount}</div><div class="summary-label">Present</div></div>
-          <div class="summary-box"><div class="summary-num" style="color:#e65100;">${lateCount}</div><div class="summary-label">Late</div></div>
-          <div class="summary-box"><div class="summary-num" style="color:#c62828;">${absentCount}</div><div class="summary-label">Absent</div></div>
-        </div>
-        <table>
-          <thead><tr>
-            <th>Student</th><th>School ID</th>
-            <th style="text-align:center;">Status</th>
-            <th style="text-align:center;">Time Scanned</th>
-          </tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </body>
-    </html>
-  `;
 }
 
 const styles = StyleSheet.create({

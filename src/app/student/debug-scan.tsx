@@ -10,30 +10,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { markSynced, saveAttendance } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
 
-type SessionPayload = {
-  id: string;
-  subject: string;
-  room: string;
-  facultyId: string;
-  token: string;
-  createdAt: string;
-  expiresAt: string;
-  role: "faculty";
-  signature: string;
-  lateThresholdMinutes: number;
-};
-
-function checkIfLate(session: SessionPayload): boolean {
-  const scannedAt = Date.now();
-  const sessionStart = new Date(session.createdAt).getTime();
-  const thresholdMs = session.lateThresholdMinutes * 60 * 1000;
-  return scannedAt - sessionStart > thresholdMs;
-}
-
 export default function DebugScan() {
+  const [sessionId, setSessionId] = useState("");
   const [qrData, setQrData] = useState("");
   const [log, setLog] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,76 +23,51 @@ export default function DebugScan() {
   const handleTestScan = async () => {
     setLog([]);
     setLoading(true);
-    addLog("🔍 Parsing QR data...");
+    addLog("🔍 Parsing student QR data...");
 
     try {
-      const session: SessionPayload = JSON.parse(qrData);
-      addLog(`✅ Parsed session: ${session.id}`);
-
-      addLog("🔐 Verifying signature server-side...");
-      if (new Date(session.expiresAt).getTime() < Date.now()) {
-        addLog("Session has expired");
-        setLoading(false);
-        return;
+      const student = JSON.parse(qrData);
+      if (!student || typeof student !== "object" || !student.studentId) {
+        throw new Error("Not a student QR payload (missing studentId)");
       }
-      addLog("Session not expired");
+      addLog(`✅ Parsed student: ${student.studentId}`);
+      addLog(`Session: ${sessionId.trim()}`);
 
-      addLog("Checking logged-in user...");
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        addLog("Not logged in. log in as a student first");
-        setLoading(false);
-        return;
-      }
-      addLog(`Logged in as: ${user.id}`);
-
-      const isLate = checkIfLate(session);
-      addLog(isLate ? "Status: LATE" : "Status: PRESENT");
-
-      const attendanceId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      addLog("☁️ Verifying + recording via verify-student...");
+      const attendanceId = `att_${Date.now()}_${Math.random()
+        .toString(36)
+        .slice(2, 6)}`;
       const scannedAt = new Date().toISOString();
 
-      addLog("Saving locally (offline-first)...");
-      await saveAttendance({
-        id: attendanceId,
-        session_id: session.id,
-        student_id: user.id,
-        scanned_at: scannedAt,
-        status: isLate ? "late" : "present",
-        token_used: session.token,
-        payload: qrData,
-      });
-      addLog("✅ Saved to local SQLite");
-
-      addLog("☁️ Verifying + syncing via verify-session...");
-      try {
-        const { data: res, error: fnError } = await supabase.functions.invoke(
-          "verify-session",
-          {
-            body: {
-              session,
-              attendance: {
-                id: attendanceId,
-                session_id: session.id,
-                scanned_at: scannedAt,
-              },
+      const { data: res, error: fnError } = await supabase.functions.invoke(
+        "verify-student",
+        {
+          body: {
+            student,
+            sessionId: sessionId.trim(),
+            attendance: {
+              id: attendanceId,
+              session_id: sessionId.trim(),
+              scanned_at: scannedAt,
             },
           },
-        );
-        if (fnError) throw fnError;
-        const result = typeof res === "string" ? JSON.parse(res) : res;
-        if (result && result.valid === false) {
-          throw new Error(`Rejected: ${result.reason}`);
-        }
-        await markSynced("attendance", attendanceId);
-        addLog("Synced to Supabase successfully!");
-      } catch (syncErr: any) {
-        addLog(`Sync failed (queued for later): ${syncErr.message ?? syncErr}`);
-      }
+        },
+      );
+      if (fnError) throw fnError;
 
-      addLog("🎉 Test scan complete!");
+      const result = typeof res === "string" ? JSON.parse(res) : res;
+      if (result?.valid === false) {
+        addLog(`❌ Rejected: ${result.reason}`);
+      } else if (result?.valid === true) {
+        if (result.duplicate) {
+          addLog(`⚠️ Duplicate — already recorded (${result.attendance_id})`);
+        } else {
+          addLog(`✅ Recorded — status: ${result.status}`);
+          addLog(`Attendance ID: ${result.attendance_id}`);
+        }
+      } else {
+        addLog(`Unexpected response: ${JSON.stringify(result)}`);
+      }
     } catch (err: any) {
       addLog(`Error: ${err.message ?? "Invalid JSON or unexpected error"}`);
     } finally {
@@ -127,13 +82,23 @@ export default function DebugScan() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>🧪 Debug Scan</Text>
         <Text style={styles.subtitle}>
-          Paste the QR payload JSON from the faculty generator to simulate a
-          scan
+          Simulate a teacher scan: enter a session ID you own and paste a
+          student's personal QR payload. Calls verify-student.
         </Text>
 
         <TextInput
+          style={styles.input}
+          placeholder="Session ID (e.g. sess_...)"
+          placeholderTextColor="rgba(255,255,255,0.25)"
+          value={sessionId}
+          onChangeText={setSessionId}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+
+        <TextInput
           style={styles.textArea}
-          placeholder='{"id":"sess_...", "subject":"Math", ...}'
+          placeholder='{"studentId":"...","signature":"...", ...}'
           placeholderTextColor="rgba(255,255,255,0.25)"
           value={qrData}
           onChangeText={setQrData}
@@ -144,13 +109,14 @@ export default function DebugScan() {
         <TouchableOpacity
           style={[
             styles.button,
-            (!qrData.trim() || loading) && styles.buttonDisabled,
+            (!sessionId.trim() || !qrData.trim() || loading) &&
+              styles.buttonDisabled,
           ]}
           onPress={handleTestScan}
-          disabled={!qrData.trim() || loading}
+          disabled={!sessionId.trim() || !qrData.trim() || loading}
         >
           <Text style={styles.buttonText}>
-            {loading ? "Running..." : "Simulate Scan"}
+            {loading ? "Running..." : "Simulate Teacher Scan"}
           </Text>
         </TouchableOpacity>
 
@@ -173,6 +139,17 @@ const styles = StyleSheet.create({
   scroll: { padding: 24, gap: 12 },
   title: { color: "#fff", fontSize: 24, fontWeight: "800" },
   subtitle: { color: "rgba(255,255,255,0.5)", fontSize: 13, marginBottom: 12 },
+  input: {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: "#fff",
+    fontSize: 14,
+    fontFamily: "monospace",
+  },
   textArea: {
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,

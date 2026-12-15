@@ -6,10 +6,8 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
-import { generateSessionPdf } from "../../../lib/reportGenerator";
 import { supabase } from "../../../lib/supabase";
 
 type SessionRow = { id: string; created_at: string; room: string };
@@ -20,7 +18,6 @@ export default function AdminSubjectDetail() {
   const [subjectName, setSubjectName] = useState("");
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [generatingId, setGeneratingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -48,18 +45,6 @@ export default function AdminSubjectDetail() {
     setLoading(false);
   };
 
-  const handleGeneratePdf = async (sessionId: string) => {
-    if (generatingId) return;
-    setGeneratingId(sessionId);
-    try {
-      await generateSessionPdf(sessionId);
-    } catch (err) {
-      console.error("PDF generation error:", err);
-    } finally {
-      setGeneratingId(null);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: subjectName || "Subject" }} />
@@ -75,24 +60,14 @@ export default function AdminSubjectDetail() {
         ) : (
           sessions.map((s) => (
             <View key={s.id} style={styles.sessionRow}>
-              <View>
-                <Text style={styles.sessionDate}>
-                  {new Date(s.created_at).toLocaleDateString(undefined, {
-                    weekday: "short",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </Text>
-                <Text style={styles.sessionRoom}>{s.room}</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => handleGeneratePdf(s.id)}
-                disabled={generatingId === s.id}
-              >
-                <Text style={styles.pdfLink}>
-                  {generatingId === s.id ? "Generating..." : "📄 PDF"}
-                </Text>
-              </TouchableOpacity>
+              <Text style={styles.sessionDate}>
+                {new Date(s.created_at).toLocaleDateString(undefined, {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </Text>
+              <Text style={styles.sessionRoom}>{s.room}</Text>
             </View>
           ))
         )}
@@ -141,12 +116,6 @@ const styles = StyleSheet.create({
   sessionRoom: {
     color: "#85899B",
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
-  },
-  pdfLink: {
-    color: "#305CDE",
-    fontSize: 12,
-    fontWeight: "700",
     fontFamily: "Inter_400Regular",
   },
   empty: {
