@@ -12,6 +12,8 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 export default function FacultyHome() {
   const [showName, setShowName] = useState("Guest");
@@ -21,8 +23,10 @@ export default function FacultyHome() {
   const role = useAuthStore((s) => s.role);
   const isStudentCouncil = role === "student_council_officer";
 
-  const handleLogout = async () => {
-    await logoutAndRedirect();
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
+
+  const handleLogout = () => {
+    exit.show();
   };
 
   const loadName = async () => {
@@ -162,6 +166,17 @@ export default function FacultyHome() {
           <Text></Text>
         </View>
       </View>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out and returned to the role selection screen."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }
@@ -185,7 +200,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: BLUE,
     paddingHorizontal: 24,
-    paddingTop: 48,
+    paddingTop: 90,
   },
   bottomBox: {
     backgroundColor: BLUE,

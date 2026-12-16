@@ -13,6 +13,8 @@ import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
 import { logoutAndRedirect } from "../../lib/navigation";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
@@ -25,6 +27,8 @@ export default function StudentSettings() {
   const fullName = useAuthStore((s) => s.fullName);
   const role = useAuthStore((s) => s.role);
   const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -71,10 +75,21 @@ export default function StudentSettings() {
           <ChangePasswordForm />
         </View>
 
-        <TouchableOpacity style={styles.logoutBtn} onPress={logoutAndRedirect}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={exit.show}>
           <Text style={styles.logoutBtnText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }

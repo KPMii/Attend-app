@@ -12,6 +12,8 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../lib/supabase";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 export default function AdminHome() {
   const router = useRouter();
@@ -57,10 +59,16 @@ export default function AdminHome() {
     });
   };
 
-  useFocusEffect(useCallback(() => {loadStats()}, []))
+  useFocusEffect(
+    useCallback(() => {
+      loadStats();
+    }, []),
+  );
 
-  const handleLogout = async () => {
-    await logoutAndRedirect();
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
+
+  const handleLogout = () => {
+    exit.show();
   };
 
   const menuItems = [
@@ -114,16 +122,7 @@ export default function AdminHome() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.header}>
-          <View style={styles.logoContainer}>
-            <View style={styles.logoIconContainer}>
-              <Image
-                style={styles.Logo}
-                source={require("../assets/logo.png")}
-              />
-            </View>
-          </View>
-        </View>
+        <View style={styles.header}></View>
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>Admin Panel</Text>
@@ -251,6 +250,17 @@ export default function AdminHome() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out and returned to the role selection screen."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }
@@ -266,8 +276,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    marginTop: 30,
-    height: 74,
+    height: 42,
     paddingHorizontal: 28,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
@@ -278,26 +287,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
 
-  logoContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-  },
-
-  logoIconContainer: {
-    width: 30,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  Logo: {
-    marginLeft: 16,
-    width: 48,
-    height: 48,
-  },
-
   titleContainer: {
+    marginTop: 22,
     paddingHorizontal: 28,
     paddingTop: 18,
     paddingBottom: 31,
@@ -311,7 +302,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    marginTop: 5,
+    marginTop: 1,
     fontSize: 15,
     color: "#626575",
     fontFamily: "Inter_400Regular",

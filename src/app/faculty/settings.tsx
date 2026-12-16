@@ -13,6 +13,8 @@ import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
 import { logoutAndRedirect } from "../../lib/navigation";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -28,6 +30,8 @@ export default function FacultySettings() {
     s.role === "student_council_officer" ? "Student Council" : s.role,
   );
   const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -84,12 +88,23 @@ export default function FacultySettings() {
           <TouchableOpacity
             style={styles.logoutButton}
             activeOpacity={0.75}
-            onPress={logoutAndRedirect}
+            onPress={exit.show}
           >
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }

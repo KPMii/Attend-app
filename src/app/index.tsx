@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import {
+  BackHandler,
   Image,
   SafeAreaView,
   StatusBar,
@@ -9,9 +10,16 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
+import { ExitConfirmationDialog } from "../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../lib/useExitConfirmation";
 
 export default function RoleSelect() {
   const router = useRouter();
+  const exit = useExitConfirmation({
+    onConfirm: () => {
+      BackHandler.exitApp();
+    },
+  });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -48,6 +56,17 @@ export default function RoleSelect() {
           <Text style={styles.cardText}>Faculty</Text>
         </TouchableOpacity>
       </View>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Exit app?"
+        message="Are you sure you want to quit Attend?"
+        confirmLabel="Exit"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }

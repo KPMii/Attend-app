@@ -12,16 +12,19 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../../stores/authStore";
 import { logoutAndRedirect } from "../../lib/navigation";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 export default function StudentHome() {
   const [showName, setShowName] = useState("Guest");
 
   const router = useRouter();
-  const role = useAuthStore((s) => s.role);
   const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
 
-  const handleLogout = async () => {
-    await logoutAndRedirect();
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
+
+  const handleLogout = () => {
+    exit.show();
   };
 
   const loadName = async () => {
@@ -70,13 +73,6 @@ export default function StudentHome() {
         <StatusBar barStyle="light-content" />
 
         <View style={styles.header}>
-          <View style={styles.logoBox}>
-            <Image
-              source={require("../assets/logo.png")}
-              style={styles.logoEmoji}
-            />
-          </View>
-
           <Text style={styles.headerTitle}>Student Home</Text>
 
           <View style={styles.greetingCard}>
@@ -123,6 +119,17 @@ export default function StudentHome() {
           <Text></Text>
         </View>
       </View>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out and returned to the role selection screen."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }
@@ -152,30 +159,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 48,
   },
-  logoBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: WHITE,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-    marginBottom: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  logoEmoji: {
-    width: 38,
-    height: 38,
-  },
   headerTitle: {
     color: WHITE,
     fontSize: 26,
     fontWeight: "800",
     textAlign: "center",
+    marginTop: 52,
     marginBottom: 20,
   },
   greetingCard: {

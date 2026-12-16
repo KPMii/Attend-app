@@ -17,6 +17,8 @@ import {
 import { useAuthStore } from "../../../stores/authStore";
 import { LazyCameraView } from "../../components/lazyCamera";
 import { logAction } from "../../lib/audit";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import {
   findAttendance,
   getLocalSession,
@@ -269,6 +271,8 @@ export default function FacultyScanner() {
       router.replace("/faculty");
     }
   }, [router]);
+
+  const exit = useExitConfirmation({ onConfirm: goBack });
 
   const handleScanned = useCallback(
     async ({ data }: { data: string }) => {
@@ -579,6 +583,16 @@ export default function FacultyScanner() {
             </View>
           </Modal>
         )}
+
+        <ExitConfirmationDialog
+          visible={exit.visible}
+          title="Leave scanner?"
+          message="Scanning will stop for this session. You can resume by opening the session again."
+          confirmLabel="Leave"
+          cancelLabel="Stay"
+          onConfirm={exit.confirm}
+          onCancel={exit.hide}
+        />
       </View>
     );
   }
@@ -614,7 +628,7 @@ export default function FacultyScanner() {
           <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
             <SafeAreaView style={styles.overlaySafe} pointerEvents="box-none">
               <View style={styles.topBar}>
-                <TouchableOpacity style={styles.backBtn} onPress={goBack}>
+                <TouchableOpacity style={styles.backBtn} onPress={exit.show}>
                   <Text style={styles.backText}>‹</Text>
                 </TouchableOpacity>
                 <View style={styles.titleWrap}>
@@ -680,7 +694,7 @@ export default function FacultyScanner() {
                   </View>
                 )}
 
-                <TouchableOpacity style={styles.doneBtn} onPress={goBack}>
+                <TouchableOpacity style={styles.doneBtn} onPress={exit.show}>
                   <Text style={styles.doneText}>Done</Text>
                 </TouchableOpacity>
               </View>
@@ -688,6 +702,16 @@ export default function FacultyScanner() {
           </View>
         </>
       )}
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Leave scanner?"
+        message="Scanning will stop for this session. You can resume by opening the session again."
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </View>
   );
 }
@@ -766,6 +790,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
     paddingTop: 8,
+    marginTop: 42,
   },
   backBtn: {
     width: 40,
@@ -869,6 +894,3 @@ const styles = StyleSheet.create({
   },
   doneText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
 });
-
-
-

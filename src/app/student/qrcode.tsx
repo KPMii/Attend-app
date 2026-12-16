@@ -13,6 +13,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../../stores/authStore";
 import { LazyQRCode } from "../../components/lazyQRCode";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { supabase } from "../../lib/supabase";
 
 const { width } = Dimensions.get("window");
@@ -162,6 +164,8 @@ export default function StudentQrCode() {
     }
   };
 
+  const exit = useExitConfirmation({ onConfirm: handleBack });
+
   const displayName = payload?.fullName || cachedName || "Student";
   const displayIdNo = payload?.schoolIdNo || cachedIdNo || "—";
 
@@ -171,7 +175,7 @@ export default function StudentQrCode() {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
+        <TouchableOpacity onPress={exit.show} style={styles.backBtn}>
           <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My QR Code</Text>
@@ -207,26 +211,6 @@ export default function StudentQrCode() {
 
           <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.idNo}>Student ID: {displayIdNo}</Text>
-
-          {status === "ready" && (
-            <View
-              style={[
-                styles.statusPill,
-                offline ? styles.statusPillOffline : styles.statusPillOnline,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.statusText,
-                  { color: offline ? "#B26A00" : "#2E7D32" },
-                ]}
-              >
-                {offline
-                  ? "Offline — showing last code"
-                  : "Active — refreshes automatically"}
-              </Text>
-            </View>
-          )}
         </View>
 
         <Text style={styles.hint}>
@@ -234,6 +218,16 @@ export default function StudentQrCode() {
           your attendance.
         </Text>
       </View>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Close QR code?"
+        message="You'll return to the student home screen."
+        confirmLabel="Close"
+        cancelLabel="Stay"
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }

@@ -112,7 +112,7 @@ export default function Reports() {
       const csv = buildSingleCsv(data.rows);
       await shareCsv(
         csv,
-        `attendance_${data.sectionName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}`,
+        `Attendance:${data.sectionName.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}`,
       );
 
       logAction("session_created", {
