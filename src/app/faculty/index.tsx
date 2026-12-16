@@ -89,7 +89,7 @@ export default function FacultyHome() {
           >
             <Text style={styles.startTitle}>Start Session</Text>
             <Text style={styles.startSub}>
-              Create a new attendance session and Generate a QR Code
+              Create a new attendance session and scan students' QR codes
             </Text>
           </TouchableOpacity>
 

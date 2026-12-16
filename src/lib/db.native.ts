@@ -249,6 +249,15 @@ export async function getUnsyncedAttendance() {
   return await db.getAllAsync("SELECT * FROM attendance WHERE synced = 0");
 }
 
+export async function findAttendance(sessionId: string, studentId: string) {
+  const db = await getDB();
+  const rows = await db.getAllAsync(
+    "SELECT * FROM attendance WHERE session_id = ? AND student_id = ? LIMIT 1",
+    [sessionId, studentId],
+  );
+  return (rows[0] as any) ?? null;
+}
+
 export async function markSynced(table: string, id: string) {
   const db = await getDB();
   await db.runAsync(`UPDATE ${table} SET synced = 1 WHERE id = ?`, [id]);

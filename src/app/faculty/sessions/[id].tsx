@@ -168,20 +168,20 @@ export default function SessionDetail() {
           )}
         </View>
 
-        {sessionInfo?.sessionType === "event" && (
+        {sessionInfo && (
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.resumeButton}
             onPress={() =>
               router.push({
-                pathname: "/faculty/qrgenerator",
-                params: { resume: id },
+                pathname: "/faculty/scanner",
+                params: { sessionId: id },
               })
             }
           >
-            <Text style={styles.resumeText}>Start Again</Text>
+            <Ionicons name="scan-outline" size={17} color="#FFFFFF" />
 
-            <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+            <Text style={styles.resumeText}>Resume Scan</Text>
           </TouchableOpacity>
         )}
 

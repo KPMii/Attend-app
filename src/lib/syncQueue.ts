@@ -73,18 +73,18 @@ async function syncAttendance() {
 
     for (const record of unsynced) {
       try {
-        let session: any = null;
+        let payload: any = null;
         if (record.payload) {
           try {
-            session = JSON.parse(record.payload);
+            payload = JSON.parse(record.payload);
           } catch {
-            session = null;
+            payload = null;
           }
         }
 
-        // Legacy records (saved before server-side signing) have no payload,
-        // so fall back to a direct upsert.
-        if (!session) {
+        // Legacy records (saved before server-side verification) have no
+        // payload, so fall back to a direct upsert.
+        if (!payload) {
           const { error } = await supabase.from("attendance").upsert({
             id: record.id,
             session_id: record.session_id,
@@ -99,12 +99,50 @@ async function syncAttendance() {
           continue;
         }
 
-        // Server-authoritative verification + recording.
+        // New teacher-scan flow: the payload is a signed student QR code.
+        if (payload.studentId) {
+          const { data: res, error: fnError } = await supabase.functions.invoke(
+            "verify-student",
+            {
+              body: {
+                student: payload,
+                sessionId: record.session_id,
+                attendance: {
+                  id: record.id,
+                  session_id: record.session_id,
+                  scanned_at: record.scanned_at,
+                },
+              },
+            },
+          );
+
+          if (fnError) throw fnError;
+
+          const result = typeof res === "string" ? JSON.parse(res) : res;
+
+          if (result && result.valid === false) {
+            // Rejected by the server (forged/expired/not-enrolled). Dequeue it
+            // so it isn't retried forever.
+            await markSynced("attendance", record.id);
+            console.log(
+              "[SyncQueue] Rejected student attendance:",
+              record.id,
+              result.reason,
+            );
+            continue;
+          }
+
+          await markSynced("attendance", record.id);
+          console.log("[SyncQueue] Synced student attendance:", record.id);
+          continue;
+        }
+
+        // Legacy student-scan flow: the payload is a signed session QR code.
         const { data: res, error: fnError } = await supabase.functions.invoke(
           "verify-session",
           {
             body: {
-              session,
+              session: payload,
               attendance: {
                 id: record.id,
                 session_id: record.session_id,

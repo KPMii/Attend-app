@@ -29,8 +29,6 @@ const FADED_BLUE = "#F0F3FF";
 
 export default function FacultySessionHistory() {
   const router = useRouter();
-  const role = useAuthStore((s) => s.role);
-  const isStudentCouncil = role === "student_council_officer";
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -157,22 +155,20 @@ export default function FacultySessionHistory() {
               </View>
             </TouchableOpacity>
 
-            {isStudentCouncil && item.session_type === "event" && (
-              <TouchableOpacity
-                style={styles.resumeBtn}
-                onPress={() =>
-                  router.push({
-                    pathname: "/faculty/qrgenerator",
-                    params: { resume: item.id },
-                  })
-                }
-                activeOpacity={0.75}
-              >
-                <Ionicons name="refresh-outline" size={17} color={BLUE} />
+            <TouchableOpacity
+              style={styles.resumeBtn}
+              onPress={() =>
+                router.push({
+                  pathname: "/faculty/scanner",
+                  params: { sessionId: item.id },
+                })
+              }
+              activeOpacity={0.75}
+            >
+              <Ionicons name="scan-outline" size={17} color={BLUE} />
 
-                <Text style={styles.resumeBtnText}>Resume</Text>
-              </TouchableOpacity>
-            )}
+              <Text style={styles.resumeBtnText}>Resume Scan</Text>
+            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => router.push(`/faculty/sessions/${item.id}`)}
               style={styles.chevronButton}

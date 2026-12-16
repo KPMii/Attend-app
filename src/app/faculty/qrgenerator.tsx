@@ -1,9 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Alert,
-  Animated,
-  Dimensions,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -14,24 +11,19 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
-import { LazyQRCode } from "../../components/lazyQRCode";
 import { logAction } from "../../lib/audit";
 import {
   cacheSections,
   cacheSubjects,
   getCachedSections,
   getCachedSubjects,
-  getDB,
   getLocalSession,
   markSynced,
   saveSession,
 } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
 
-const { width } = Dimensions.get("window");
-const QR_INTERVAL = 15;
-
-async function saveSessionToLocal(session: SessionPayload) {
+async function saveSessionToLocal(session: SessionDraft) {
   await saveSession({
     id: session.id,
     subject: session.subject,
@@ -51,7 +43,7 @@ async function saveSessionToLocal(session: SessionPayload) {
   console.log("[SQLite] Save session locally:", session);
 }
 
-async function syncSessionToSupabase(session: SessionPayload) {
+async function syncSessionToSupabase(session: SessionDraft) {
   const { error } = await supabase.from("sessions").upsert({
     id: session.id,
     subject: session.subject,
@@ -73,32 +65,9 @@ async function syncSessionToSupabase(session: SessionPayload) {
   console.log("[Supabase] Sync session online:", session);
 }
 
-async function logTokenRotation(sessionId: string, newToken: string) {
-  const db = await getDB();
-  const rotationId = `rot_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-
-  await db.runAsync(
-    `INSERT INTO token_rotations (id, session_id, token, rotated_at, synced) VALUES (?,?,?,?,0)`,
-    [rotationId, sessionId, newToken, new Date().toISOString()],
-  );
-
-  try {
-    const { error } = await supabase.from("token_rotations").insert({
-      id: rotationId,
-      session_id: sessionId,
-      token: newToken,
-      rotated_at: new Date().toISOString(),
-    });
-    if (error) throw error;
-    await markSynced("token_rotations", rotationId);
-  } catch (err) {
-    console.log("[TokenRotation] Queued for later sync:", err);
-  }
-}
-
 type SessionType = "class" | "event";
 
-type SessionPayload = {
+type SessionDraft = {
   id: string;
   subject: string;
   subjectId: string | null;
@@ -110,7 +79,6 @@ type SessionPayload = {
   createdAt: string;
   expiresAt: string;
   role: "faculty";
-  signature: string;
   lateThresholdMinutes: number;
   sessionType: SessionType;
   eventName: string | null;
@@ -122,96 +90,6 @@ function generateToken() {
 
 function generateSessionId() {
   return `sess_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-}
-
-function buildQRPayload(session: SessionPayload): string {
-  return JSON.stringify(session);
-}
-
-async function extractFunctionError(error: unknown): Promise<string> {
-  const e = error as {
-    message?: string;
-    context?: { text?: () => Promise<string> };
-  };
-  if (e && typeof e === "object" && e.context && typeof e.context.text === "function") {
-    try {
-      const raw = await e.context.text();
-      try {
-        const parsed = JSON.parse(raw) as { error?: unknown; message?: unknown };
-        if (parsed && typeof parsed.error === "string") return parsed.error;
-        if (parsed && typeof parsed.message === "string") return parsed.message;
-      } catch {
-        // non-JSON body — fall through to raw text
-      }
-      if (raw) return raw;
-    } catch {
-      // ignore extraction failures
-    }
-  }
-  if (e && typeof e.message === "string" && e.message) return e.message;
-  return "Unknown error";
-}
-
-async function requestSignature(payload: SessionPayload): Promise<string> {
-  const { data, error } = await supabase.functions.invoke("sign-session", {
-    body: payload,
-  });
-  if (error) {
-    throw new Error(await extractFunctionError(error));
-  }
-  const result = typeof data === "string" ? JSON.parse(data) : data;
-  if (!result?.signature) throw new Error("No signature returned from sign-session");
-  return result.signature as string;
-}
-
-function CountdownRing({ seconds, total }: { seconds: number; total: number }) {
-  const progress = seconds / total;
-  const size = 120;
-  const strokeWidth = 6;
-  const color = seconds > 20 ? "#C8F04D" : seconds > 10 ? "#F2C14E" : "#F2816B";
-
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: strokeWidth,
-          borderColor: "rgba(255,255,255,0.08)",
-          position: "absolute",
-        }}
-      />
-      <View
-        style={{
-          width: size - strokeWidth * 2,
-          height: size - strokeWidth * 2,
-          borderRadius: (size - strokeWidth * 2) / 2,
-          borderWidth: strokeWidth,
-          borderColor: color,
-          borderTopColor: progress > 0.75 ? color : "transparent",
-          borderRightColor: progress > 0.5 ? color : "transparent",
-          borderBottomColor: progress > 0.25 ? color : "transparent",
-          borderLeftColor: color,
-          position: "absolute",
-          transform: [{ rotate: "-90deg" }],
-        }}
-      />
-      <Text style={{ color, fontSize: 28, fontWeight: "800" }}>{seconds}</Text>
-      <Text
-        style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, marginTop: 2 }}
-      >
-        sec
-      </Text>
-    </View>
-  );
 }
 
 export default function QRGenerator() {
@@ -240,24 +118,10 @@ export default function QRGenerator() {
   const [selectDropDownSections, setSelectdropDownSections] = useState(false);
 
   const [eventRoom, setEventRoom] = useState("");
-  const [duration, setDuration] = useState("60");
-  const [isActive, setIsActive] = useState(false);
   const [sessionId] = useState(generateSessionId());
-  const [lateThreshold, setLateThreshold] = useState(10);
-  const [token, setToken] = useState(generateToken());
-  const [countdown, setCountdown] = useState(QR_INTERVAL);
-  const [sessionRemaining, setSessionRemaining] = useState(0);
-  const [qrPayload, setQrPayload] = useState("");
-  const [rotationCount, setRotationCount] = useState(0);
   const [syncStatus, setSyncStatus] = useState<
     "idle" | "syncing" | "synced" | "offline"
   >("idle");
-
-  const qrFadeAnim = useRef(new Animated.Value(1)).current;
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const sessionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
-    null,
-  );
 
   const selectedSubjectName =
     subjects.find((s) => s.id === selectedSubjectId)?.name ?? "";
@@ -348,15 +212,18 @@ export default function QRGenerator() {
     })();
   }, [resume]);
 
-  const buildSession = async (t: string): Promise<SessionPayload> => {
+  const buildSession = (t: string): SessionDraft => {
     const { userId, schoolId } = useAuthStore.getState();
     const facultyId = userId ?? "unknown";
 
+    // Session timing is fixed: a 60-minute window with a 10-minute late cutoff.
+    const SESSION_DURATION_MINUTES = 60;
+    const LATE_THRESHOLD_MINUTES = 10;
+
     const createdAt = new Date().toISOString();
     const expiresAt = new Date(
-      Date.now() + parseInt(duration) * 60 * 1000,
+      Date.now() + SESSION_DURATION_MINUTES * 60 * 1000,
     ).toISOString();
-    const signature = "";
 
     if (sessionType === "event") {
       return {
@@ -370,8 +237,7 @@ export default function QRGenerator() {
         createdAt,
         expiresAt,
         role: "faculty",
-        signature,
-        lateThresholdMinutes: lateThreshold,
+        lateThresholdMinutes: LATE_THRESHOLD_MINUTES,
         sessionType: "event",
         eventName,
         schoolId,
@@ -389,95 +255,18 @@ export default function QRGenerator() {
       createdAt,
       expiresAt,
       role: "faculty",
-      signature,
-      lateThresholdMinutes: lateThreshold,
+      lateThresholdMinutes: LATE_THRESHOLD_MINUTES,
       sessionType: "class",
       eventName: null,
       schoolId,
     };
   };
 
-  const rotateToken = async () => {
-    Animated.timing(qrFadeAnim, {
-      toValue: 0,
-      duration: 200,
-      useNativeDriver: true,
-    }).start(async () => {
-      const newToken = generateToken();
-
-      let session: SessionPayload;
-      try {
-        session = await buildSession(newToken);
-        session.signature = await requestSignature(session);
-      } catch (err) {
-        // Offline: keep the last valid signed QR instead of showing an
-        // unsigned (forgery-vulnerable) code.
-        console.log("[TokenRotation] Signing failed (offline?), keeping last token:", err);
-        setSyncStatus("offline");
-        setCountdown(QR_INTERVAL);
-        Animated.timing(qrFadeAnim, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }).start();
-        return;
-      }
-
-      setToken(newToken);
-      setCountdown(QR_INTERVAL);
-      setRotationCount((c) => c + 1);
-      setQrPayload(buildQRPayload(session));
-
-      Animated.timing(qrFadeAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-
-      try {
-        await logTokenRotation(sessionId, newToken);
-      } catch (err) {
-        console.log("[TokenRotation] Failed silently, not blocking UI:", err);
-      }
-    });
-  };
-
   const startSession = async () => {
-    if (sessionType === "class") {
-      if (!selectedSubjectId || !selectedSectionId || !duration.trim()) return;
-    } else {
-      if (!eventName.trim() || !eventRoom.trim() || !duration.trim()) return;
-    }
-
-    const mins = parseInt(duration);
-    if (isNaN(mins) || mins <= 0) return;
-
-    const initialToken = generateToken();
-    setToken(initialToken);
-    setCountdown(QR_INTERVAL);
-    setSessionRemaining(mins * 60);
-    setIsActive(true);
-    setRotationCount(0);
-
-    let session: SessionPayload;
-    try {
-      session = await buildSession(initialToken);
-      session.signature = await requestSignature(session);
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      console.log("[QR] Session signing failed:", reason);
-      setIsActive(false);
-      setSyncStatus("offline");
-      Alert.alert(
-        "Couldn't start session",
-        `QR signing failed: ${reason}`,
-      );
-      return;
-    }
-
-    setQrPayload(buildQRPayload(session));
-
+    const session = buildSession(generateToken());
     setSyncStatus("syncing");
+
+    // Persist the session locally first so the scanner works offline.
     await saveSessionToLocal(session);
 
     try {
@@ -494,56 +283,16 @@ export default function QRGenerator() {
     } catch {
       setSyncStatus("offline");
     }
-  };
 
-  const stopSession = () => {
-    setIsActive(false);
-    setQrPayload("");
-    setCountdown(QR_INTERVAL);
-    setSessionRemaining(0);
-    setSyncStatus("idle");
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    if (sessionIntervalRef.current) clearInterval(sessionIntervalRef.current);
-  };
-
-  useEffect(() => {
-    if (!isActive) return;
-    intervalRef.current = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          rotateToken();
-          return QR_INTERVAL;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isActive]);
-
-  useEffect(() => {
-    if (!isActive) return;
-    sessionIntervalRef.current = setInterval(() => {
-      setSessionRemaining((prev) => {
-        if (prev <= 1) {
-          stopSession();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => {
-      if (sessionIntervalRef.current) clearInterval(sessionIntervalRef.current);
-    };
-  }, [isActive]);
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60)
-      .toString()
-      .padStart(2, "0");
-    const s = (secs % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
+    // Hand off to the scanner, which records attendance by scanning each
+    // student's personal QR code.
+    router.push({
+      pathname: "/faculty/scanner",
+      params: {
+        sessionId: session.id,
+        session: JSON.stringify(session),
+      },
+    });
   };
 
   const syncColor =
@@ -566,16 +315,8 @@ export default function QRGenerator() {
 
   const canStart =
     sessionType === "class"
-      ? !!selectedSubjectId && !!selectedSectionId && !!duration.trim()
-      : !!eventName.trim() && !!eventRoom.trim() && !!duration.trim();
-
-  const activeTitle = sessionType === "event" ? eventName : selectedSubjectName;
-  const activeMeta =
-    sessionType === "event"
-      ? selectedSectionName
-        ? `${eventRoom} · Section: ${selectedSectionName}`
-        : eventRoom
-      : `${selectedSectionName} · ${selectedRoomName}`;
+      ? !!selectedSubjectId && !!selectedSectionId
+      : !!eventName.trim() && !!eventRoom.trim();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -599,8 +340,7 @@ export default function QRGenerator() {
           Configure details before starting.
         </Text>
 
-        {!isActive ? (
-          <View style={styles.form}>
+        <View style={styles.form}>
             <View style={styles.typeToggleRow}>
               {!isStudentCouncil && (
                 <TouchableOpacity
@@ -778,42 +518,6 @@ export default function QRGenerator() {
                 Room: {selectedRoomName || "—"}
               </Text>
             )}
-            <Text>Session Settings</Text>
-            <View style={styles.sessionSettings}>
-              <Text style={styles.label}> Duration</Text>
-              <TextInput
-                style={styles.inputDuration}
-                placeholder="30 minutes"
-                placeholderTextColor="#706c6c"
-                value={duration}
-                onChangeText={setDuration}
-                keyboardType="numeric"
-              />
-
-              <View style={styles.lateCard}>
-                <View style={styles.lateCardHeader}>
-                  <Text style={styles.label}>Late Threshold</Text>
-                  <Text style={styles.lateCardTitle}>
-                    Mark students late after
-                  </Text>
-                </View>
-
-                <View style={styles.chipRow}>
-                  {[5, 10, 15, 20].map((mins) => (
-                    <TouchableOpacity
-                      key={mins}
-                      style={[
-                        styles.chip,
-                        lateThreshold === mins && styles.chipActive,
-                      ]}
-                      onPress={() => setLateThreshold(mins)}
-                    >
-                      <Text style={styles.chipText}>{mins}m</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            </View>
             <TouchableOpacity
               style={[styles.startBtn, !canStart && styles.startBtnDisabled]}
               onPress={startSession}
@@ -821,52 +525,7 @@ export default function QRGenerator() {
             >
               <Text style={styles.startBtnText}>Start Session</Text>
             </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.activeSession}>
-            <View style={styles.sessionInfo}>
-              <Text style={styles.sessionSubject}>{activeTitle}</Text>
-              <Text style={styles.sessionRoom}>{activeMeta}</Text>
-              <View style={styles.sessionMeta}>
-                <Text style={styles.sessionMetaText}>Session ends in</Text>
-                <Text style={styles.sessionTimer}>
-                  {formatTime(sessionRemaining)}
-                </Text>
-              </View>
-            </View>
-
-            <Animated.View style={[styles.qrCard, { opacity: qrFadeAnim }]}>
-              <View style={styles.qrInner}>
-                {qrPayload ? (
-                  <LazyQRCode
-                    value={qrPayload}
-                    size={width * 0.58}
-                    color="#0D0D0D"
-                    backgroundColor={White}
-                  />
-                ) : null}
-              </View>
-              <Text style={styles.qrHint}>
-                Students scan this QR to mark attendance
-              </Text>
-            </Animated.View>
-
-            <View style={styles.countdownRow}>
-              <CountdownRing seconds={countdown} total={QR_INTERVAL} />
-              <View style={styles.countdownInfo}>
-                <Text style={styles.countdownLabel}>QR refreshes in</Text>
-                <Text style={styles.rotationCount}>
-                  Rotated {rotationCount}×
-                </Text>
-                <Text style={styles.tokenText}>Token: {token}</Text>
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.stopBtn} onPress={stopSession}>
-              <Text style={styles.stopBtnText}>End Session</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,0 +1,238 @@
+import { serve } from "https://deno.land/std/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Must stay byte-for-byte in sync with sign-student/index.ts.
+function canonicalString(p: Record<string, unknown>): string {
+  return JSON.stringify({
+    studentId: p.studentId,
+    fullName: p.fullName ?? null,
+    schoolIdNo: p.schoolIdNo ?? null,
+    schoolId: p.schoolId ?? null,
+    role: p.role,
+    issuedAt: p.issuedAt,
+    expiresAt: p.expiresAt,
+  });
+}
+
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(message));
+  return Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function verifySignature(
+  payload: Record<string, unknown>,
+  secret: string,
+): Promise<boolean> {
+  if (!payload || typeof payload.signature !== "string") return false;
+  const expected = await hmacSha256Hex(secret, canonicalString(payload));
+  return expected === payload.signature;
+}
+
+// supabase-js only auto-parses responses whose Content-Type is application/json;
+// otherwise it returns the raw text, so always set the header explicitly.
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+const ALLOWED_ROLES = new Set(["faculty", "admin", "student_council_officer"]);
+const STUDENT_ROLES = new Set(["student", "student_council_officer"]);
+
+serve(async (req) => {
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
+    const supabaseUser = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+
+    const {
+      data: { user },
+    } = await supabaseUser.auth.getUser();
+    if (!user) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
+    const { data: callerProfile } = await supabaseUser
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (!callerProfile || !ALLOWED_ROLES.has(callerProfile.role)) {
+      return json({ error: "Forbidden — faculty only" }, 403);
+    }
+
+    const body = await req.json();
+    const student = body?.student as Record<string, unknown> | undefined;
+    const sessionId = body?.sessionId ? String(body.sessionId) : "";
+    const attendance = body?.attendance as Record<string, unknown> | undefined;
+    if (!student || !sessionId || !attendance) {
+      return json({ error: "Missing student, sessionId or attendance" }, 400);
+    }
+
+    const secret = Deno.env.get("QR_SIGNING_SECRET");
+    if (!secret) {
+      return json({ error: "Signing secret is not configured" }, 500);
+    }
+
+    // 1. Cryptographic verification of the student's personal QR code.
+    if (!(await verifySignature(student, secret))) {
+      return json({ valid: false, reason: "invalid_signature" });
+    }
+
+    // 2. Expiry check on the short-lived student token. Compare against the
+    // scan timestamp rather than server "now" so teacher scans queued offline
+    // are still accepted when the token was valid at the moment of scanning.
+    const scannedAt = new Date(String(attendance.scanned_at)).getTime();
+    const effectiveScanTime = Number.isFinite(scannedAt)
+      ? scannedAt
+      : Date.now();
+    const studentExpiresAt = new Date(String(student.expiresAt)).getTime();
+    if (
+      !Number.isFinite(studentExpiresAt) ||
+      studentExpiresAt < effectiveScanTime
+    ) {
+      return json({ valid: false, reason: "expired" });
+    }
+
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    // 3. Load the caller's session and confirm ownership + expiry.
+    const { data: session } = await supabaseAdmin
+      .from("sessions")
+      .select(
+        "id, faculty_id, school_id, session_type, section_id, created_at, expires_at, late_threshold_minutes",
+      )
+      .eq("id", sessionId)
+      .maybeSingle();
+
+    if (!session) {
+      return json({ valid: false, reason: "session_not_found" });
+    }
+    if (session.faculty_id !== user.id) {
+      return json({ valid: false, reason: "not_session_owner" });
+    }
+    const sessionExpiresAt = new Date(String(session.expires_at)).getTime();
+    if (
+      Number.isFinite(sessionExpiresAt) &&
+      sessionExpiresAt < effectiveScanTime
+    ) {
+      return json({ valid: false, reason: "session_expired" });
+    }
+
+    // 4. Authoritative student profile lookup (never trust payload identity).
+    const studentId = String(student.studentId ?? "");
+    const { data: studentProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("id, full_name, school_id_no, school_id, role")
+      .eq("id", studentId)
+      .maybeSingle();
+
+    if (!studentProfile) {
+      return json({ valid: false, reason: "student_not_found" });
+    }
+    if (!STUDENT_ROLES.has(studentProfile.role)) {
+      return json({ valid: false, reason: "not_a_student" });
+    }
+
+    // 5. Multi-tenant guard: student and session must share a school.
+    if (
+      session.school_id &&
+      studentProfile.school_id &&
+      session.school_id !== studentProfile.school_id
+    ) {
+      return json({ valid: false, reason: "wrong_school" });
+    }
+
+    // 6. Roster check for class sessions.
+    if (session.session_type === "class" && session.section_id) {
+      const { data: enrollment, error } = await supabaseAdmin
+        .from("section_enrollments")
+        .select("id")
+        .eq("section_id", String(session.section_id))
+        .eq("student_id", studentId)
+        .maybeSingle();
+      if (!error && !enrollment) {
+        return json({ valid: false, reason: "not_enrolled" });
+      }
+    }
+
+    const studentSummary = {
+      id: studentProfile.id,
+      fullName: studentProfile.full_name ?? "",
+      schoolIdNo: studentProfile.school_id_no ?? null,
+    };
+
+    // 7. De-duplicate: one attendance record per student per session.
+    const { data: existing } = await supabaseAdmin
+      .from("attendance")
+      .select("id, status")
+      .eq("session_id", String(session.id))
+      .eq("student_id", studentId)
+      .maybeSingle();
+    if (existing) {
+      return json({
+        valid: true,
+        duplicate: true,
+        attendance_id: existing.id,
+        status: existing.status ?? "present",
+        student: studentSummary,
+      });
+    }
+
+    // 8. Derive late/present server-side (do not trust the client).
+    const sessionStart = new Date(String(session.created_at)).getTime();
+    const thresholdMs =
+      Number(session.late_threshold_minutes ?? 10) * 60 * 1000;
+    let status = "present";
+    if (Number.isFinite(scannedAt) && Number.isFinite(sessionStart)) {
+      status = scannedAt - sessionStart > thresholdMs ? "late" : "present";
+    }
+
+    // 9. Record attendance with the service role (idempotent upsert).
+    const { error: upsertError } = await supabaseAdmin.from("attendance").upsert(
+      {
+        id: String(attendance.id),
+        session_id: String(session.id),
+        student_id: studentId,
+        scanned_at: String(attendance.scanned_at),
+        status,
+        token_used: String(student.issuedAt ?? ""),
+      },
+      { onConflict: "id" },
+    );
+
+    if (upsertError) {
+      return json({ error: upsertError.message }, 500);
+    }
+
+    return json({
+      valid: true,
+      attendance_id: attendance.id,
+      status,
+      student: studentSummary,
+    });
+  } catch (err) {
+    return json({ error: String(err) }, 500);
+  }
+});

@@ -1,24 +1,18 @@
 import { serve } from "https://deno.land/std/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// The canonical field order is security-critical: sign-session and
-// verify-session must stringify the exact same fields in the exact same
+// The canonical field order is security-critical: sign-student and
+// verify-student must stringify the exact same fields in the exact same
 // order, otherwise the HMAC will never match.
 function canonicalString(p: Record<string, unknown>): string {
   return JSON.stringify({
-    id: p.id,
-    token: p.token,
-    createdAt: p.createdAt,
-    expiresAt: p.expiresAt,
-    facultyId: p.facultyId,
+    studentId: p.studentId,
+    fullName: p.fullName ?? null,
+    schoolIdNo: p.schoolIdNo ?? null,
     schoolId: p.schoolId ?? null,
-    subject: p.subject,
-    room: p.room,
-    subjectId: p.subjectId ?? null,
-    sectionId: p.sectionId ?? null,
-    sessionType: p.sessionType,
-    eventName: p.eventName ?? null,
-    lateThresholdMinutes: p.lateThresholdMinutes,
+    role: p.role,
+    issuedAt: p.issuedAt,
+    expiresAt: p.expiresAt,
   });
 }
 
@@ -46,7 +40,11 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const ALLOWED_ROLES = new Set(["faculty", "admin", "student_council_officer"]);
+const STUDENT_ROLES = new Set(["student", "student_council_officer"]);
+
+// Personal QR codes are short-lived so a photographed code can't be reused
+// indefinitely. The client re-signs well before this window elapses.
+const STUDENT_QR_TTL_MS = 5 * 60 * 1000;
 
 serve(async (req) => {
   try {
@@ -68,23 +66,16 @@ serve(async (req) => {
       return json({ error: "Unauthorized" }, 401);
     }
 
+    // Build the payload from server-side profile values so a client can never
+    // fabricate another student's identity.
     const { data: profile } = await supabaseUser
       .from("profiles")
-      .select("role")
+      .select("role, full_name, school_id_no, school_id")
       .eq("id", user.id)
       .single();
-    if (!profile || !ALLOWED_ROLES.has(profile.role)) {
-      return json({ error: "Forbidden — faculty/admin only" }, 403);
-    }
 
-    const payload = await req.json();
-    if (!payload || !payload.id || !payload.token || !payload.expiresAt) {
-      return json({ error: "Missing required fields" }, 400);
-    }
-
-    // The signed session must be attributed to the authenticated caller.
-    if (payload.facultyId && payload.facultyId !== user.id) {
-      return json({ error: "facultyId does not match authenticated user" }, 403);
+    if (!profile || !STUDENT_ROLES.has(profile.role)) {
+      return json({ error: "Forbidden — student only" }, 403);
     }
 
     const secret = Deno.env.get("QR_SIGNING_SECRET");
@@ -92,8 +83,19 @@ serve(async (req) => {
       return json({ error: "Signing secret is not configured" }, 500);
     }
 
+    const now = Date.now();
+    const payload = {
+      studentId: user.id,
+      fullName: profile.full_name ?? "",
+      schoolIdNo: profile.school_id_no ?? null,
+      schoolId: profile.school_id ?? null,
+      role: profile.role,
+      issuedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + STUDENT_QR_TTL_MS).toISOString(),
+    };
+
     const signature = await hmacSha256Hex(secret, canonicalString(payload));
-    return json({ signature });
+    return json({ ...payload, signature });
   } catch (err) {
     return json({ error: String(err) }, 500);
   }

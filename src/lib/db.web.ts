@@ -32,6 +32,10 @@ export async function getUnsyncedAttendance() {
   return [];
 }
 
+export async function findAttendance(_sessionId: string, _studentId: string) {
+  return null;
+}
+
 export async function markSynced(_table: string, _id: string) {
   // No-op on web
 }
