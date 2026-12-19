@@ -6,35 +6,37 @@
 
 **QR-powered attendance, reimagined for modern classrooms.**
 
-[![React Native](https://img.shields.io/badge/React_Native-20232A?style=flat&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
-[![Expo](https://img.shields.io/badge/Expo-000020?style=flat&logo=expo&logoColor=white)](https://expo.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)](https://supabase.com/)
-
-> ✅ **Research closed**
->
-> The research phase of this project is concluded and this repository is now closed. No further features, updates, or maintenance are planned.
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Expo SDK 58](https://img.shields.io/badge/Expo_SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Expo Router](https://img.shields.io/badge/Expo_Router-000020?style=for-the-badge&logo=expo&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Zustand](https://img.shields.io/badge/Zustand-443E38?style=for-the-badge)
+![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![expo-camera](https://img.shields.io/badge/expo--camera-000020?style=for-the-badge&logo=expo&logoColor=white)
 
 </div>
 
 ---
 
-## 📖 What is Dumalo?
+## What is Dumalo?
 
 Dumalo is an offline-first attendance management system for students, faculty, and administrators. Students show a short-lived, cryptographically signed personal QR code; faculty scan it with the blue-themed scanner — even without internet — and attendance is verified server-side and synced when connectivity returns.
 
-## ✨ Features
+## Features
 
 - **Students** — personal signed QR pass, auto re-signing while open, late detection
 - **Faculty** — student QR scanner, 60-minute sessions with a 10-minute late cutoff, Resume Scan from session history, CSV exports
 - **Administrators** — dashboard, directory management, faculty assignments, audit log, CSV reports
 - **Security** — HMAC-SHA256 signed QR payloads, server-authoritative verification, rate limiting, role-based access and RLS
 
-## 🧰 Tech Stack
+## Tech Stack
 
-React Native · Expo SDK 57 · TypeScript · Expo Router · NativeWind · Zustand · Supabase (Auth, PostgreSQL, Edge Functions) · expo-sqlite · expo-camera + react-native-qrcode-svg
+React Native 0.88 · Expo SDK 58 · TypeScript · Expo Router · Zustand · Zod · Supabase (Auth, PostgreSQL, Edge Functions) · expo-sqlite · expo-camera + react-native-qrcode-svg · NetInfo (offline sync) · expo-file-system + expo-sharing (CSV export)
 
-## 🚀 Getting Started
+## Getting Started
 
 ```bash
 npm install
