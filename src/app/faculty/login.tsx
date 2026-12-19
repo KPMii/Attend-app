@@ -21,20 +21,9 @@ import {
 } from "../../lib/rateLimit";
 import { supabase } from "../../lib/supabase";
 import { facultyLoginSchema } from "../../lib/validation";
-import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
-import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 export default function FacultyLogin() {
   const router = useRouter();
-  const exit = useExitConfirmation({
-    onConfirm: () => {
-      if (router.canGoBack()) {
-        router.back();
-      } else {
-        router.replace("/");
-      }
-    },
-  });
   const [email, setEmail] = useState("");
 
   // Clear any stale session from a previous user who quit without logging out
@@ -199,16 +188,6 @@ export default function FacultyLogin() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-
-      <ExitConfirmationDialog
-        visible={exit.visible}
-        title="Go back?"
-        message="You'll return to the role selection screen."
-        confirmLabel="Leave"
-        cancelLabel="Stay"
-        onConfirm={exit.confirm}
-        onCancel={exit.hide}
-      />
     </SafeAreaView>
   );
 }

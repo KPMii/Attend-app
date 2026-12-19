@@ -1,6 +1,5 @@
-import { useRouter } from "expo-router";
-import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   FlatList,
   Image,
@@ -12,10 +11,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { getRange } from "../../../lib/pagination";
+import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
-type Faculty = { id: string; full_name: string };
+type Faculty = { id: string; full_name: string | null };
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -28,32 +27,41 @@ export default function FacultyList() {
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
 
-  const fetchFaculty = async () => {
+  const fetchFaculty = useCallback(async () => {
     setLoading(true);
     const { from, to } = getRange(page);
 
-    const { data, count } = await supabase
+    const { data, count, error } = await supabase
       .from("profiles")
       .select("id, full_name", { count: "exact" })
       .eq("role", "faculty")
       .order("full_name")
       .range(from, to);
 
-    if (data) setFaculty(data);
-    setTotalCount(count ?? 0);
+    if (error) {
+      console.error("[Faculty] fetch error:", error.message);
+    } else if (data) {
+      setFaculty(data);
+      const total = count ?? 0;
+      setTotalCount(total);
+
+      // Deleted the last item on this page? Step back to a valid page.
+      if (page > 0 && from >= total) {
+        setPage(Math.max(0, Math.ceil(total / PAGE_SIZE) - 1));
+      }
+    }
+
     setLoading(false);
-  };
+  }, [page]);
 
   useFocusEffect(
-    useCallback(() => {fetchFaculty()},[])
-  )
-
-  useEffect(() => {
-    fetchFaculty();
-  }, [page]);
+    useCallback(() => {
+      fetchFaculty();
+    }, [fetchFaculty]),
+  );
   
   const filtered = faculty.filter((f) =>
-    f.full_name?.toLowerCase().includes(search.toLowerCase()),
+    (f.full_name ?? "").toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -68,7 +76,7 @@ export default function FacultyList() {
             <Image />
 
             <Text style={styles.countText}>
-              {faculty.length.toLocaleString()}
+              {totalCount.toLocaleString()}
             </Text>
           </View>
         </View>
@@ -112,8 +120,6 @@ export default function FacultyList() {
             >
               <View style={styles.studentInfo}>
                 <Text style={styles.name}>{item.full_name || "(No name)"}</Text>
-
-                <Text style={styles.idText}>ID: {item.full_name || "—"}</Text>
               </View>
 
               <Image />
@@ -121,10 +127,38 @@ export default function FacultyList() {
           )}
           ListEmptyComponent={
             !loading ? (
-              <Text style={styles.empty}>No students found</Text>
+              <Text style={styles.empty}>No faculty found</Text>
             ) : undefined
           }
         />
+
+        <View style={styles.pagerRow}>
+          <TouchableOpacity
+            style={[styles.pagerBtn, page === 0 && styles.pagerBtnDisabled]}
+            onPress={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={page === 0}
+          >
+            <Text style={styles.pagerBtnText}>← Previous</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.pagerLabel}>
+            {totalCount === 0
+              ? "0"
+              : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
+            of {totalCount}
+          </Text>
+
+          <TouchableOpacity
+            style={[
+              styles.pagerBtn,
+              (page + 1) * PAGE_SIZE >= totalCount && styles.pagerBtnDisabled,
+            ]}
+            onPress={() => setPage((p) => p + 1)}
+            disabled={(page + 1) * PAGE_SIZE >= totalCount}
+          >
+            <Text style={styles.pagerBtnText}>Next →</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -221,7 +255,7 @@ const styles = StyleSheet.create({
 
   list: {
     paddingTop: 24,
-    paddingBottom: 35,
+    paddingBottom: 8,
   },
 
   studentCard: {
@@ -257,9 +291,34 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
 
-  idText: {
-    fontSize: 11,
-    color: "#737689",
+  pagerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+
+  pagerBtn: {
+    backgroundColor: "#E8EBFF",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+
+  pagerBtnDisabled: {
+    opacity: 0.35,
+  },
+
+  pagerBtnText: {
+    color: BLUE,
+    fontSize: 13,
+    fontWeight: "700",
+    fontFamily: "Inter_400Regular",
+  },
+
+  pagerLabel: {
+    color: "#85899B",
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
 
