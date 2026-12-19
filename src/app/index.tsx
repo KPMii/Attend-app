@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
 import {
-  BackHandler,
   Image,
   SafeAreaView,
   StatusBar,
@@ -9,64 +8,37 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useAuthStore } from "../../stores/authStore";
-import { ExitConfirmationDialog } from "../components/exitConfirmationDialog";
-import { useExitConfirmation } from "../lib/useExitConfirmation";
 
-export default function RoleSelect() {
+export default function Landing() {
   const router = useRouter();
-  const exit = useExitConfirmation({
-    onConfirm: () => {
-      BackHandler.exitApp();
-    },
-  });
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.content}>
-        <Text style={styles.title}>Welcome</Text>
-        <Text style={styles.subtitle}>Choose how you'd like to sign in</Text>
-
         <Image
           source={require("./assets/logo.png")}
-          style={{
-            width: 215,
-            height: 210,
-          }}
+          style={styles.logo}
+          resizeMode="contain"
         />
 
-        <TouchableOpacity
-          style={[styles.card, styles.facultyCard]}
-          onPress={async () => {
-            await useAuthStore.getState().logout();
-            router.push("/student/login");
-          }}
-        >
-          <Text style={styles.cardText}>Student</Text>
-        </TouchableOpacity>
+        <Text style={styles.subtitle}>Sign in to get started</Text>
 
-        <TouchableOpacity
-          style={[styles.card, styles.studentCard]}
-          onPress={async () => {
-            await useAuthStore.getState().logout();
-            router.push("/faculty/login");
-          }}
-        >
-          <Text style={styles.cardText}>Faculty</Text>
-        </TouchableOpacity>
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => router.push("/role")}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.primaryButtonText}>Sign In</Text>
+          </TouchableOpacity>
+        </View>
+        <View>
+          <TouchableOpacity>
+            <Text>Google Auth Here</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-
-      <ExitConfirmationDialog
-        visible={exit.visible}
-        title="Exit app?"
-        message="Are you sure you want to quit Attend?"
-        confirmLabel="Exit"
-        cancelLabel="Cancel"
-        destructive
-        onConfirm={exit.confirm}
-        onCancel={exit.hide}
-      />
     </SafeAreaView>
   );
 }
@@ -78,36 +50,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    gap: 16,
   },
-  title: {
-    color: "#000000",
-    fontSize: 48,
-    fontWeight: "800",
-    letterSpacing: -1,
-    textAlign: "center",
-  },
+  logo: { width: 215, height: 210 },
   subtitle: {
     color: "#6B7280",
     fontSize: 16,
+    fontWeight: "600",
     textAlign: "center",
-    marginBottom: 24,
+    marginTop: 8,
+    marginBottom: 32,
   },
-  card: {
-    borderRadius: 20,
-    paddingHorizontal: 100,
-    paddingVertical: 15,
-    borderWidth: 1,
+  actions: { width: "100%", gap: 12 },
+  primaryButton: {
+    backgroundColor: "#305CDE",
+    borderRadius: 16,
+    paddingVertical: 17,
     alignItems: "center",
-    gap: 6,
   },
-  facultyCard: {
-    backgroundColor: "#305CDE",
-    borderColor: "rgba(200,240,77,0.25)",
-  },
-  studentCard: {
-    backgroundColor: "#305CDE",
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  cardText: { color: "#FFFFFF", fontSize: 13, fontWeight: "bold" },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
 });

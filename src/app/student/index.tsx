@@ -123,7 +123,7 @@ export default function StudentHome() {
       <ExitConfirmationDialog
         visible={exit.visible}
         title="Log out?"
-        message="You'll be signed out and returned to the role selection screen."
+        message="You'll be signed out and returned to the sign in screen."
         confirmLabel="Log Out"
         cancelLabel="Cancel"
         destructive

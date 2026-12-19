@@ -9,7 +9,9 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
+import { ExitConfirmationDialog } from "../../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../../lib/navigation";
+import { useExitConfirmation } from "../../../lib/useExitConfirmation";
 
 export default function StudentCouncilHome() {
   const router = useRouter();
@@ -21,8 +23,10 @@ export default function StudentCouncilHome() {
 
   const isStudentCouncil = role === "student_council_officer";
 
-  const handleLogout = async () => {
-    await logoutAndRedirect();
+  const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
+
+  const handleLogout = () => {
+    exit.show();
   };
 
   function getGreeting() {
@@ -127,6 +131,17 @@ export default function StudentCouncilHome() {
           <Text></Text>
         </View>
       </View>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }

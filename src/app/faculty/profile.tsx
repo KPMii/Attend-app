@@ -14,7 +14,9 @@ import {
   getFacultyAssignments,
   type FacultyAssignment,
 } from "../../lib/facultyAssignments";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../lib/navigation";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -33,6 +35,11 @@ export default function FacultyProfile() {
 
   const [assignments, setAssignments] = useState<FacultyAssignment[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const exit = useExitConfirmation({
+    onConfirm: logoutAndRedirect,
+    enabled: false,
+  });
 
   useEffect(() => {
     if (!userId) {
@@ -125,14 +132,23 @@ export default function FacultyProfile() {
           <TouchableOpacity
             style={styles.logoutBtn}
             activeOpacity={0.8}
-            onPress={async () => {
-              await logoutAndRedirect();
-            }}
+            onPress={exit.show}
           >
             <Text style={styles.logoutBtnText}>Log Out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <ExitConfirmationDialog
+        visible={exit.visible}
+        title="Log out?"
+        message="You'll be signed out."
+        confirmLabel="Log Out"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={exit.confirm}
+        onCancel={exit.hide}
+      />
     </SafeAreaView>
   );
 }
