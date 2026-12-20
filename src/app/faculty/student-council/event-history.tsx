@@ -12,6 +12,8 @@ import {
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type EventRow = {
   id: string;
   event_name: string;
@@ -58,8 +60,14 @@ export default function EventHistory() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
-        <Text style={styles.title}>Event History</Text>
-        <Text style={styles.subtitle}>{totalCount} total events</Text>
+        <BackButton
+          fallbackHref="/faculty/student-council"
+          iconStyle={{ tintColor: "#fff" }}
+        />
+        <View>
+          <Text style={styles.title}>Event History</Text>
+          <Text style={styles.subtitle}>{totalCount} total events</Text>
+        </View>
       </View>
 
       <FlatList
@@ -133,7 +141,14 @@ export default function EventHistory() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
-  header: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 12 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 12,
+  },
   title: { color: "#fff", fontSize: 26, fontWeight: "800" },
   subtitle: { color: "rgba(255,255,255,0.4)", fontSize: 13, marginTop: 2 },
   list: { paddingHorizontal: 24, paddingBottom: 8 },

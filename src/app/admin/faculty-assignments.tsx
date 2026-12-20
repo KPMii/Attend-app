@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -17,13 +17,13 @@ import {
 } from "../../lib/facultyAssignments";
 import { supabase } from "../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Faculty = { id: string; full_name: string };
 type Subject = { id: string; name: string };
 type Section = { id: string; name: string; room: string | null };
 
 export default function ManageAssignments() {
-  const router = useRouter();
-
   const params = useLocalSearchParams<{ facultyId?: string }>();
   const initialFacultyId = params.facultyId;
 
@@ -132,7 +132,10 @@ export default function ManageAssignments() {
       <Stack.Screen options={{ title: "Manage Assignments" }} />
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Faculty Assignments</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/admin" />
+          <Text style={styles.title}>Faculty Assignments</Text>
+        </View>
         <Text style={styles.subtitle}>
           Assign subjects and sections so faculty only see their own classes.
         </Text>
@@ -272,9 +275,6 @@ export default function ManageAssignments() {
           </>
         )}
 
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backBtnText}>Back</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -283,8 +283,13 @@ export default function ManageAssignments() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
-  title: {
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     marginTop: 42,
+  },
+  title: {
     color: "#17181C",
     fontSize: 26,
     fontWeight: "800",
@@ -389,13 +394,6 @@ const styles = StyleSheet.create({
   removeText: {
     color: "#C85D4D",
     fontSize: 13,
-    fontWeight: "600",
-    fontFamily: "Inter_400Regular",
-  },
-  backBtn: { marginTop: 32, alignSelf: "flex-start" },
-  backBtnText: {
-    color: "#305CDE",
-    fontSize: 14,
     fontWeight: "600",
     fontFamily: "Inter_400Regular",
   },

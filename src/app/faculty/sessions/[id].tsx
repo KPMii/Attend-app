@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Row = {
   id: string;
   full_name: string;
@@ -131,6 +133,11 @@ export default function SessionDetail() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
+        <BackButton
+          fallbackHref="/faculty/sessions"
+          style={styles.backButton}
+        />
+
         {sessionInfo && (
           <View style={styles.headerCard}>
             <Text style={styles.sessionTitle}>{title}</Text>
@@ -257,9 +264,13 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
+  backButton: {
+    alignSelf: "flex-start",
+    marginBottom: 8,
+  },
+
   headerCard: {
     backgroundColor: "#FFFFFF",
-    marginTop: 30,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,

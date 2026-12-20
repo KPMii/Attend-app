@@ -18,6 +18,8 @@ import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog"
 import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
+import BackButton from "@/components/backButton";
+
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
@@ -73,6 +75,10 @@ export default function FacultyProfile() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
+        <View style={styles.topBar}>
+          <BackButton fallbackHref="/faculty" iconStyle={{ tintColor: WHITE }} />
+        </View>
+
         <View style={styles.hero}>
           <Text style={styles.name}>{fullName ?? "—"}</Text>
           <View style={styles.badge}>
@@ -157,8 +163,12 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BLUE },
   scroll: { paddingBottom: 48 },
 
+  topBar: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    marginTop: 30,
+  },
   hero: {
-    marginTop: 38,
     backgroundColor: BLUE,
     paddingTop: 28,
     paddingBottom: 68,

@@ -15,10 +15,9 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { LazyCameraView } from "../../components/lazyCamera";
 import { logAction } from "../../lib/audit";
-import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
-import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import {
   findAttendance,
   getLocalSession,
@@ -27,6 +26,9 @@ import {
 } from "../../lib/db";
 import { checkRateLimit, recordAttempt } from "../../lib/rateLimit";
 import { supabase } from "../../lib/supabase";
+import { useExitConfirmation } from "../../lib/useExitConfirmation";
+
+import BackButton from "@/components/backButton";
 
 const { width } = Dimensions.get("window");
 const SCAN_SIZE = width * 0.7;
@@ -628,9 +630,11 @@ export default function FacultyScanner() {
           <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
             <SafeAreaView style={styles.overlaySafe} pointerEvents="box-none">
               <View style={styles.topBar}>
-                <TouchableOpacity style={styles.backBtn} onPress={exit.show}>
-                  <Text style={styles.backText}>‹</Text>
-                </TouchableOpacity>
+                <BackButton
+                  onPress={exit.show}
+                  style={styles.backBtn}
+                  iconStyle={{ tintColor: "#fff" }}
+                />
                 <View style={styles.titleWrap}>
                   <Text style={styles.title} numberOfLines={1}>
                     {sessionTitle}
@@ -798,7 +802,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backText: { color: "#fff", fontSize: 34, lineHeight: 36, fontWeight: "300" },
   titleWrap: { flex: 1 },
   title: { color: "#fff", fontSize: 18, fontWeight: "800" },
   subtitle: { color: "rgba(255,255,255,0.6)", fontSize: 12, marginTop: 2 },

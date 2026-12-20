@@ -10,6 +10,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type SessionRow = { id: string; created_at: string; room: string };
 
 export default function AdminSubjectDetail() {
@@ -50,7 +52,10 @@ export default function AdminSubjectDetail() {
       <Stack.Screen options={{ title: subjectName || "Subject" }} />
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>{subjectName}</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/admin/subjects" />
+          <Text style={styles.title}>{subjectName}</Text>
+        </View>
 
         <Text style={styles.sectionTitle}>Session History</Text>
         {loading ? (
@@ -79,11 +84,16 @@ export default function AdminSubjectDetail() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 8,
+  },
   title: {
     color: "#17181C",
     fontSize: 26,
     fontWeight: "800",
-    marginBottom: 8,
     fontFamily: "Inter_400Regular",
   },
   sectionTitle: {

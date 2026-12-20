@@ -14,6 +14,8 @@ import { cacheSubjects, getCachedSubjects } from "../../../lib/db";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Subject = { id: string; name: string };
 
 export default function AdminSubjects() {
@@ -114,6 +116,7 @@ export default function AdminSubjects() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
+        <BackButton fallbackHref="/admin" />
         <Text style={styles.title}>Subjects</Text>
       </View>
 
@@ -183,6 +186,9 @@ export default function AdminSubjects() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 12,

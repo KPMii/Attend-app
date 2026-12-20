@@ -23,6 +23,8 @@ import {
 } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 async function saveSessionToLocal(session: SessionDraft) {
   await saveSession({
     id: session.id,
@@ -335,196 +337,203 @@ export default function QRGenerator() {
           </View>
         </View>
 
-        <Text style={styles.InitialTitle}>Set up your session</Text>
-        <Text style={styles.InitialSub}>
-          Configure details before starting.
-        </Text>
+        <View style={styles.smallHeader}>
+          <View style={styles.smallHeaderRow}>
+            <BackButton
+              fallbackHref={
+                isStudentCouncil ? "/faculty/student-council" : "/faculty"
+              }
+            />
+            <Text style={styles.InitialTitle}>Set up your session</Text>
+          </View>
+          <Text style={styles.InitialSub}>
+            Configure details before starting.
+          </Text>
+        </View>
 
         <View style={styles.form}>
-            <View style={styles.typeToggleRow}>
-              {!isStudentCouncil && (
-                <TouchableOpacity
-                  style={[
-                    styles.typeToggle,
-                    sessionType === "class" && styles.typeToggleActive,
-                  ]}
-                  onPress={() => setSessionType("class")}
-                >
-                  <Text
-                    style={[
-                      styles.typeToggleText,
-                      sessionType === "class" && styles.typeToggleTextActive,
-                    ]}
-                  >
-                    Class
-                  </Text>
-                </TouchableOpacity>
-              )}
+          <View style={styles.typeToggleRow}>
+            {!isStudentCouncil && (
               <TouchableOpacity
                 style={[
                   styles.typeToggle,
-                  sessionType === "event" && styles.typeToggleActive,
+                  sessionType === "class" && styles.typeToggleActive,
                 ]}
-                onPress={() => setSessionType("event")}
+                onPress={() => setSessionType("class")}
               >
                 <Text
                   style={[
                     styles.typeToggleText,
-                    sessionType === "event" && styles.typeToggleTextActive,
+                    sessionType === "class" && styles.typeToggleTextActive,
                   ]}
                 >
-                  Event
+                  Class
                 </Text>
               </TouchableOpacity>
-            </View>
-            {sessionType === "class" ? (
-              <>
-                <View style={styles.subjectHeaderRow}>
-                  <Text style={styles.label}>Subject</Text>
-                </View>
-
-                {subjects.length === 0 ? (
-                  <Text style={styles.noSubjectsText}>No subjects yet...</Text>
-                ) : (
-                  <View style={styles.subjectChipRow}>
-                    <TouchableOpacity
-                      style={[
-                        styles.selectBox,
-                        selectDropDownSubjects && styles.selectBoxOpen,
-                      ]}
-                      onPress={() =>
-                        setSelectDropDownSubjects(!selectDropDownSubjects)
-                      }
-                      activeOpacity={0.7}
-                    >
-                      <Text
-                        style={
-                          selectedSubjectId
-                            ? styles.selectBoxText
-                            : styles.selectBoxPlaceholder
-                        }
-                      >
-                        {subjects.find((s) => s.id === selectedSubjectId)
-                          ?.name ?? "Select Subject"}
-                      </Text>
-                      <Text style={styles.selectBoxCaret}>
-                        {selectDropDownSubjects ? "▲" : "▼"}
-                      </Text>
-                    </TouchableOpacity>
-
-                    {selectDropDownSubjects && (
-                      <View style={styles.subjectChipRow}>
-                        {subjects.map((s) => (
-                          <TouchableOpacity
-                            key={s.id}
-                            onPress={() => {
-                              setSelectedSubjectId(s.id);
-                              setSelectDropDownSubjects(false);
-                            }}
-                            style={[
-                              styles.chip,
-                              selectedSubjectId === s.id && styles.chipActive,
-                            ]}
-                          >
-                            <Text style={styles.chipText}>{s.name}</Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    )}
-                  </View>
-                )}
-              </>
-            ) : (
-              <>
-                <Text style={styles.label}>Event Name</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Foundation Day"
-                  placeholderTextColor="#777070"
-                  value={eventName}
-                  onChangeText={setEventName}
-                />
-
-                <Text style={styles.label}>Location</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Main Gymnasium"
-                  placeholderTextColor="#777070"
-                  value={eventRoom}
-                  onChangeText={setEventRoom}
-                />
-              </>
-            )}
-            <View style={styles.subjectHeaderRow}>
-              <Text style={styles.label}>
-                Section
-                {sessionType === "event" ? (
-                  <Text style={styles.optionalLabel}> (optional)</Text>
-                ) : null}
-              </Text>
-            </View>
-            {sections.length === 0 ? (
-              <Text style={styles.noSubjectsText}>No sections yet...</Text>
-            ) : (
-              <View style={styles.subjectChipRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.selectBox,
-                    selectDropDownSections && styles.selectBoxOpen,
-                  ]}
-                  onPress={() =>
-                    setSelectdropDownSections(!selectDropDownSections)
-                  }
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={
-                      selectedSectionId
-                        ? styles.selectBoxText
-                        : styles.selectBoxPlaceholder
-                    }
-                  >
-                    {sections.find((s) => s.id === selectedSectionId)?.name ??
-                      "Select sections"}
-                  </Text>
-                  <Text style={styles.selectBoxCaret}>
-                    {selectDropDownSections ? "▲" : "▼"}
-                  </Text>
-                </TouchableOpacity>
-
-                {selectDropDownSections && (
-                  <View style={styles.subjectChipRow}>
-                    {sections.map((s) => (
-                      <TouchableOpacity
-                        key={s.id}
-                        onPress={() => {
-                          setSelectedSectionId(s.id);
-                          setSelectdropDownSections(false);
-                        }}
-                        style={[
-                          styles.chip,
-                          selectedSectionId === s.id && styles.chipActive,
-                        ]}
-                      >
-                        <Text style={styles.chipText}>{s.name}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-              </View>
-            )}
-            {sessionType === "class" && selectedSection && (
-              <Text style={styles.roomHint}>
-                Room: {selectedRoomName || "—"}
-              </Text>
             )}
             <TouchableOpacity
-              style={[styles.startBtn, !canStart && styles.startBtnDisabled]}
-              onPress={startSession}
-              disabled={!canStart}
+              style={[
+                styles.typeToggle,
+                sessionType === "event" && styles.typeToggleActive,
+              ]}
+              onPress={() => setSessionType("event")}
             >
-              <Text style={styles.startBtnText}>Start Session</Text>
+              <Text
+                style={[
+                  styles.typeToggleText,
+                  sessionType === "event" && styles.typeToggleTextActive,
+                ]}
+              >
+                Event
+              </Text>
             </TouchableOpacity>
+          </View>
+          {sessionType === "class" ? (
+            <>
+              <View style={styles.subjectHeaderRow}>
+                <Text style={styles.label}>Subject</Text>
+              </View>
+
+              {subjects.length === 0 ? (
+                <Text style={styles.noSubjectsText}>No subjects yet...</Text>
+              ) : (
+                <View style={styles.subjectChipRow}>
+                  <TouchableOpacity
+                    style={[
+                      styles.selectBox,
+                      selectDropDownSubjects && styles.selectBoxOpen,
+                    ]}
+                    onPress={() =>
+                      setSelectDropDownSubjects(!selectDropDownSubjects)
+                    }
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      style={
+                        selectedSubjectId
+                          ? styles.selectBoxText
+                          : styles.selectBoxPlaceholder
+                      }
+                    >
+                      {subjects.find((s) => s.id === selectedSubjectId)?.name ??
+                        "Select Subject"}
+                    </Text>
+                    <Text style={styles.selectBoxCaret}>
+                      {selectDropDownSubjects ? "▲" : "▼"}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {selectDropDownSubjects && (
+                    <View style={styles.subjectChipRow}>
+                      {subjects.map((s) => (
+                        <TouchableOpacity
+                          key={s.id}
+                          onPress={() => {
+                            setSelectedSubjectId(s.id);
+                            setSelectDropDownSubjects(false);
+                          }}
+                          style={[
+                            styles.chip,
+                            selectedSubjectId === s.id && styles.chipActive,
+                          ]}
+                        >
+                          <Text style={styles.chipText}>{s.name}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
+            </>
+          ) : (
+            <>
+              <Text style={styles.label}>Event Name</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Foundation Day"
+                placeholderTextColor="#777070"
+                value={eventName}
+                onChangeText={setEventName}
+              />
+
+              <Text style={styles.label}>Location</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Main Gymnasium"
+                placeholderTextColor="#777070"
+                value={eventRoom}
+                onChangeText={setEventRoom}
+              />
+            </>
+          )}
+          <View style={styles.subjectHeaderRow}>
+            <Text style={styles.label}>
+              Section
+              {sessionType === "event" ? (
+                <Text style={styles.optionalLabel}> (optional)</Text>
+              ) : null}
+            </Text>
+          </View>
+          {sections.length === 0 ? (
+            <Text style={styles.noSubjectsText}>No sections yet...</Text>
+          ) : (
+            <View style={styles.subjectChipRow}>
+              <TouchableOpacity
+                style={[
+                  styles.selectBox,
+                  selectDropDownSections && styles.selectBoxOpen,
+                ]}
+                onPress={() =>
+                  setSelectdropDownSections(!selectDropDownSections)
+                }
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={
+                    selectedSectionId
+                      ? styles.selectBoxText
+                      : styles.selectBoxPlaceholder
+                  }
+                >
+                  {sections.find((s) => s.id === selectedSectionId)?.name ??
+                    "Select sections"}
+                </Text>
+                <Text style={styles.selectBoxCaret}>
+                  {selectDropDownSections ? "▲" : "▼"}
+                </Text>
+              </TouchableOpacity>
+
+              {selectDropDownSections && (
+                <View style={styles.subjectChipRow}>
+                  {sections.map((s) => (
+                    <TouchableOpacity
+                      key={s.id}
+                      onPress={() => {
+                        setSelectedSectionId(s.id);
+                        setSelectdropDownSections(false);
+                      }}
+                      style={[
+                        styles.chip,
+                        selectedSectionId === s.id && styles.chipActive,
+                      ]}
+                    >
+                      <Text style={styles.chipText}>{s.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
+          {sessionType === "class" && selectedSection && (
+            <Text style={styles.roomHint}>Room: {selectedRoomName || "—"}</Text>
+          )}
+          <TouchableOpacity
+            style={[styles.startBtn, !canStart && styles.startBtnDisabled]}
+            onPress={startSession}
+            disabled={!canStart}
+          >
+            <Text style={styles.startBtnText}>Start Session</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -541,6 +550,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BackgroundColor },
   scroll: { paddingHorizontal: 24, paddingBottom: 48 },
   header: { paddingTop: 32, paddingBottom: 8, gap: 4 },
+  smallHeader: { gap: 4 },
+  smallHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerSub: { color: "rgba(255,255,255,0.4)", fontSize: 14 },
   InitialTitle: {
     color: Black,
@@ -550,6 +561,7 @@ const styles = StyleSheet.create({
   },
   InitialSub: {
     color: Gray,
+    marginLeft: 48,
     fontSize: 14,
     fontWeight: "medium",
     letterSpacing: -1,

@@ -10,12 +10,15 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
 
+import BackButton from "@/components/backButton";
+
 export default function RoleSelect() {
   const router = useRouter();
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <BackButton fallbackHref="/" style={styles.backButton} />
       <View style={styles.content}>
         <Text style={styles.title}>Welcome</Text>
         <Text style={styles.subtitle}>
@@ -56,6 +59,14 @@ export default function RoleSelect() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
+  backButton: {
+    position: "absolute",
+    top: 16,
+    left: 16,
+    zIndex: 1,
+    marginTop: 64,
+    marginLeft: 16,
+  },
   content: {
     flex: 1,
     justifyContent: "center",

@@ -17,6 +17,8 @@ import { logAction } from "../../../lib/audit";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 const BLUE = "#305CDE";
 const BLACK = "#000"
 const FADED_BLUE = "#F0F3FF";
@@ -238,13 +240,7 @@ export default function StudentDetail() {
       <Stack.Screen options={{ title: "Student Detail" }} />
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-           activeOpacity={0.7}
-        >
-          <Image style={[{width: 24, height: 24}]} source={require("../../assets/icons/back.png")}/>
-        </TouchableOpacity>
+        <BackButton style={styles.backButton} fallbackHref="/admin/students" />
           <Text style={styles.headerTitle}>Student Profile</Text>
           <View style={styles.headerSpacer} />
       </View>

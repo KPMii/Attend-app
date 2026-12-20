@@ -13,6 +13,8 @@ import { logAction } from "../../../lib/audit";
 import { buildSingleCsv, shareCsv } from "../../../lib/csvExport";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Section = { id: string; name: string };
 type SessionRow = {
   id: string;
@@ -211,9 +213,12 @@ export default function Reports() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.heading}>
-          <Text style={styles.title}>Attendance Reports</Text>
-          <Text style={styles.subtitle}>Choose what you want to export.</Text>
+        <View style={styles.header}>
+          <BackButton fallbackHref="/faculty" style={styles.backButton} />
+          <View style={styles.headerTitleArea}>
+            <Text style={styles.title}>Attendance Reports</Text>
+            <Text style={styles.subtitle}>Choose what you want to export.</Text>
+          </View>
         </View>
 
         <View style={styles.formSection}>
@@ -395,9 +400,16 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
 
-  heading: {
+  header: {
     marginTop: 42,
     marginBottom: 28,
+  },
+
+  headerTitleArea: { flex: 1, paddingRight: 15 },
+
+  backButton: {
+    marginRight: 12,
+    marginBottom: 45,
   },
 
   title: {

@@ -12,9 +12,11 @@ import {
 import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
-import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+
+import BackButton from "@/components/backButton";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -26,9 +28,9 @@ const BORDER = "#F1F1F6";
 
 export default function FacultySettings() {
   const fullName = useAuthStore((s) => s.fullName);
-  const role = useAuthStore((s) =>
-    s.role === "student_council_officer" ? "Student Council" : s.role,
-  );
+  const authRole = useAuthStore((s) => s.role);
+  const role =
+    authRole === "student_council_officer" ? "Student Council" : authRole;
   const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
@@ -43,11 +45,24 @@ export default function FacultySettings() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-
         <View style={styles.titlePill}>
-          <Text style={styles.titleName}>{fullName}</Text>
-          <Text style={styles.titleOther}>Role: {role}</Text>
-          { role === "Student Council" ? <Text style={styles.titleOther}>Role: {schoolIdNo}</Text> : ""}
+          <BackButton
+            fallbackHref={
+              authRole === "student_council_officer"
+                ? "/faculty/student-council"
+                : "/faculty"
+            }
+            style={styles.backButton}
+          />
+          <View>
+            <Text style={styles.titleName}>{fullName}</Text>
+            <Text style={styles.titleOther}>Role: {role}</Text>
+            {role === "Student Council" ? (
+              <Text style={styles.titleOther}>Role: {schoolIdNo}</Text>
+            ) : (
+              ""
+            )}
+          </View>
         </View>
 
         <View style={styles.sectionCard}>
@@ -118,6 +133,12 @@ const styles = StyleSheet.create({
   scroll: {
     marginTop: 36,
     paddingBottom: 40,
+  },
+
+  backButton: {
+    alignSelf: "flex-start",
+    marginLeft: 20,
+    marginTop: 4,
   },
 
   titlePill: {

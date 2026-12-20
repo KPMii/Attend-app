@@ -13,6 +13,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Student = {
   id: string;
   full_name: string;
@@ -43,7 +45,11 @@ export default function StudentList() {
     setLoading(false);
   };
 
-  useFocusEffect(useCallback(() => {fetchStudents()}, []))
+  useFocusEffect(
+    useCallback(() => {
+      fetchStudents();
+    }, []),
+  );
 
   useEffect(() => {
     fetchStudents();
@@ -55,13 +61,12 @@ export default function StudentList() {
       s.school_id_no?.toLowerCase().includes(search.toLowerCase()),
   );
 
-  /*Size 25 */
-
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.content}>
         <View style={styles.titleRow}>
+          <BackButton style={styles.backbuttonBG} fallbackHref="/admin" />
           <Text style={styles.title}>Students</Text>
 
           <View style={styles.countBadge}>
@@ -142,6 +147,10 @@ const styles = StyleSheet.create({
     marginTop: 30,
     flex: 1,
     paddingHorizontal: 30,
+  },
+
+  backbuttonBG: {
+    marginLeft: 16,
   },
 
   titleRow: {

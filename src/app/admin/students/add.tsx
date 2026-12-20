@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Image,
@@ -14,11 +13,12 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function AddStudent() {
-  const router = useRouter();
   const [schoolIdNo, setSchoolIdNo] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
@@ -74,13 +74,7 @@ export default function AddStudent() {
         style={styles.flex}
       >
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-          >
-            <Image />
-          </TouchableOpacity>
+          <BackButton style={styles.backButton} fallbackHref="/admin/students" />
 
           <Text style={styles.headerTitle}>Add Student</Text>
 
