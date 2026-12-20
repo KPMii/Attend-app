@@ -112,7 +112,7 @@ export default function StudentCouncilHome() {
           <View style={styles.listGroup}>
             <TouchableOpacity
               style={styles.listRow}
-              onPress={() => router.push("/faculty/settings")}
+              onPress={() => router.push("/faculty/student-council/settings")}
             >
               <Image
                 source={require("../../assets/icons/Settings.png")}

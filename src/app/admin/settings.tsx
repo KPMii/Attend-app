@@ -11,10 +11,11 @@ import {
 } from "react-native";
 
 import { useAuthStore } from "../../../stores/authStore";
+import BackButton from "../../components/backButton";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
-import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 const FADED_BLUE = "#F0F3FF";
@@ -40,16 +41,7 @@ export default function AdminSettings() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.header}>
-          <View style={styles.logoContainer}>
-            <View style={styles.logoIconContainer}>
-              <Image
-                source={require("../assets/logo.png")}
-                style={styles.logo}
-              />
-            </View>
-          </View>
-        </View>
+        <BackButton style={styles.backbuttonBG} fallbackHref="/admin" />
 
         <View style={styles.titlePill}>
           <Text style={styles.titleName}>{fullName}</Text>
@@ -137,17 +129,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  logoContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-
-  logoIconContainer: {
-    width: 30,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
+  backbuttonBG: {
+    marginTop: 64,
+    marginLeft: 16,
   },
 
   titlePill: {

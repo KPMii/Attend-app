@@ -22,6 +22,8 @@ import {
 import { supabase } from "../../lib/supabase";
 import { facultyLoginSchema } from "../../lib/validation";
 
+import BackButton from "@/components/backButton";
+
 export default function FacultyLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -93,6 +95,7 @@ export default function FacultyLogin() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <BackButton fallbackHref="/role" style={styles.backButton} />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -194,6 +197,14 @@ export default function FacultyLogin() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
+  backButton: {
+    position: "absolute",
+    top: 16,
+    left: 16,
+    zIndex: 1,
+    marginTop: 64,
+    marginLeft: 16,
+  },
   flex: { flex: 1 },
   content: { flex: 1, justifyContent: "center", paddingHorizontal: 24 },
   header: { marginBottom: 32, gap: 4 },

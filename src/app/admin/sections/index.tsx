@@ -15,6 +15,8 @@ import { cacheSections, getCachedSections } from "../../../lib/db";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Section = { id: string; name: string; room: string | null };
 
 export default function AdminSections() {
@@ -129,6 +131,7 @@ export default function AdminSections() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
+        <BackButton fallbackHref="/admin" />
         <Text style={styles.title}>Sections</Text>
       </View>
 
@@ -209,6 +212,9 @@ export default function AdminSections() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 12,

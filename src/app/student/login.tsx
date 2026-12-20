@@ -1,5 +1,5 @@
 ﻿import { useRouter } from "expo-router";
-import { useEffect, useState, } from "react";
+import { useEffect, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -19,6 +19,8 @@ import {
   recordAttempt,
 } from "../../lib/rateLimit";
 import { studentLoginSchema } from "../../lib/validation";
+
+import BackButton from "@/components/backButton";
 
 export default function StudentLogin() {
   const router = useRouter();
@@ -46,7 +48,9 @@ export default function StudentLogin() {
       password,
     });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid School ID or password.");
+      setError(
+        parsed.error.issues[0]?.message ?? "Invalid School ID or password.",
+      );
       return;
     }
 
@@ -92,6 +96,7 @@ export default function StudentLogin() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <BackButton fallbackHref="/role" style={styles.backButton} />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -126,7 +131,7 @@ export default function StudentLogin() {
                 source={require("../assets/icons/keyLock.png")}
                 style={styles.passwordIcon}
                 resizeMode="contain"
-              /> 
+              />
               <TextInput
                 style={styles.passwordInput}
                 placeholder={showPassword ? "123456" : "••••••••"}
@@ -187,6 +192,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F9F9FF",
+  },
+
+  backButton: {
+    position: "absolute",
+    top: 16,
+    left: 16,
+    zIndex: 1,
+    marginTop: 64,
+    marginLeft: 16,
   },
 
   flex: {

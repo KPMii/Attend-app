@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Student = {
   id: string;
   full_name: string;
@@ -57,6 +59,7 @@ export default function StudentManager() {
 
       <View style={styles.content}>
         <View style={styles.titleRow}>
+          <BackButton style={styles.backbuttonBG} fallbackHref="/faculty" />
           <Text style={styles.title}>Students</Text>
 
           <View style={styles.countBadge}>
@@ -134,6 +137,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+
+  backbuttonBG: {
+    marginLeft: 16,
   },
 
   title: {

@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Student = { id: string; full_name: string; school_id_no: string | null };
 
 export default function AdminSectionDetail() {
@@ -131,7 +133,10 @@ export default function AdminSectionDetail() {
       <Stack.Screen options={{ title: sectionName || "Section" }} />
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>{sectionName}</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/admin/sections" />
+          <Text style={styles.title}>{sectionName}</Text>
+        </View>
         <Text style={styles.roomText}>Room: {room || "—"}</Text>
 
         <Text style={styles.sectionTitle}>Add Student</Text>
@@ -199,12 +204,17 @@ export default function AdminSectionDetail() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 36,
+  },
   title: {
     color: "#17181C",
     fontSize: 26,
     fontWeight: "800",
     fontFamily: "Inter_400Regular",
-    marginTop: 36,
   },
   roomText: {
     color: "#85899B",

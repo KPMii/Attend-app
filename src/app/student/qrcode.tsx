@@ -17,6 +17,8 @@ import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog"
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { supabase } from "../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 const { width } = Dimensions.get("window");
 const CACHE_PREFIX = "dumalo.student.qr.";
 // Re-sign before the server-side 5-minute token expires.
@@ -175,9 +177,11 @@ export default function StudentQrCode() {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={exit.show} style={styles.backBtn}>
-          <Text style={styles.backText}>‹</Text>
-        </TouchableOpacity>
+        <BackButton
+          onPress={exit.show}
+          style={styles.backBtn}
+          iconStyle={{ tintColor: WHITE }}
+        />
         <Text style={styles.headerTitle}>My QR Code</Text>
       </View>
 
@@ -254,7 +258,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backText: { color: WHITE, fontSize: 34, lineHeight: 36, fontWeight: "300" },
   headerTitle: { color: WHITE, fontSize: 22, fontWeight: "800" },
   body: {
     flex: 1,

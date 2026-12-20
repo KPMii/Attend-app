@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { supabase } from "../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 export default function DebugScan() {
   const [sessionId, setSessionId] = useState("");
   const [qrData, setQrData] = useState("");
@@ -80,7 +82,10 @@ export default function DebugScan() {
       <Stack.Screen options={{ title: "Debug Scan (Dev Only)" }} />
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>🧪 Debug Scan</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/student" iconStyle={{ tintColor: "#fff" }} />
+          <Text style={styles.title}>🧪 Debug Scan</Text>
+        </View>
         <Text style={styles.subtitle}>
           Simulate a teacher scan: enter a session ID you own and paste a
           student's personal QR payload. Calls verify-student.
@@ -137,6 +142,11 @@ export default function DebugScan() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   scroll: { padding: 24, gap: 12 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   title: { color: "#fff", fontSize: 24, fontWeight: "800" },
   subtitle: { color: "rgba(255,255,255,0.5)", fontSize: 13, marginBottom: 12 },
   input: {

@@ -17,6 +17,8 @@ import {
   shareExcel,
 } from "../../../lib/csvExport";
 
+import BackButton from "@/components/backButton";
+
 type Row = {
   id: string;
   full_name: string;
@@ -136,6 +138,12 @@ export default function EventDetails() {
       <Stack.Screen options={{ title: "Event Details" }} />
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
+        <BackButton
+          fallbackHref="/faculty/student-council"
+          iconStyle={{ tintColor: "#fff" }}
+          style={styles.backButton}
+        />
+
         {eventInfo && (
           <View style={styles.headerCard}>
             <Text style={styles.eventTitle}>{eventInfo.eventName}</Text>
@@ -210,6 +218,7 @@ export default function EventDetails() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
+  backButton: { alignSelf: "flex-start", marginBottom: 8 },
   headerCard: {
     backgroundColor: "rgba(255,255,255,0.04)",
     borderRadius: 16,

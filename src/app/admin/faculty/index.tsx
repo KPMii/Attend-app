@@ -14,6 +14,8 @@ import {
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Faculty = { id: string; full_name: string | null };
 
 const BLUE = "#305CDE";
@@ -45,7 +47,6 @@ export default function FacultyList() {
       const total = count ?? 0;
       setTotalCount(total);
 
-      // Deleted the last item on this page? Step back to a valid page.
       if (page > 0 && from >= total) {
         setPage(Math.max(0, Math.ceil(total / PAGE_SIZE) - 1));
       }
@@ -59,7 +60,7 @@ export default function FacultyList() {
       fetchFaculty();
     }, [fetchFaculty]),
   );
-  
+
   const filtered = faculty.filter((f) =>
     (f.full_name ?? "").toLowerCase().includes(search.toLowerCase()),
   );
@@ -70,14 +71,13 @@ export default function FacultyList() {
 
       <View style={styles.content}>
         <View style={styles.titleRow}>
+          <BackButton style={styles.backbuttonBG} fallbackHref="/admin" />
           <Text style={styles.title}>Faculty</Text>
 
           <View style={styles.countBadge}>
             <Image />
 
-            <Text style={styles.countText}>
-              {totalCount.toLocaleString()}
-            </Text>
+            <Text style={styles.countText}>{totalCount.toLocaleString()}</Text>
           </View>
         </View>
 
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 30,
-    marginTop: 36
+    marginTop: 36,
   },
 
   titleRow: {
@@ -181,6 +181,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+
+  backbuttonBG: {
+    marginLeft: 16,
   },
 
   title: {

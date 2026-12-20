@@ -1,7 +1,6 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Image,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -12,6 +11,8 @@ import {
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+
+import BackButton from "@/components/backButton";
 
 type AttendanceRecord = {
   id: string;
@@ -31,8 +32,6 @@ const INK = "#171C2E";
 const BORDER = "#F1F1F6";
 
 export default function StudentDetailReadOnly() {
-  const router = useRouter();
-
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [fullName, setFullName] = useState("");
@@ -108,16 +107,7 @@ export default function StudentDetailReadOnly() {
           <StatusBar barStyle="dark-content" />
 
           <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-              activeOpacity={0.7}
-            >
-              <Image
-                style={{ width: 24, height: 24 }}
-                source={require("../../assets/icons/back.png")}
-              />
-            </TouchableOpacity>
+            <BackButton style={styles.backButton} fallbackHref="/faculty/students" />
 
             <Text style={styles.headerTitle}>Student Profile</Text>
 

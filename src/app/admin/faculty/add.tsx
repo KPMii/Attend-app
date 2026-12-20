@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import {
   Image,
@@ -13,6 +12,8 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+
+import BackButton from "@/components/backButton";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -65,19 +66,7 @@ export default function AddFaculty() {
         style={styles.flex}
       >
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-          >
-            <TouchableOpacity
-                        style={styles.backButton}
-                        onPress={() => router.back()}
-                        activeOpacity={0.7}
-                      >
-                        <Image style={[{width: 24, height: 24}]} source={require("../../assets/icons/back.png")}/>
-                      </TouchableOpacity>
-          </TouchableOpacity>
+          <BackButton style={styles.backButton} fallbackHref="/admin/faculty" />
 
           <Text style={styles.headerTitle}>Add Faculty</Text>
 

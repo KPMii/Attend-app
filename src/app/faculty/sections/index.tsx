@@ -11,6 +11,8 @@ import {
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type EventRow = {
   id: string;
   event_name: string;
@@ -43,7 +45,13 @@ export default function EventsList() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
-        <Text style={styles.title}>Events</Text>
+        <View style={styles.headerLeft}>
+          <BackButton
+            fallbackHref="/faculty"
+            iconStyle={{ tintColor: "#fff" }}
+          />
+          <Text style={styles.title}>Events</Text>
+        </View>
         <TouchableOpacity
           onPress={() => router.push("/faculty/qrgenerator?type=event")}
         >
@@ -84,6 +92,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 12,
+  },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   title: { color: "#fff", fontSize: 26, fontWeight: "800" },
   newLink: { color: "#C8F04D", fontSize: 13, fontWeight: "700" },

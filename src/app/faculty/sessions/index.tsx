@@ -15,6 +15,8 @@ import { getLocalSessions } from "../../../lib/db";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type SessionRow = {
   id: string;
   subject: string;
@@ -98,6 +100,7 @@ export default function FacultySessionHistory() {
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
+        <BackButton fallbackHref="/faculty" style={styles.backButton} />
         <View style={styles.headerTitleArea}>
           <Text style={styles.title}>Session History</Text>
           <Text style={styles.subtitle}>
@@ -269,6 +272,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
 
+  backButton: {
+    marginRight: 12,
+    marginBottom: 45,
+  },
+
   headerTitleArea: {
     flex: 1,
     paddingRight: 15,
@@ -276,7 +284,7 @@ const styles = StyleSheet.create({
 
   title: {
     color: "#000",
-    fontSize: 31,
+    fontSize: 26,
     fontWeight: "700",
     fontFamily: "Inter_400Regular",
   },

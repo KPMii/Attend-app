@@ -12,6 +12,8 @@ import { logAction } from "../../../lib/audit";
 import { buildSingleCsv, shareCsv } from "../../../lib/csvExport";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type Section = { id: string; name: string };
 type SessionRow = { id: string; subject: string; created_at: string };
 
@@ -130,7 +132,10 @@ export default function Reports() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Attendance Reports</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/admin" />
+          <Text style={styles.title}>Attendance Reports</Text>
+        </View>
 
         <Text style={styles.label}>Section</Text>
         <View style={styles.chipRow}>
@@ -207,12 +212,17 @@ export default function Reports() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 36,
+    marginBottom: 8,
+  },
   title: {
     color: "#17181C",
     fontSize: 26,
     fontWeight: "800",
-    marginBottom: 8,
-    marginTop: 36,
     fontFamily: "Inter_400Regular",
   },
   label: {

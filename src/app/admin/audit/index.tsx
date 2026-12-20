@@ -11,6 +11,8 @@ import {
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
+import BackButton from "@/components/backButton";
+
 type LogRow = {
   id: string;
   action: string;
@@ -54,8 +56,11 @@ export default function AuditLog() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <Text style={styles.title}>Audit Log</Text>
-        <Text style={styles.subtitle}>{totalCount} total entries</Text>
+        <BackButton fallbackHref="/admin" />
+        <View>
+          <Text style={styles.title}>Audit Log</Text>
+          <Text style={styles.subtitle}>{totalCount} total entries</Text>
+        </View>
       </View>
 
       <FlatList
@@ -131,6 +136,9 @@ export default function AuditLog() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 12,

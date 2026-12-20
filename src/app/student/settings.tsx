@@ -16,6 +16,8 @@ import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
+import BackButton from "@/components/backButton";
+
 const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
 const WHITE = "#FFFFFF";
@@ -35,7 +37,10 @@ export default function StudentSettings() {
       <Stack.Screen options={{ title: "Settings" }} />
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Settings</Text>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/student" />
+          <Text style={styles.title}>Settings</Text>
+        </View>
 
         <View style={styles.card}>
           <View style={styles.infoRow}>
@@ -97,12 +102,17 @@ export default function StudentSettings() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   scroll: { padding: 24, paddingBottom: 48, gap: 8 },
-  title: {
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     marginTop: 36,
+    marginBottom: 12,
+  },
+  title: {
     color: INK,
     fontSize: 26,
     fontWeight: "800",
-    marginBottom: 12,
     fontFamily: "Inter_400Regular",
   },
   card: {
