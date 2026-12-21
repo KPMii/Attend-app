@@ -2,8 +2,8 @@ import { supabase } from "./supabase";
 
 const STUDENT_EMAIL_DOMAIN = "students.attendapp.local";
 
-export async function studentLogin(schoolIdNo: string, password: string) {
-  const email = `${schoolIdNo.toLowerCase()}@${STUDENT_EMAIL_DOMAIN}`;
+export async function studentLogin(studentNumber: string, password: string) {
+  const email = `${studentNumber.toLowerCase()}@${STUDENT_EMAIL_DOMAIN}`;
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,

@@ -144,7 +144,7 @@ serve(async (req) => {
     const studentId = String(student.studentId ?? "");
     const { data: studentProfile } = await supabaseAdmin
       .from("profiles")
-      .select("id, full_name, school_id_no, school_id, role")
+      .select("id, full_name, student_number, school_id, role")
       .eq("id", studentId)
       .maybeSingle();
 
@@ -180,7 +180,7 @@ serve(async (req) => {
     const studentSummary = {
       id: studentProfile.id,
       fullName: studentProfile.full_name ?? "",
-      schoolIdNo: studentProfile.school_id_no ?? null,
+      schoolIdNo: studentProfile.student_number ?? null,
     };
 
     // 7. De-duplicate: one attendance record per student per session.

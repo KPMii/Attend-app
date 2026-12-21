@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
+import LinkGoogleAccount from "../../components/linkGoogleAccount";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
@@ -31,7 +32,7 @@ export default function FacultySettings() {
   const authRole = useAuthStore((s) => s.role);
   const role =
     authRole === "student_council_officer" ? "Student Council" : authRole;
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
@@ -57,8 +58,8 @@ export default function FacultySettings() {
           <View>
             <Text style={styles.titleName}>{fullName}</Text>
             <Text style={styles.titleOther}>Role: {role}</Text>
-            {role === "Student Council" ? (
-              <Text style={styles.titleOther}>Role: {schoolIdNo}</Text>
+            {studentNumber ? (
+              <Text style={styles.titleOther}>ID: {studentNumber}</Text>
             ) : (
               ""
             )}
@@ -93,10 +94,23 @@ export default function FacultySettings() {
           <ChangePasswordForm />
         </View>
 
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIconBox}>
+              <Image
+                source={require("../assets/icons/user-check.png")}
+                style={styles.sectionIcon}
+              />
+            </View>
+            <Text style={styles.sectionHeading}>Connected Accounts</Text>
+          </View>
+          <LinkGoogleAccount />
+        </View>
+
         <View style={styles.hiddenInfo}>
           <Text>{fullName ?? "Faculty user"}</Text>
           <Text>{role ?? "faculty"}</Text>
-          {schoolIdNo && <Text>{schoolIdNo}</Text>}
+          {studentNumber && <Text>{studentNumber}</Text>}
         </View>
 
         <View style={styles.logoutContainer}>

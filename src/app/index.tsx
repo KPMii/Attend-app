@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   SafeAreaView,
   StatusBar,
@@ -8,9 +10,60 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useAuthStore } from "../../stores/authStore";
+import { signInWithGoogle } from "../lib/googleAuth";
 
 export default function Landing() {
   const router = useRouter();
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    setError(null);
+
+    const result = await signInWithGoogle();
+    if (!result.success) {
+      if (!result.cancelled) setError(result.message);
+      setGoogleLoading(false);
+      return;
+    }
+
+    // Wait for the auth store to load the profile so we know the role.
+    await useAuthStore.getState().hydrate();
+    const { role, schoolId, studentNumber } = useAuthStore.getState();
+
+    // Only provisioned accounts (created by an admin) may sign in with Google.
+    // A brand-new Google user gets a blank profile from the DB trigger and must
+    // link from Settings after signing in with their student number.
+    const isStudentRole =
+      role === "student" || role === "student_council_officer";
+    const isProvisioned =
+      Boolean(role) &&
+      Boolean(schoolId) &&
+      (!isStudentRole || Boolean(studentNumber));
+
+    if (!isProvisioned) {
+      await useAuthStore.getState().logout();
+      setError(
+        "We couldn't find an Attend account linked to that Google account. Sign in with your student number first, then link Google in Settings.",
+      );
+      setGoogleLoading(false);
+      return;
+    }
+
+    setGoogleLoading(false);
+
+    if (role === "student_council_officer") {
+      router.replace("/faculty/student-council");
+    } else if (role === "admin") {
+      router.replace("/admin");
+    } else if (role === "faculty") {
+      router.replace("/faculty");
+    } else {
+      router.replace("/student");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -32,11 +85,22 @@ export default function Landing() {
           >
             <Text style={styles.primaryButtonText}>Sign In</Text>
           </TouchableOpacity>
-        </View>
-        <View>
-          <TouchableOpacity>
-            <Text>Google Auth Here</Text>
+
+          <TouchableOpacity
+            style={[styles.googleButton, googleLoading && styles.buttonDisabled]}
+            onPress={handleGoogleSignIn}
+            disabled={googleLoading}
+            activeOpacity={0.85}
+          >
+            {googleLoading ? (
+              <ActivityIndicator size="small" color="#305CDE" />
+            ) : null}
+            <Text style={styles.googleButtonText}>
+              {googleLoading ? "Signing in..." : "Continue with Google"}
+            </Text>
           </TouchableOpacity>
+
+          {error && <Text style={styles.errorText}>{error}</Text>}
         </View>
       </View>
     </SafeAreaView>
@@ -68,4 +132,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   primaryButtonText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
+  googleButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#D8E3FB",
+    paddingVertical: 17,
+  },
+  googleButtonText: { color: "#305CDE", fontSize: 18, fontWeight: "800" },
+  buttonDisabled: { opacity: 0.5 },
+  errorText: {
+    color: "#F2816B",
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginTop: 4,
+  },
 });

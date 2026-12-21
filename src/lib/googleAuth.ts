@@ -2,12 +2,90 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { supabase } from "./supabase";
 
-export async function signInWithGoogle() {
-  try {
-    const redirectTo = Linking.createURL("auth/callback", {
-      scheme: "attend",
-    });
+type OAuthResult =
+  | { success: true }
+  | { success: false; message: string; cancelled?: boolean };
 
+type LinkedGoogleStatus = {
+  linked: boolean;
+  email: string | null;
+};
+
+function getRedirectUrl() {
+  const url = Linking.createURL("auth/callback", { scheme: "attend" });
+  if (__DEV__) {
+    console.log("[googleAuth] OAuth redirect URL:", url);
+  }
+  return url;
+}
+
+async function completeOAuthFromUrl(rawUrl: string): Promise<void> {
+  const url = new URL(rawUrl);
+  const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(url.search);
+
+  const errorDescription =
+    hashParams.get("error_description") || queryParams.get("error_description");
+  if (errorDescription) throw new Error(errorDescription);
+
+  const access_token = hashParams.get("access_token");
+  const refresh_token = hashParams.get("refresh_token");
+
+  if (access_token && refresh_token) {
+    const { error } = await supabase.auth.setSession({
+      access_token,
+      refresh_token,
+    });
+    if (error) throw error;
+    return;
+  }
+
+  const code = queryParams.get("code");
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    return;
+  }
+
+  throw new Error("Could not retrieve authentication tokens.");
+}
+
+async function runOAuthFlow(
+  startUrl: (redirectTo: string) => Promise<string>,
+  cancelMessage: string,
+): Promise<OAuthResult> {
+  try {
+    const redirectTo = getRedirectUrl();
+    const url = await startUrl(redirectTo);
+
+    const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
+    if (__DEV__) {
+      // Strip query/hash so we never log tokens.
+      console.log(
+        "[googleAuth] auth session result:",
+        result.type,
+        result.type === "success" ? result.url.split(/[?#]/)[0] : "",
+      );
+    }
+    if (result.type !== "success") {
+      return { success: false, message: cancelMessage, cancelled: true };
+    }
+
+    await completeOAuthFromUrl(result.url);
+    return { success: true };
+  } catch (error) {
+    console.error("Google OAuth error:", error);
+    return {
+      success: false,
+      message:
+        error instanceof Error ? error.message : "Google authentication failed.",
+    };
+  }
+}
+
+// Sign in (or create) an account with Google. Used from the onboarding screen.
+export async function signInWithGoogle(): Promise<OAuthResult> {
+  return runOAuthFlow(async (redirectTo) => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -18,42 +96,67 @@ export async function signInWithGoogle() {
 
     if (error) throw error;
     if (!data.url) throw new Error("No Google authentication URL returned.");
+    return data.url;
+  }, "Google sign-in cancelled.");
+}
 
-    const result = await WebBrowser.openAuthSessionAsync(
-      data.url,
-      redirectTo
-    );
-
-    if (result.type !== "success") {
-      return { success: false, message: "Authentication cancelled." };
-    }
-
-    const url = new URL(result.url);
-    const params = new URLSearchParams(
-      url.hash.startsWith("#") ? url.hash.slice(1) : url.hash
-    );
-
-    const access_token = params.get("access_token");
-    const refresh_token = params.get("refresh_token");
-
-    if (!access_token || !refresh_token) {
-      throw new Error("Could not retrieve authentication tokens.");
-    }
-
-    const { error: sessionError } = await supabase.auth.setSession({
-      access_token,
-      refresh_token,
+// Attach a Google identity to the *currently signed-in* user. Used from
+// Settings. Requires "Manual Identity Linking" to be enabled in the Supabase
+// project's auth settings.
+export async function linkGoogleAccount(): Promise<OAuthResult> {
+  return runOAuthFlow(async (redirectTo) => {
+    const { data, error } = await supabase.auth.linkIdentity({
+      provider: "google",
+      options: {
+        redirectTo,
+        skipBrowserRedirect: true,
+      },
     });
 
-    if (sessionError) throw sessionError;
+    if (error) throw error;
+    if (!data?.url) throw new Error("No Google linking URL returned.");
+    return data.url;
+  }, "Google account linking cancelled.");
+}
+
+export async function hasLinkedGoogle(): Promise<LinkedGoogleStatus> {
+  const { data, error } = await supabase.auth.getUserIdentities();
+  if (error) throw error;
+
+  const google = data.identities.find(
+    (identity) => identity.provider === "google",
+  );
+  const email = google?.identity_data?.email;
+
+  return {
+    linked: Boolean(google),
+    email: email ? String(email) : null,
+  };
+}
+
+export async function unlinkGoogleAccount(): Promise<OAuthResult> {
+  try {
+    const { data, error } = await supabase.auth.getUserIdentities();
+    if (error) throw error;
+
+    const google = data.identities.find(
+      (identity) => identity.provider === "google",
+    );
+    if (!google) {
+      return { success: false, message: "No Google account is linked." };
+    }
+
+    const { error: unlinkError } = await supabase.auth.unlinkIdentity(google);
+    if (unlinkError) throw unlinkError;
 
     return { success: true };
   } catch (error) {
-    console.error("Google sign-in error:", error);
     return {
       success: false,
       message:
-        error instanceof Error ? error.message : "Google sign-in failed.",
+        error instanceof Error
+          ? error.message
+          : "Could not unlink Google account.",
     };
   }
 }

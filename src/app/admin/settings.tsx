@@ -14,6 +14,7 @@ import { useAuthStore } from "../../../stores/authStore";
 import BackButton from "../../components/backButton";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
+import LinkGoogleAccount from "../../components/linkGoogleAccount";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
@@ -27,7 +28,7 @@ const BORDER = "#F1F1F6";
 export default function AdminSettings() {
   const fullName = useAuthStore((s) => s.fullName);
   const role = useAuthStore((s) => s.role);
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
@@ -76,10 +77,23 @@ export default function AdminSettings() {
           <ChangePasswordForm />
         </View>
 
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIconBox}>
+              <Image
+                source={require("../assets/icons/user-check.png")}
+                style={styles.sectionIcon}
+              />
+            </View>
+            <Text style={styles.sectionHeading}>Connected Accounts</Text>
+          </View>
+          <LinkGoogleAccount />
+        </View>
+
         <View style={styles.hiddenInfo}>
           <Text>{fullName ?? "Admin User"}</Text>
           <Text>{role ?? "admin"}</Text>
-          {schoolIdNo && <Text>{schoolIdNo}</Text>}
+          {studentNumber && <Text>{studentNumber}</Text>}
         </View>
 
         <View style={styles.logoutContainer}>

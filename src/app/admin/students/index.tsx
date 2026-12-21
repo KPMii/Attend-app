@@ -18,7 +18,7 @@ import BackButton from "@/components/backButton";
 type Student = {
   id: string;
   full_name: string;
-  school_id_no: string | null;
+  student_number: string | null;
 };
 
 const BLUE = "#305CDE";
@@ -36,7 +36,7 @@ export default function StudentList() {
 
     const { data } = await supabase
       .from("profiles")
-      .select("id, full_name, school_id_no")
+      .select("id, full_name, student_number")
       .in("role", ["student", "student_council_officer"])
       .order("full_name");
 
@@ -58,7 +58,7 @@ export default function StudentList() {
   const filtered = students.filter(
     (s) =>
       s.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-      s.school_id_no?.toLowerCase().includes(search.toLowerCase()),
+      s.student_number?.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -119,7 +119,7 @@ export default function StudentList() {
                 <Text style={styles.name}>{item.full_name || "(No name)"}</Text>
 
                 <Text style={styles.idText}>
-                  ID: {item.school_id_no || "—"}
+                  ID: {item.student_number || "—"}
                 </Text>
               </View>
 

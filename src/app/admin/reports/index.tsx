@@ -88,7 +88,7 @@ export default function Reports() {
     const rows = (roster ?? [])
       .map((student: any) => ({
         name: student.full_name,
-        schoolId: student.school_id_no,
+        schoolId: student.student_number,
         status: attendanceMap.get(student.student_id)?.status ?? "absent",
         scannedAt: attendanceMap.get(student.student_id)?.scannedAt ?? null,
       }))

@@ -17,7 +17,7 @@ export default function StudentCouncilHome() {
   const router = useRouter();
 
   const fullName = useAuthStore((s) => s.fullName);
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const role = useAuthStore((s) => s.role);
 
@@ -56,7 +56,7 @@ export default function StudentCouncilHome() {
             <Text style={styles.greetingText}>{getGreeting()}</Text>
             <Text style={styles.greetingName}>{fullName ?? "-"}</Text>
             <Text>Student ID:</Text>
-            <Text>{schoolIdNo ?? "Student"}</Text>
+            <Text>{studentNumber ?? "Student"}</Text>
             <Text style={styles.greetingDate}>{today}</Text>
           </View>
         </View>

@@ -19,7 +19,7 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function AddStudent() {
-  const [schoolIdNo, setSchoolIdNo] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,7 +27,7 @@ export default function AddStudent() {
   const [success, setSuccess] = useState(false);
 
   const canSubmit =
-    /^[A-Za-z0-9]{5,12}$/.test(schoolIdNo.trim()) &&
+    /^[A-Za-z0-9]{5,12}$/.test(studentNumber.trim()) &&
     fullName.trim().length > 0 &&
     password.length >= 6;
 
@@ -41,7 +41,7 @@ export default function AddStudent() {
       "create-student",
       {
         body: {
-          schoolIdNo: schoolIdNo.trim(),
+          studentNumber: studentNumber.trim(),
           fullName: fullName.trim(),
           password,
         },
@@ -60,7 +60,7 @@ export default function AddStudent() {
     }
 
     setSuccess(true);
-    setSchoolIdNo("");
+    setStudentNumber("");
     setFullName("");
     setPassword("");
   };
@@ -99,9 +99,9 @@ export default function AddStudent() {
                   style={styles.input}
                   placeholder="e.g. 2024-00142"
                   placeholderTextColor="#AEB2C2"
-                  value={schoolIdNo}
+                  value={studentNumber}
                   onChangeText={(t) =>
-                    setSchoolIdNo(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
+                    setStudentNumber(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
                   }
                   autoCapitalize="characters"
                   maxLength={12}

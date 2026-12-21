@@ -64,7 +64,7 @@ export default function StudentQrCode() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
   const cachedName = useAuthStore((s) => s.fullName);
-  const cachedIdNo = useAuthStore((s) => s.schoolIdNo);
+  const cachedStudentNumber = useAuthStore((s) => s.studentNumber);
 
   const [payload, setPayload] = useState<StudentQrPayload | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -169,7 +169,7 @@ export default function StudentQrCode() {
   const exit = useExitConfirmation({ onConfirm: handleBack });
 
   const displayName = payload?.fullName || cachedName || "Student";
-  const displayIdNo = payload?.schoolIdNo || cachedIdNo || "—";
+  const displayIdNo = payload?.schoolIdNo || cachedStudentNumber || "—";
 
   return (
     <SafeAreaView style={styles.safeArea}>

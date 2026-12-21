@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from "../../../../stores/authStore";
 import ChangePasswordForm from "../../../components/changePasswordForm";
 import EditDisplayName from "../../../components/editDisplayName";
+import LinkGoogleAccount from "../../../components/linkGoogleAccount";
 import { ExitConfirmationDialog } from "../../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../../lib/navigation";
 import { useExitConfirmation } from "../../../lib/useExitConfirmation";
@@ -28,7 +29,7 @@ const BORDER = "#ECECE7";
 export default function StudentCouncilSettings() {
   const fullName = useAuthStore((s) => s.fullName);
   const role = useAuthStore((s) => s.role);
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const roleLabel =
     role === "student_council_officer" ? "Student Council" : role;
@@ -51,7 +52,9 @@ export default function StudentCouncilSettings() {
             <Text style={styles.meta}>
               Role: {(roleLabel ?? "—").replace(/_/g, " ")}
             </Text>
-            {schoolIdNo && <Text style={styles.meta}>ID: {schoolIdNo}</Text>}
+            {studentNumber && (
+              <Text style={styles.meta}>ID: {studentNumber}</Text>
+            )}
           </View>
         </View>
 
@@ -81,6 +84,19 @@ export default function StudentCouncilSettings() {
             <Text style={styles.sectionHeading}>Security</Text>
           </View>
           <ChangePasswordForm />
+        </View>
+
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIconBox}>
+              <Image
+                source={require("../../assets/icons/user-check.png")}
+                style={styles.sectionIcon}
+              />
+            </View>
+            <Text style={styles.sectionHeading}>Connected Accounts</Text>
+          </View>
+          <LinkGoogleAccount />
         </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={exit.show}>

@@ -19,7 +19,7 @@ export default function StudentHome() {
   const [showName, setShowName] = useState("Guest");
 
   const router = useRouter();
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
@@ -79,7 +79,7 @@ export default function StudentHome() {
             <Text style={styles.greetingText}>{getGreeting()}</Text>
             <Text style={styles.greetingName}>{showName}</Text>
             <Text>Student ID:</Text>
-            <Text>{schoolIdNo}</Text>
+            <Text>{studentNumber}</Text>
             <Text style={styles.greetingDate}>{today}</Text>
           </View>
         </View>
