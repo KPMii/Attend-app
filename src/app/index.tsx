@@ -80,18 +80,30 @@ export default function Landing() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.googleButton, googleLoading && styles.buttonDisabled]}
+            style={[
+              styles.googleButton,
+              googleLoading && styles.buttonDisabled,
+            ]}
             onPress={handleGoogleSignIn}
             disabled={googleLoading}
             activeOpacity={0.85}
           >
             {googleLoading ? (
               <ActivityIndicator size="small" color="#305CDE" />
-            ) : null}
+            ) : (
+              <Image
+                style={styles.googlelogo}
+                source={require("./assets/icons/google-icon.png")}
+                resizeMode="contain"
+              />
+            )}
             <Text style={styles.googleButtonText}>
               {googleLoading ? "Signing in..." : "Continue with Google"}
             </Text>
           </TouchableOpacity>
+          <Text style={styles.subtitle}>
+            By continuing, you agree to our Terms of Service and Privacy Policy.
+          </Text>
 
           {error && <Text style={styles.errorText}>{error}</Text>}
         </View>
@@ -108,21 +120,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
   },
-  logo: { width: 215, height: 210 },
+  logo: { width: 215, height: 200, marginTop: 345 },
+  googlelogo: {
+    width: 25,
+    height: 25,
+  },
   subtitle: {
     color: "#6B7280",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "500",
     textAlign: "center",
     marginTop: 8,
-    marginBottom: 32,
+    marginBottom: 235,
   },
-  actions: { width: "100%", gap: 12 },
+  actions: { width: "100%", gap: 12, alignItems: "center" },
   primaryButton: {
     backgroundColor: "#305CDE",
-    borderRadius: 16,
-    paddingVertical: 17,
+    borderRadius: 50,
+    paddingVertical: 12,
     alignItems: "center",
+    width: 300,
   },
   primaryButtonText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
   googleButton: {
@@ -131,12 +148,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 50,
     borderWidth: 1,
     borderColor: "#D8E3FB",
-    paddingVertical: 17,
+    paddingVertical: 12,
+    width: 300,
   },
-  googleButtonText: { color: "#305CDE", fontSize: 18, fontWeight: "800" },
+  googleButtonText: { fontSize: 18, fontWeight: "800", color: "#17181C" },
   buttonDisabled: { opacity: 0.5 },
   errorText: {
     color: "#F2816B",
