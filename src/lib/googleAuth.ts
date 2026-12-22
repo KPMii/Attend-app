@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { supabase } from "./supabase";
@@ -11,15 +12,38 @@ type LinkedGoogleStatus = {
   email: string | null;
 };
 
+// True while an in-app OAuth session is open. The `/auth/callback` route uses
+// this to tell "the flow that started this redirect is still running" apart
+// from "the app was launched by the redirect and nobody else is going to
+// install the session for us".
+let oauthFlowInFlight = false;
+
+export function isOAuthFlowInFlight() {
+  return oauthFlowInFlight;
+}
+
 function getRedirectUrl() {
-  const url = Linking.createURL("auth/callback", { scheme: "attend" });
+  // Let Expo resolve the scheme for the current runtime:
+  //   Expo Go                      -> exp://<dev-server>:8081/--/auth/callback
+  //   development / release builds -> attend://auth/callback (app.json `scheme`)
+  //   web                          -> <origin>/auth/callback
+  // Never force `scheme: "attend"` here: Expo Go only registers the `exp`
+  // scheme, so an `attend://` link can never be handed back to the app and the
+  // OAuth tab just hangs. Every URL this can produce must be allowlisted in
+  // Supabase (Authentication -> URL Configuration -> Redirect URLs), e.g.
+  // `attend://auth/callback` and `exp://**`.
+  const url = Linking.createURL("auth/callback");
   if (__DEV__) {
-    console.log("[googleAuth] OAuth redirect URL:", url);
+    const runtime =
+      Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+        ? "Expo Go"
+        : Constants.executionEnvironment;
+    console.log("[googleAuth] OAuth redirect URL:", url, `(${runtime})`);
   }
   return url;
 }
 
-async function completeOAuthFromUrl(rawUrl: string): Promise<void> {
+export async function completeOAuthFromUrl(rawUrl: string): Promise<void> {
   const url = new URL(rawUrl);
   const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
   const queryParams = new URLSearchParams(url.search);
@@ -54,6 +78,7 @@ async function runOAuthFlow(
   startUrl: (redirectTo: string) => Promise<string>,
   cancelMessage: string,
 ): Promise<OAuthResult> {
+  oauthFlowInFlight = true;
   try {
     const redirectTo = getRedirectUrl();
     const url = await startUrl(redirectTo);
@@ -80,6 +105,8 @@ async function runOAuthFlow(
       message:
         error instanceof Error ? error.message : "Google authentication failed.",
     };
+  } finally {
+    oauthFlowInFlight = false;
   }
 }
 

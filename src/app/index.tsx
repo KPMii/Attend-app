@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
 import { signInWithGoogle } from "../lib/googleAuth";
+import { routeForRole } from "../lib/navigation";
 
 export default function Landing() {
   const router = useRouter();
@@ -54,15 +55,7 @@ export default function Landing() {
 
     setGoogleLoading(false);
 
-    if (role === "student_council_officer") {
-      router.replace("/faculty/student-council");
-    } else if (role === "admin") {
-      router.replace("/admin");
-    } else if (role === "faculty") {
-      router.replace("/faculty");
-    } else {
-      router.replace("/student");
-    }
+    router.replace(routeForRole(role));
   };
 
   return (
