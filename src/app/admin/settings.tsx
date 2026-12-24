@@ -77,16 +77,12 @@ export default function AdminSettings() {
           <ChangePasswordForm />
         </View>
 
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBox}>
-              <Image
-                source={require("../assets/icons/user-check.png")}
-                style={styles.sectionIcon}
-              />
-            </View>
-            <Text style={styles.sectionHeading}>Connected Accounts</Text>
-          </View>
+        <Text style={[styles.sectionHeading, styles.connectedHeading]}>
+          Connected Accounts
+        </Text>
+
+        <View style={[styles.sectionCard, styles.connectedCard]}>
+          <View style={styles.sectionHeader}></View>
           <LinkGoogleAccount />
         </View>
 
@@ -223,6 +219,15 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: INK,
     fontFamily: "Inter_400Regular",
+  },
+
+  connectedHeading: {
+    marginHorizontal: 20,
+    marginTop: 24,
+  },
+
+  connectedCard: {
+    marginTop: 8,
   },
 
   fieldLabel: {

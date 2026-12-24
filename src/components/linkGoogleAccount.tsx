@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -92,19 +93,45 @@ export default function LinkGoogleAccount() {
   return (
     <View style={styles.container}>
       <View style={styles.statusRow}>
-        <View style={[styles.dot, linked ? styles.dotOn : styles.dotOff]} />
+        <Image
+          style={styles.icon}
+          source={require("../app/assets/icons/google-icon.png")}
+        />
         <View style={styles.statusInfo}>
-          <Text style={styles.statusTitle}>
-            {linked ? "Google account connected" : "Google account not connected"}
-          </Text>
           {linked && email ? (
-            <Text style={styles.statusMeta}>{email}</Text>
+            <Text style={styles.signedIn}>{email}</Text>
           ) : (
             <Text style={styles.statusMeta}>
               Link Google to sign in without typing your student number.
             </Text>
           )}
         </View>
+
+        <TouchableOpacity
+          style={[
+            styles.button,
+            linked ? styles.buttonDanger : styles.buttonPrimary,
+            busy && styles.buttonDisabled,
+          ]}
+          onPress={linked ? handleUnlink : handleLink}
+          disabled={busy}
+          activeOpacity={0.8}
+        >
+          <Text
+            style={[
+              styles.buttonText,
+              linked ? styles.buttonTextDanger : styles.buttonTextPrimary,
+            ]}
+          >
+            {busy
+              ? linked
+                ? "Disconnecting..."
+                : "Connecting..."
+              : linked
+                ? "Disconnect"
+                : "Connect"}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {message && (
@@ -114,32 +141,6 @@ export default function LinkGoogleAccount() {
           {message.text}
         </Text>
       )}
-
-      <TouchableOpacity
-        style={[
-          styles.button,
-          linked ? styles.buttonDanger : styles.buttonPrimary,
-          busy && styles.buttonDisabled,
-        ]}
-        onPress={linked ? handleUnlink : handleLink}
-        disabled={busy}
-        activeOpacity={0.8}
-      >
-        <Text
-          style={[
-            styles.buttonText,
-            linked ? styles.buttonTextDanger : styles.buttonTextPrimary,
-          ]}
-        >
-          {busy
-            ? linked
-              ? "Unlinking..."
-              : "Linking..."
-            : linked
-              ? "Unlink Google Account"
-              : "Link Google Account"}
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -149,29 +150,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
 
+  icon: {
+    width: 30,
+    height: 30,
+  },
+
   statusRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+    marginTop: -15,
   },
 
   statusInfo: {
     flex: 1,
     gap: 2,
-  },
-
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-
-  dotOn: {
-    backgroundColor: "#287A3E",
-  },
-
-  dotOff: {
-    backgroundColor: "#C4C8D0",
   },
 
   statusTitle: {
@@ -186,6 +179,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     fontFamily: "Inter_400Regular",
+  },
+
+  signedIn: {
+    color: MUTED,
+    fontSize: 12.2,
+    lineHeight: 17,
+    fontFamily: "Inter_400Regular",
+    width: 175,
+    marginBottom: 5,
   },
 
   message: {
@@ -203,7 +205,8 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    height: 53,
+    height: 30,
+    width: 120,
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
@@ -219,7 +222,7 @@ const styles = StyleSheet.create({
   },
 
   buttonDanger: {
-    backgroundColor: RED_FILL,
+    backgroundColor: RED,
   },
 
   buttonDisabled: {
@@ -237,6 +240,6 @@ const styles = StyleSheet.create({
   },
 
   buttonTextDanger: {
-    color: RED,
+    color: WHITE,
   },
 });

@@ -12,10 +12,6 @@ type LinkedGoogleStatus = {
   email: string | null;
 };
 
-// True while an in-app OAuth session is open. The `/auth/callback` route uses
-// this to tell "the flow that started this redirect is still running" apart
-// from "the app was launched by the redirect and nobody else is going to
-// install the session for us".
 let oauthFlowInFlight = false;
 
 export function isOAuthFlowInFlight() {
@@ -23,15 +19,6 @@ export function isOAuthFlowInFlight() {
 }
 
 function getRedirectUrl() {
-  // Let Expo resolve the scheme for the current runtime:
-  //   Expo Go                      -> exp://<dev-server>:8081/--/auth/callback
-  //   development / release builds -> attend://auth/callback (app.json `scheme`)
-  //   web                          -> <origin>/auth/callback
-  // Never force `scheme: "attend"` here: Expo Go only registers the `exp`
-  // scheme, so an `attend://` link can never be handed back to the app and the
-  // OAuth tab just hangs. Every URL this can produce must be allowlisted in
-  // Supabase (Authentication -> URL Configuration -> Redirect URLs), e.g.
-  // `attend://auth/callback` and `exp://**`.
   const url = Linking.createURL("auth/callback");
   if (__DEV__) {
     const runtime =

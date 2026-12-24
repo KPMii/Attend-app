@@ -33,10 +33,6 @@ export default function Landing() {
     // Wait for the auth store to load the profile so we know the role.
     await useAuthStore.getState().hydrate();
     const { role, schoolId, studentNumber } = useAuthStore.getState();
-
-    // Only provisioned accounts (created by an admin) may sign in with Google.
-    // A brand-new Google user gets a blank profile from the DB trigger and must
-    // link from Settings after signing in with their student number.
     const isStudentRole =
       role === "student" || role === "student_council_officer";
     const isProvisioned =

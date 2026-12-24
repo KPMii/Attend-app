@@ -12,8 +12,8 @@ import {
 import { useAuthStore } from "../../../../stores/authStore";
 import ChangePasswordForm from "../../../components/changePasswordForm";
 import EditDisplayName from "../../../components/editDisplayName";
-import LinkGoogleAccount from "../../../components/linkGoogleAccount";
 import { ExitConfirmationDialog } from "../../../components/exitConfirmationDialog";
+import LinkGoogleAccount from "../../../components/linkGoogleAccount";
 import { logoutAndRedirect } from "../../../lib/navigation";
 import { useExitConfirmation } from "../../../lib/useExitConfirmation";
 
@@ -86,16 +86,10 @@ export default function StudentCouncilSettings() {
           <ChangePasswordForm />
         </View>
 
+        <Text style={styles.sectionHeading}>Connected Accounts</Text>
+
         <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBox}>
-              <Image
-                source={require("../../assets/icons/user-check.png")}
-                style={styles.sectionIcon}
-              />
-            </View>
-            <Text style={styles.sectionHeading}>Connected Accounts</Text>
-          </View>
+          <View style={styles.sectionHeader}></View>
           <LinkGoogleAccount />
         </View>
 
@@ -158,7 +152,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   sectionCard: {
-    marginTop: 20,
+    marginBottom: 20,
     padding: 20,
     borderRadius: 20,
     backgroundColor: WHITE,
