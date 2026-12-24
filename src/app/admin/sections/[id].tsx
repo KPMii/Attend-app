@@ -14,7 +14,7 @@ import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
 
-type Student = { id: string; full_name: string; school_id_no: string | null };
+type Student = { id: string; full_name: string; student_number: string | null };
 
 export default function AdminSectionDetail() {
   const route = useRouter()
@@ -60,7 +60,7 @@ export default function AdminSectionDetail() {
         data.map((r: any) => ({
           id: r.student_id,
           full_name: r.full_name,
-          school_id_no: r.school_id_no,
+          student_number: r.student_number,
         })),
       );
     }
@@ -75,8 +75,8 @@ export default function AdminSectionDetail() {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, full_name, school_id_no")
-      .eq("school_id_no", searchId.trim().toUpperCase())
+      .select("id, full_name, student_number")
+      .eq("student_number", searchId.trim().toUpperCase())
       .in("role", ["student", "student_council_officer"])
       .maybeSingle();
 
@@ -165,7 +165,7 @@ export default function AdminSectionDetail() {
           <View style={styles.foundCard}>
             <View>
               <Text style={styles.foundName}>{foundStudent.full_name}</Text>
-              <Text style={styles.foundId}>{foundStudent.school_id_no}</Text>
+              <Text style={styles.foundId}>{foundStudent.student_number}</Text>
               {foundStudentSections.length > 0 && (
                 <Text style={styles.foundOtherSections}>
                   Also in: {foundStudentSections.join(", ")}
@@ -188,7 +188,7 @@ export default function AdminSectionDetail() {
             <View key={s.id} style={styles.rosterRow}>
               <View>
                 <Text style={styles.rosterName}>{s.full_name}</Text>
-                <Text style={styles.rosterId}>{s.school_id_no}</Text>
+                <Text style={styles.rosterId}>{s.student_number}</Text>
               </View>
               <TouchableOpacity onPress={() => removeFromRoster(s.id)}>
                 <Text style={styles.removeText}>Remove</Text>

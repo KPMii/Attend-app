@@ -22,7 +22,7 @@ import BackButton from "@/components/backButton";
 type Row = {
   id: string;
   full_name: string;
-  school_id_no: string | null;
+  student_number: string | null;
   status: string;
   scannedAt: string;
 };
@@ -68,19 +68,19 @@ export default function EventDetails() {
     const studentIds = (attendance ?? []).map((a) => a.student_id);
     let profileMap = new Map<
       string,
-      { full_name: string; school_id_no: string | null }
+      { full_name: string; student_number: string | null }
     >();
 
     if (studentIds.length > 0) {
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("id, full_name, school_id_no")
+        .select("id, full_name, student_number")
         .in("id", studentIds);
 
       profileMap = new Map(
         (profiles ?? []).map((p) => [
           p.id,
-          { full_name: p.full_name, school_id_no: p.school_id_no },
+          { full_name: p.full_name, student_number: p.student_number },
         ]),
       );
     }
@@ -88,7 +88,7 @@ export default function EventDetails() {
     const combined: Row[] = (attendance ?? []).map((a) => ({
       id: a.student_id,
       full_name: profileMap.get(a.student_id)?.full_name ?? "Unknown",
-      school_id_no: profileMap.get(a.student_id)?.school_id_no ?? null,
+      student_number: profileMap.get(a.student_id)?.student_number ?? null,
       status: a.status,
       scannedAt: a.scanned_at,
     }));
@@ -102,7 +102,7 @@ export default function EventDetails() {
     const csv = buildSingleCsv(
       rows.map((r) => ({
         name: r.full_name,
-        schoolId: r.school_id_no ?? "",
+        schoolId: r.student_number ?? "",
         status: r.status,
         scannedAt: r.scannedAt,
       })),
@@ -114,7 +114,7 @@ export default function EventDetails() {
     const html = buildSingleExcel(
       rows.map((r) => ({
         name: r.full_name,
-        schoolId: r.school_id_no ?? "",
+        schoolId: r.student_number ?? "",
         status: r.status,
         scannedAt: r.scannedAt,
       })),
@@ -202,7 +202,7 @@ export default function EventDetails() {
             <View key={r.id} style={styles.row}>
               <View>
                 <Text style={styles.name}>{r.full_name}</Text>
-                <Text style={styles.idText}>{r.school_id_no}</Text>
+                <Text style={styles.idText}>{r.student_number}</Text>
               </View>
               <Text style={[styles.status, { color: statusColor(r.status) }]}>
                 {r.status.charAt(0).toUpperCase() + r.status.slice(1)}

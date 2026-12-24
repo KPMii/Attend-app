@@ -12,8 +12,9 @@ import {
 import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
-import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import LinkGoogleAccount from "../../components/linkGoogleAccount";
+import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 import BackButton from "@/components/backButton";
@@ -28,7 +29,7 @@ const BORDER = "#ECECE7";
 export default function StudentSettings() {
   const fullName = useAuthStore((s) => s.fullName);
   const role = useAuthStore((s) => s.role);
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
@@ -48,7 +49,9 @@ export default function StudentSettings() {
             <Text style={styles.meta}>
               Role: {(role ?? "—").replace(/_/g, " ")}
             </Text>
-            {schoolIdNo && <Text style={styles.meta}>ID: {schoolIdNo}</Text>}
+            {studentNumber && (
+              <Text style={styles.meta}>ID: {studentNumber}</Text>
+            )}
           </View>
         </View>
 
@@ -78,6 +81,13 @@ export default function StudentSettings() {
             <Text style={styles.sectionHeading}>Security</Text>
           </View>
           <ChangePasswordForm />
+        </View>
+
+        <Text style={styles.sectionHeading}>Connected Accounts</Text>
+
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}></View>
+          <LinkGoogleAccount />
         </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={exit.show}>
@@ -139,7 +149,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   sectionCard: {
-    marginTop: 20,
+    marginBottom: 20,
     padding: 20,
     borderRadius: 20,
     backgroundColor: WHITE,

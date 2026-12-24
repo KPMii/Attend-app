@@ -13,6 +13,7 @@ import { useAuthStore } from "../../../stores/authStore";
 import ChangePasswordForm from "../../components/changePasswordForm";
 import EditDisplayName from "../../components/editDisplayName";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import LinkGoogleAccount from "../../components/linkGoogleAccount";
 import { logoutAndRedirect } from "../../lib/navigation";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
@@ -31,7 +32,7 @@ export default function FacultySettings() {
   const authRole = useAuthStore((s) => s.role);
   const role =
     authRole === "student_council_officer" ? "Student Council" : authRole;
-  const schoolIdNo = useAuthStore((s) => s.schoolIdNo);
+  const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
 
@@ -45,24 +46,21 @@ export default function FacultySettings() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
+        <BackButton
+          fallbackHref={
+            authRole === "student_council_officer"
+              ? "/faculty/student-council"
+              : "/faculty"
+          }
+          style={styles.backButton}
+        />
+
         <View style={styles.titlePill}>
-          <BackButton
-            fallbackHref={
-              authRole === "student_council_officer"
-                ? "/faculty/student-council"
-                : "/faculty"
-            }
-            style={styles.backButton}
-          />
-          <View>
-            <Text style={styles.titleName}>{fullName}</Text>
-            <Text style={styles.titleOther}>Role: {role}</Text>
-            {role === "Student Council" ? (
-              <Text style={styles.titleOther}>Role: {schoolIdNo}</Text>
-            ) : (
-              ""
-            )}
-          </View>
+          <Text style={styles.titleName}>{fullName}</Text>
+          <Text style={styles.titleOther}>Role: {role}</Text>
+          {studentNumber ? (
+            <Text style={styles.titleOther}>ID: {studentNumber}</Text>
+          ) : null}
         </View>
 
         <View style={styles.sectionCard}>
@@ -93,10 +91,19 @@ export default function FacultySettings() {
           <ChangePasswordForm />
         </View>
 
+        <Text style={[styles.sectionHeading, styles.connectedHeading]}>
+          Connected Accounts
+        </Text>
+
+        <View style={[styles.sectionCard, styles.connectedCard]}>
+          <View style={styles.sectionHeader}></View>
+          <LinkGoogleAccount />
+        </View>
+
         <View style={styles.hiddenInfo}>
           <Text>{fullName ?? "Faculty user"}</Text>
           <Text>{role ?? "faculty"}</Text>
-          {schoolIdNo && <Text>{schoolIdNo}</Text>}
+          {studentNumber && <Text>{studentNumber}</Text>}
         </View>
 
         <View style={styles.logoutContainer}>
@@ -137,13 +144,13 @@ const styles = StyleSheet.create({
 
   backButton: {
     alignSelf: "flex-start",
-    marginLeft: 20,
+    marginLeft: 16,
     marginTop: 4,
   },
 
   titlePill: {
     marginHorizontal: 20,
-    marginTop: 24,
+    marginTop: 12,
     height: 86,
     borderRadius: 24,
     backgroundColor: FADED_BLUE,
@@ -216,6 +223,15 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: INK,
     fontFamily: "Inter_400Regular",
+  },
+
+  connectedHeading: {
+    marginHorizontal: 20,
+    marginTop: 24,
+  },
+
+  connectedCard: {
+    marginTop: 8,
   },
 
   fieldLabel: {

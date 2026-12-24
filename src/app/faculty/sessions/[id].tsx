@@ -17,7 +17,7 @@ import BackButton from "@/components/backButton";
 type Row = {
   id: string;
   full_name: string;
-  school_id_no: string | null;
+  student_number: string | null;
   status: "present" | "late" | "absent";
 };
 
@@ -78,7 +78,7 @@ export default function SessionDetail() {
       const combined: Row[] = (roster ?? []).map((r: any) => ({
         id: r.student_id,
         full_name: r.full_name,
-        school_id_no: r.school_id_no,
+        student_number: r.student_number,
         status: (attendanceMap.get(r.student_id) as any) ?? "absent",
       }));
 
@@ -90,13 +90,13 @@ export default function SessionDetail() {
       if (studentIds.length > 0) {
         const { data: profiles } = await supabase
           .from("profiles")
-          .select("id, full_name, school_id_no")
+          .select("id, full_name, student_number")
           .in("id", studentIds);
 
         const combined: Row[] = (profiles ?? []).map((p) => ({
           id: p.id,
           full_name: p.full_name,
-          school_id_no: p.school_id_no,
+          student_number: p.student_number,
           status: attendanceMap.get(p.id) as any,
         }));
 
@@ -226,7 +226,7 @@ export default function SessionDetail() {
                     <Text style={styles.name}>{r.full_name}</Text>
 
                     <Text style={styles.idText}>
-                      {r.school_id_no || "No school ID"}
+                      {r.student_number || "No school ID"}
                     </Text>
                   </View>
 

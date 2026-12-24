@@ -70,7 +70,7 @@ serve(async (req) => {
     // fabricate another student's identity.
     const { data: profile } = await supabaseUser
       .from("profiles")
-      .select("role, full_name, school_id_no, school_id")
+      .select("role, full_name, student_number, school_id")
       .eq("id", user.id)
       .single();
 
@@ -87,7 +87,7 @@ serve(async (req) => {
     const payload = {
       studentId: user.id,
       fullName: profile.full_name ?? "",
-      schoolIdNo: profile.school_id_no ?? null,
+      schoolIdNo: profile.student_number ?? null,
       schoolId: profile.school_id ?? null,
       role: profile.role,
       issuedAt: new Date(now).toISOString(),

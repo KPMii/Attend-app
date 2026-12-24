@@ -24,7 +24,7 @@ import BackButton from "@/components/backButton";
 
 export default function StudentLogin() {
   const router = useRouter();
-  const [schoolIdNo, setSchoolIdNo] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
 
   // Clear any stale session from a previous user who quit without logging out
   useEffect(() => {
@@ -35,16 +35,18 @@ export default function StudentLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isValidSchoolId = studentLoginSchema.shape.schoolIdNo.safeParse(
-    schoolIdNo.trim(),
+  const isValidSchoolId = studentLoginSchema.shape.studentNumber.safeParse(
+    studentNumber.trim(),
   ).success;
   const canSubmit =
-    studentLoginSchema.safeParse({ schoolIdNo: schoolIdNo.trim(), password })
-      .success && !loading;
+    studentLoginSchema.safeParse({
+      studentNumber: studentNumber.trim(),
+      password,
+    }).success && !loading;
 
   const handleLogin = async () => {
     const parsed = studentLoginSchema.safeParse({
-      schoolIdNo: schoolIdNo.trim(),
+      studentNumber: studentNumber.trim(),
       password,
     });
     if (!parsed.success) {
@@ -55,7 +57,7 @@ export default function StudentLogin() {
     }
 
     // Rate limit: max 5 attempts per minute per school ID
-    const rateKey = `student_login_${schoolIdNo.trim().toUpperCase()}`;
+    const rateKey = `student_login_${studentNumber.trim().toUpperCase()}`;
     const { allowed, retryAfterMs } = await checkRateLimit(rateKey);
     if (!allowed) {
       const secs = Math.ceil(retryAfterMs / 1000);
@@ -67,7 +69,7 @@ export default function StudentLogin() {
     setError(null);
 
     try {
-      await studentLogin(parsed.data.schoolIdNo, parsed.data.password);
+      await studentLogin(parsed.data.studentNumber, parsed.data.password);
       await clearRateLimit(rateKey);
 
       // Wait for auth store to hydrate so we know the role
@@ -113,14 +115,14 @@ export default function StudentLogin() {
               style={styles.input}
               placeholder="e.g. 123456"
               placeholderTextColor="#6B7280"
-              value={schoolIdNo}
+              value={studentNumber}
               onChangeText={(t) =>
-                setSchoolIdNo(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
+                setStudentNumber(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
               }
               autoCapitalize="characters"
               maxLength={12}
             />
-            {schoolIdNo.length > 0 && !isValidSchoolId && (
+            {studentNumber.length > 0 && !isValidSchoolId && (
               <Text style={styles.fieldError}>
                 School ID must be 5-12 letters/numbers
               </Text>

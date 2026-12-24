@@ -134,13 +134,13 @@ export default function Reports() {
       if (studentIds.length > 0) {
         const { data: profiles } = await supabase
           .from("profiles")
-          .select("id, full_name, school_id_no")
+          .select("id, full_name, student_number")
           .in("id", studentIds);
 
         rows = (profiles ?? [])
           .map((p) => ({
             name: p.full_name ?? "Unknown",
-            schoolId: p.school_id_no ?? "—",
+            schoolId: p.student_number ?? "—",
             status: attendanceMap.get(p.id)?.status ?? "present",
             scannedAt: attendanceMap.get(p.id)?.scannedAt ?? null,
           }))
@@ -159,7 +159,7 @@ export default function Reports() {
       rows = (roster ?? [])
         .map((student: any) => ({
           name: student.full_name,
-          schoolId: student.school_id_no,
+          schoolId: student.student_number,
           status: attendanceMap.get(student.student_id)?.status ?? "absent",
           scannedAt: attendanceMap.get(student.student_id)?.scannedAt ?? null,
         }))

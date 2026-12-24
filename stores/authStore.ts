@@ -9,6 +9,7 @@ type ProfileCache = {
   fullName: string | null;
   schoolId: string | null;
   schoolIdNo: string | null;
+  studentNumber: string | null;
 };
 
 const PROFILE_CACHE_KEY = "dumalo.auth.profile";
@@ -19,6 +20,7 @@ const EMPTY_PROFILE: ProfileCache = {
   fullName: null,
   schoolId: null,
   schoolIdNo: null,
+  studentNumber: null,
 };
 
 async function readCachedProfile(): Promise<ProfileCache | null> {
@@ -52,6 +54,7 @@ type AuthState = {
   fullName: string | null;
   schoolId: string | null;
   schoolIdNo: string | null;
+  studentNumber: string | null;
   loading: boolean;
   hasPermission: (code: Permission) => boolean;
   hydrate: () => Promise<void>;
@@ -64,6 +67,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fullName: null,
   schoolId: null,
   schoolIdNo: null,
+  studentNumber: null,
   loading: true,
 
   hasPermission: (code: Permission) => {
@@ -93,7 +97,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role, full_name, school_id, school_id_no")
+        .select("role, full_name, school_id, school_id_no, student_number")
         .eq("id", session.user.id)
         .single();
 
@@ -103,6 +107,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         fullName: profile?.full_name ?? cached?.fullName ?? null,
         schoolId: profile?.school_id ?? cached?.schoolId ?? null,
         schoolIdNo: profile?.school_id_no ?? cached?.schoolIdNo ?? null,
+        studentNumber: profile?.student_number ?? cached?.studentNumber ?? null,
       };
       set({ ...next, loading: false });
       await writeCachedProfile(next);
@@ -115,6 +120,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         fullName: matches?.fullName ?? null,
         schoolId: matches?.schoolId ?? null,
         schoolIdNo: matches?.schoolIdNo ?? null,
+        studentNumber: matches?.studentNumber ?? null,
       };
       set({ ...fallback, loading: false });
       await writeCachedProfile(fallback);

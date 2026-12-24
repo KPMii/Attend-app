@@ -35,7 +35,7 @@ export default function StudentDetailReadOnly() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [fullName, setFullName] = useState("");
-  const [schoolIdNo, setSchoolIdNo] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
   const [studentSections, setStudentSections] = useState<
     { id: string; name: string }[]
   >([]);
@@ -58,12 +58,12 @@ export default function StudentDetailReadOnly() {
   const loadProfile = async () => {
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, school_id_no")
+      .select("full_name, student_number")
       .eq("id", id)
       .single();
     if (data) {
       setFullName(data.full_name ?? "");
-      setSchoolIdNo(data.school_id_no ?? "");
+      setStudentNumber(data.student_number ?? "");
     }
   };
 
@@ -121,7 +121,7 @@ export default function StudentDetailReadOnly() {
         <View style={styles.profileCard}>
           <Text style={styles.studentName}>{fullName || "—"}</Text>
           <View style={styles.metaRow}>
-            <Text style={styles.meta}>School ID: {schoolIdNo || "—"}</Text>
+            <Text style={styles.meta}>School ID: {studentNumber || "—"}</Text>
           </View>
           <Text style={styles.hint}>
             Contact your admin to edit this record.

@@ -43,7 +43,7 @@ export default function StudentDetail() {
   const hasPermission = useAuthStore((s) => s.hasPermission);
 
   const [fullName, setFullName] = useState("");
-  const [schoolIdNo, setSchoolIdNo] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
   const [currentRole, setCurrentRole] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -80,13 +80,13 @@ export default function StudentDetail() {
   const loadProfile = async () => {
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, school_id_no, role")
+      .select("full_name, student_number, role")
       .eq("id", id)
       .single();
 
     if (data) {
       setFullName(data.full_name ?? "");
-      setSchoolIdNo(data.school_id_no ?? "");
+      setStudentNumber(data.student_number ?? "");
       setCurrentRole(data.role ?? "");
     }
   };
@@ -149,7 +149,7 @@ export default function StudentDetail() {
 
     const { error: saveError } = await supabase
       .from("profiles")
-      .update({ full_name: fullName.trim(), school_id_no: schoolIdNo.trim() })
+      .update({ full_name: fullName.trim(), student_number: studentNumber.trim() })
       .eq("id", id);
 
     setSaving(false);
@@ -261,8 +261,8 @@ export default function StudentDetail() {
           <Text style={styles.label}>School ID No.</Text>
           <TextInput
             style={styles.input}
-            value={schoolIdNo}
-            onChangeText={setSchoolIdNo}
+            value={studentNumber}
+            onChangeText={setStudentNumber}
             autoCapitalize="characters"
             placeholderTextColor="rgba(255,255,255,0.25)"
           />
