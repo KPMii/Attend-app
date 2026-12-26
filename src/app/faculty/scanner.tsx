@@ -27,6 +27,7 @@ import {
 import { checkRateLimit, recordAttempt } from "../../lib/rateLimit";
 import { supabase } from "../../lib/supabase";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -172,6 +173,7 @@ function feedbackColors(kind: FeedbackKind) {
 
 export default function FacultyScanner() {
   const router = useRouter();
+  const { guard } = useNavigationLock();
   const params = useLocalSearchParams<{
     sessionId?: string;
     session?: string;
@@ -266,13 +268,17 @@ export default function FacultyScanner() {
     }
   }, [permission, requestCameraAccess]);
 
-  const goBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/faculty");
-    }
-  }, [router]);
+  const goBack = useCallback(
+    () =>
+      guard(() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/faculty");
+        }
+      }),
+    [guard, router],
+  );
 
   const exit = useExitConfirmation({ onConfirm: goBack });
 
@@ -864,13 +870,13 @@ const styles = StyleSheet.create({
   scanHint: { color: "rgba(255,255,255,0.75)", fontSize: 13 },
   bottomArea: {
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingBottom: 12,
     gap: 12,
   },
   feedbackCard: {
     borderRadius: 16,
     borderWidth: 1,
-    paddingVertical: 14,
+    paddingVertical: 4,
     paddingHorizontal: 16,
     gap: 4,
   },

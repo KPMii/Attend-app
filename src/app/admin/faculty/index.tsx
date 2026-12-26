@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   FlatList,
@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -22,7 +23,7 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function FacultyList() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [faculty, setFaculty] = useState<Faculty[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -83,7 +84,8 @@ export default function FacultyList() {
 
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() => router.push("/admin/faculty/add")}
+          onPress={() => push("/admin/faculty/add")}
+          disabled={isLocked}
           activeOpacity={0.8}
         >
           <Image />
@@ -115,7 +117,8 @@ export default function FacultyList() {
           renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.studentCard}
-              onPress={() => router.push(`/admin/faculty/${item.id}`)}
+              onPress={() => push(`/admin/faculty/${item.id}`)}
+              disabled={isLocked}
               activeOpacity={0.75}
             >
               <View style={styles.studentInfo}>

@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -13,9 +12,10 @@ import {
 import { useAuthStore } from "../../stores/authStore";
 import { signInWithGoogle } from "../lib/googleAuth";
 import { routeForRole } from "../lib/navigation";
+import { useNavigationLock } from "../lib/useNavigationLock";
 
 export default function Landing() {
-  const router = useRouter();
+  const { push, replace, isLocked } = useNavigationLock();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +51,7 @@ export default function Landing() {
 
     setGoogleLoading(false);
 
-    router.replace(routeForRole(role));
+    replace(routeForRole(role));
   };
 
   return (
@@ -69,7 +69,8 @@ export default function Landing() {
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => router.push("/role")}
+            onPress={() => push("/role")}
+            disabled={isLocked}
             activeOpacity={0.85}
           >
             <Text style={styles.primaryButtonText}>Sign In</Text>

@@ -14,11 +14,21 @@ export function routeForRole(role: Role | null): Href {
   return ROLE_HOME[role] ?? "/student";
 }
 
+let logoutInFlight = false;
+
 export async function logoutAndRedirect() {
-  await logout();
+  // Logout is triggered from confirmation dialogs; ignore repeat taps so the
+  // redirect can't fire twice (or before the session is cleared).
+  if (logoutInFlight) return;
+  logoutInFlight = true;
   try {
-    router.dismissAll();
-  } catch {
+    await logout();
+    try {
+      router.dismissAll();
+    } catch {
+    }
+    router.replace("/");
+  } finally {
+    logoutInFlight = false;
   }
-  router.replace("/");
 }

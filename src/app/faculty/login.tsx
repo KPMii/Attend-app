@@ -20,12 +20,14 @@ import {
   recordAttempt,
 } from "../../lib/rateLimit";
 import { supabase } from "../../lib/supabase";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 import { facultyLoginSchema } from "../../lib/validation";
 
 import BackButton from "@/components/backButton";
 
 export default function FacultyLogin() {
   const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [email, setEmail] = useState("");
 
   // Clear any stale session from a previous user who quit without logging out
@@ -181,7 +183,8 @@ export default function FacultyLogin() {
 
           <TouchableOpacity
             style={styles.facultySignButton}
-            onPress={() => router.push("/student/login")}
+            onPress={() => push("/student/login")}
+            disabled={isLocked}
           >
             <Text style={styles.facultySignText}>Sign in as Student</Text>
             <Image

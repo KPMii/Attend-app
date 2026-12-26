@@ -44,7 +44,7 @@ export function ExitConfirmationDialog({
             <TouchableOpacity
               style={[styles.button, styles.cancel]}
               onPress={onCancel}
-              activeOpacity={0.7}
+              activeOpacity={0.3}
             >
               <Text style={styles.cancelText}>{cancelLabel}</Text>
             </TouchableOpacity>
@@ -54,7 +54,7 @@ export function ExitConfirmationDialog({
                 destructive ? styles.destructive : styles.confirm,
               ]}
               onPress={onConfirm}
-              activeOpacity={0.7}
+              activeOpacity={0.3}
             >
               <Text style={styles.confirmText}>{confirmLabel}</Text>
             </TouchableOpacity>

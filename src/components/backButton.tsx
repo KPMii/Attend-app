@@ -7,6 +7,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useNavigationLock } from "../lib/useNavigationLock";
 
 export type BackButtonProps = {
   onPress?: () => void;
@@ -26,17 +27,19 @@ export function BackButton({
   accessibilityLabel = "Go back",
 }: BackButtonProps) {
   const router = useRouter();
+  const { back, replace, isLocked } = useNavigationLock();
 
   const handlePress = () => {
     if (onPress) {
+      if (isLocked) return;
       onPress();
       return;
     }
 
     if (router.canGoBack()) {
-      router.back();
+      back();
     } else if (fallbackHref) {
-      router.replace(fallbackHref);
+      replace(fallbackHref);
     }
   };
 
@@ -44,6 +47,7 @@ export function BackButton({
     <TouchableOpacity
       style={[styles.button, style]}
       onPress={handlePress}
+      disabled={isLocked}
       activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

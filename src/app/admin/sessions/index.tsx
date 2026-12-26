@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -24,7 +24,7 @@ type SessionRow = {
 };
 
 export default function FacultySessionHistory() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -76,7 +76,8 @@ export default function FacultySessionHistory() {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.row}
-            onPress={() => router.push(`/admin/sessions/${item.id}`)}
+            onPress={() => push(`/admin/sessions/${item.id}`)}
+            disabled={isLocked}
           >
             <View style={styles.rowLeft}>
               <View style={styles.rowHeader}>

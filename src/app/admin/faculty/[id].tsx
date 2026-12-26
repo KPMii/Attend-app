@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { logAction } from "../../../lib/audit";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -31,6 +32,7 @@ const RED = "#D90000";
 export default function FacultyDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { guard, isLocked } = useNavigationLock();
 
   const [fullName, setFullName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -87,29 +89,30 @@ export default function FacultyDetail() {
     }
   };
 
-  const handleDelete = async () => {
-    setDeleting(true);
-    setError("");
+  const handleDelete = () =>
+    guard(async () => {
+      setDeleting(true);
+      setError("");
 
-    const { data, error: fnError } = await supabase.functions.invoke(
-      "delete-account",
-      { body: { targetUserId: id } },
-    );
+      const { data, error: fnError } = await supabase.functions.invoke(
+        "delete-account",
+        { body: { targetUserId: id } },
+      );
 
-    setDeleting(false);
+      setDeleting(false);
 
-    if (fnError || data?.error) {
-      setError(data?.error ?? "Failed to delete account");
-      return;
-    }
+      if (fnError || data?.error) {
+        setError(data?.error ?? "Failed to delete account");
+        return;
+      }
 
-    logAction("profile_updated", {
-      tableName: "profiles",
-      recordId: id as string,
-      description: `Deleted faculty account: ${fullName}`,
+      logAction("profile_updated", {
+        tableName: "profiles",
+        recordId: id as string,
+        description: `Deleted faculty account: ${fullName}`,
+      });
+      router.back();
     });
-    router.back();
-  };
 
   const handleResetPassword = async () => {
     setError("");
@@ -288,10 +291,10 @@ export default function FacultyDetail() {
                     style={[
                       styles.dangerButton,
                       styles.confirmDeleteButton,
-                      deleting && styles.buttonDisabled,
+                      (deleting || isLocked) && styles.buttonDisabled,
                     ]}
                     onPress={handleDelete}
-                    disabled={deleting}
+                    disabled={deleting || isLocked}
                     activeOpacity={0.8}
                   >
                     <Text style={styles.dangerButtonText}>

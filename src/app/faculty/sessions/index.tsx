@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -14,6 +13,7 @@ import { useAuthStore } from "../../../../stores/authStore";
 import { getLocalSessions } from "../../../lib/db";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -30,7 +30,7 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function FacultySessionHistory() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,7 +124,8 @@ export default function FacultySessionHistory() {
           <View style={styles.sessionCard}>
             <TouchableOpacity
               style={styles.rowLeft}
-              onPress={() => router.push(`/faculty/sessions/${item.id}`)}
+              onPress={() => push(`/faculty/sessions/${item.id}`)}
+              disabled={isLocked}
               activeOpacity={0.75}
             >
               <View style={styles.rowHeader}>
@@ -161,11 +162,12 @@ export default function FacultySessionHistory() {
             <TouchableOpacity
               style={styles.resumeBtn}
               onPress={() =>
-                router.push({
+                push({
                   pathname: "/faculty/scanner",
                   params: { sessionId: item.id },
                 })
               }
+              disabled={isLocked}
               activeOpacity={0.75}
             >
               <Ionicons name="scan-outline" size={17} color={BLUE} />
@@ -173,7 +175,8 @@ export default function FacultySessionHistory() {
               <Text style={styles.resumeBtnText}>Resume Scan</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => router.push(`/faculty/sessions/${item.id}`)}
+              onPress={() => push(`/faculty/sessions/${item.id}`)}
+              disabled={isLocked}
               style={styles.chevronButton}
             >
               <Ionicons name="chevron-forward" size={23} color="#C3C6D5" />

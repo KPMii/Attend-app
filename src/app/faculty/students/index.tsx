@@ -1,5 +1,4 @@
 import "@/app/faculty/students/[id]";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -13,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -26,7 +26,7 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function StudentManager() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [students, setStudents] = useState<Student[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -95,7 +95,8 @@ export default function StudentManager() {
           renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.studentCard}
-              onPress={() => router.push(`/faculty/students/${item.id}`)}
+              onPress={() => push(`/faculty/students/${item.id}`)}
+              disabled={isLocked}
               activeOpacity={0.75}
             >
               <View style={styles.studentInfo}>
