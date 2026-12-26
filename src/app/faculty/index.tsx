@@ -1,6 +1,5 @@
 import { logoutAndRedirect } from "@/lib/navigation";
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
@@ -14,11 +13,12 @@ import {
 import { useAuthStore } from "../../../stores/authStore";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 
 export default function FacultyHome() {
   const [showName, setShowName] = useState("Guest");
 
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const role = useAuthStore((s) => s.role);
   const isStudentCouncil = role === "student_council_officer";
@@ -89,7 +89,8 @@ export default function FacultyHome() {
           <Text style={styles.sectionLabel}>Quick Actions</Text>
           <TouchableOpacity
             style={styles.startCard}
-            onPress={() => router.push("/faculty/qrgenerator")}
+            onPress={() => push("/faculty/qrgenerator")}
+            disabled={isLocked}
           >
             <Text style={styles.startTitle}>Start Session</Text>
             <Text style={styles.startSub}>
@@ -101,7 +102,8 @@ export default function FacultyHome() {
           <View style={styles.pillRow}>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/sessions")}
+              onPress={() => push("/faculty/sessions")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/SessionHistory.png")}
@@ -111,7 +113,8 @@ export default function FacultyHome() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/students")}
+              onPress={() => push("/faculty/students")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/Users.png")}
@@ -121,7 +124,8 @@ export default function FacultyHome() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/reports")}
+              onPress={() => push("/faculty/reports")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/Document.png")}
@@ -135,7 +139,8 @@ export default function FacultyHome() {
           <View style={styles.listGroup}>
             <TouchableOpacity
               style={styles.listRow}
-              onPress={() => router.push("/faculty/profile")}
+              onPress={() => push("/faculty/profile")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/Profile.png")}
@@ -147,7 +152,8 @@ export default function FacultyHome() {
             <View style={styles.divider} />
             <TouchableOpacity
               style={styles.listRow}
-              onPress={() => router.push("/faculty/settings")}
+              onPress={() => push("/faculty/settings")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/Settings.png")}

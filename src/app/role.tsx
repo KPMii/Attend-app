@@ -9,11 +9,19 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
+import { useNavigationLock } from "../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
 export default function RoleSelect() {
   const router = useRouter();
+  const { guard, isLocked } = useNavigationLock();
+
+  const chooseRole = (href: "/student/login" | "/faculty/login") =>
+    guard(async () => {
+      await useAuthStore.getState().logout();
+      router.push(href);
+    });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -35,20 +43,16 @@ export default function RoleSelect() {
 
         <TouchableOpacity
           style={[styles.card, styles.facultyCard]}
-          onPress={async () => {
-            await useAuthStore.getState().logout();
-            router.push("/student/login");
-          }}
+          onPress={() => chooseRole("/student/login")}
+          disabled={isLocked}
         >
           <Text style={styles.cardText}>Student</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.card, styles.studentCard]}
-          onPress={async () => {
-            await useAuthStore.getState().logout();
-            router.push("/faculty/login");
-          }}
+          onPress={() => chooseRole("/faculty/login")}
+          disabled={isLocked}
         >
           <Text style={styles.cardText}>Faculty</Text>
         </TouchableOpacity>

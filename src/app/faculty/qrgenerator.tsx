@@ -22,6 +22,7 @@ import {
   saveSession,
 } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -96,6 +97,7 @@ function generateSessionId() {
 
 export default function QRGenerator() {
   const router = useRouter();
+  const { guard, isLocked } = useNavigationLock();
   const { resume } = useLocalSearchParams<{ resume?: string }>();
   const role = useAuthStore((s) => s.role);
   const isStudentCouncil = role === "student_council_officer";
@@ -264,38 +266,39 @@ export default function QRGenerator() {
     };
   };
 
-  const startSession = async () => {
-    const session = buildSession(generateToken());
-    setSyncStatus("syncing");
+  const startSession = () =>
+    guard(async () => {
+      const session = buildSession(generateToken());
+      setSyncStatus("syncing");
 
-    // Persist the session locally first so the scanner works offline.
-    await saveSessionToLocal(session);
+      // Persist the session locally first so the scanner works offline.
+      await saveSessionToLocal(session);
 
-    try {
-      await syncSessionToSupabase(session);
-      setSyncStatus("synced");
-      logAction("session_created", {
-        tableName: "sessions",
-        recordId: session.id,
-        description:
-          sessionType === "event"
-            ? `Started event: ${eventName}`
-            : `Started ${selectedSubjectName} in ${selectedSectionName}`,
+      try {
+        await syncSessionToSupabase(session);
+        setSyncStatus("synced");
+        logAction("session_created", {
+          tableName: "sessions",
+          recordId: session.id,
+          description:
+            sessionType === "event"
+              ? `Started event: ${eventName}`
+              : `Started ${selectedSubjectName} in ${selectedSectionName}`,
+        });
+      } catch {
+        setSyncStatus("offline");
+      }
+
+      // Hand off to the scanner, which records attendance by scanning each
+      // student's personal QR code.
+      router.push({
+        pathname: "/faculty/scanner",
+        params: {
+          sessionId: session.id,
+          session: JSON.stringify(session),
+        },
       });
-    } catch {
-      setSyncStatus("offline");
-    }
-
-    // Hand off to the scanner, which records attendance by scanning each
-    // student's personal QR code.
-    router.push({
-      pathname: "/faculty/scanner",
-      params: {
-        sessionId: session.id,
-        session: JSON.stringify(session),
-      },
     });
-  };
 
   const syncColor =
     syncStatus === "synced"
@@ -528,9 +531,12 @@ export default function QRGenerator() {
             <Text style={styles.roomHint}>Room: {selectedRoomName || "—"}</Text>
           )}
           <TouchableOpacity
-            style={[styles.startBtn, !canStart && styles.startBtnDisabled]}
+            style={[
+              styles.startBtn,
+              (!canStart || isLocked) && styles.startBtnDisabled,
+            ]}
             onPress={startSession}
-            disabled={!canStart}
+            disabled={!canStart || isLocked}
           >
             <Text style={styles.startBtnText}>Start Session</Text>
           </TouchableOpacity>

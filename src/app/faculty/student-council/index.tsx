@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import {
   Image,
   SafeAreaView,
@@ -12,9 +11,10 @@ import { useAuthStore } from "../../../../stores/authStore";
 import { ExitConfirmationDialog } from "../../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../../lib/navigation";
 import { useExitConfirmation } from "../../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 export default function StudentCouncilHome() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
 
   const fullName = useAuthStore((s) => s.fullName);
   const studentNumber = useAuthStore((s) => s.studentNumber);
@@ -65,7 +65,8 @@ export default function StudentCouncilHome() {
           <Text style={styles.sectionLabel}>Attendance</Text>
           <TouchableOpacity
             style={styles.startCard}
-            onPress={() => router.push("/student/qrcode")}
+            onPress={() => push("/student/qrcode")}
+            disabled={isLocked}
           >
             <Text style={styles.startTitle}>Show My QR Code</Text>
             <Text style={styles.startSub}>
@@ -78,7 +79,8 @@ export default function StudentCouncilHome() {
           <View style={styles.pillRow}>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/sessions")}
+              onPress={() => push("/faculty/sessions")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../../assets/icons/SessionHistory.png")}
@@ -88,7 +90,8 @@ export default function StudentCouncilHome() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/qrgenerator")}
+              onPress={() => push("/faculty/qrgenerator")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../../assets/icons/Users.png")}
@@ -98,7 +101,8 @@ export default function StudentCouncilHome() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.pill}
-              onPress={() => router.push("/faculty/reports")}
+              onPress={() => push("/faculty/reports")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../../assets/icons/Document.png")}
@@ -112,7 +116,8 @@ export default function StudentCouncilHome() {
           <View style={styles.listGroup}>
             <TouchableOpacity
               style={styles.listRow}
-              onPress={() => router.push("/faculty/student-council/settings")}
+              onPress={() => push("/faculty/student-council/settings")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../../assets/icons/Settings.png")}

@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -25,7 +26,7 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function StudentList() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
 
   const [students, setStudents] = useState<Student[]>([]);
   const [search, setSearch] = useState("");
@@ -80,7 +81,8 @@ export default function StudentList() {
 
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() => router.push("/admin/students/add")}
+          onPress={() => push("/admin/students/add")}
+          disabled={isLocked}
           activeOpacity={0.8}
         >
           <Image />
@@ -112,7 +114,8 @@ export default function StudentList() {
           renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.studentCard}
-              onPress={() => router.push(`/admin/students/${item.id}`)}
+              onPress={() => push(`/admin/students/${item.id}`)}
+              disabled={isLocked}
               activeOpacity={0.75}
             >
               <View style={styles.studentInfo}>

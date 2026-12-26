@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -23,6 +24,7 @@ type Row = {
 
 export default function SessionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { push, isLocked } = useNavigationLock();
 
   const [sessionInfo, setSessionInfo] = useState<{
     subject: string;
@@ -179,8 +181,9 @@ export default function SessionDetail() {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.resumeButton}
+            disabled={isLocked}
             onPress={() =>
-              router.push({
+              push({
                 pathname: "/faculty/scanner",
                 params: { sessionId: id },
               })

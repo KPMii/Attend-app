@@ -11,13 +11,15 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
 type Student = { id: string; full_name: string; student_number: string | null };
 
 export default function AdminSectionDetail() {
-  const route = useRouter()
+  const route = useRouter();
+  const { guard, isLocked } = useNavigationLock();
 
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -123,10 +125,11 @@ export default function AdminSectionDetail() {
     loadRoster();
   };
 
-  const removeSection = async (id: string) => {
-    await supabase.from("sections").delete().eq("id", id);
-    route.replace("../")
-  }
+  const removeSection = (id: string) =>
+    guard(async () => {
+      await supabase.from("sections").delete().eq("id", id);
+      route.replace("../");
+    });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -152,7 +155,10 @@ export default function AdminSectionDetail() {
           <TouchableOpacity style={styles.searchBtn} onPress={searchStudent}>
             <Text style={styles.searchBtnText}>Find</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => removeSection(id)}>
+          <TouchableOpacity
+            onPress={() => removeSection(id)}
+            disabled={isLocked}
+          >
             <Text>
               Delete
             </Text>

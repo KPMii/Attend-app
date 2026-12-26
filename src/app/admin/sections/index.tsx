@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
@@ -14,13 +14,14 @@ import { useAuthStore } from "../../../../stores/authStore";
 import { cacheSections, getCachedSections } from "../../../lib/db";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
 type Section = { id: string; name: string; room: string | null };
 
 export default function AdminSections() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [sections, setSections] = useState<Section[]>([]);
   const [newName, setNewName] = useState("");
   const [newRoom, setNewRoom] = useState("");
@@ -166,7 +167,8 @@ export default function AdminSections() {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.row}
-            onPress={() => router.push(`/admin/sections/${item.id}`)}
+            onPress={() => push(`/admin/sections/${item.id}`)}
+            disabled={isLocked}
           >
             <View>
               <Text style={styles.sectionName}>{item.name}</Text>

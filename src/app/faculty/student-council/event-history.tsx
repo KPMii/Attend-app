@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -22,7 +22,7 @@ type EventRow = {
 };
 
 export default function EventHistory() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -80,10 +80,9 @@ export default function EventHistory() {
           <View style={styles.row}>
             <TouchableOpacity
               style={styles.rowLeft}
+              disabled={isLocked}
               onPress={() =>
-                router.push(
-                  `/faculty/student-council/event-details?id=${item.id}`,
-                )
+                push(`/faculty/student-council/event-details?id=${item.id}`)
               }
             >
               <Text style={styles.eventName}>{item.event_name}</Text>
@@ -93,8 +92,9 @@ export default function EventHistory() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.resumeBtn}
+              disabled={isLocked}
               onPress={() =>
-                router.push({
+                push({
                   pathname: "/faculty/qrgenerator",
                   params: { resume: item.id },
                 })

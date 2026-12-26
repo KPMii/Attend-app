@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -22,7 +22,7 @@ type EventRow = {
 };
 
 export default function EventsList() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,7 +53,8 @@ export default function EventsList() {
           <Text style={styles.title}>Events</Text>
         </View>
         <TouchableOpacity
-          onPress={() => router.push("/faculty/qrgenerator?type=event")}
+          onPress={() => push("/faculty/qrgenerator?type=event")}
+          disabled={isLocked}
         >
           <Text style={styles.newLink}>+ New Event</Text>
         </TouchableOpacity>

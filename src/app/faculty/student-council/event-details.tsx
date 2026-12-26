@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -16,6 +16,7 @@ import {
   shareCsv,
   shareExcel,
 } from "../../../lib/csvExport";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -29,6 +30,7 @@ type Row = {
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { push, isLocked } = useNavigationLock();
 
   const [eventInfo, setEventInfo] = useState<{
     eventName: string;
@@ -171,8 +173,9 @@ export default function EventDetails() {
 
         <TouchableOpacity
           style={styles.resumeBtn}
+          disabled={isLocked}
           onPress={() =>
-            router.push({
+            push({
               pathname: "/faculty/scanner",
               params: { sessionId: id },
             })

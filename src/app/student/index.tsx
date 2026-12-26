@@ -1,5 +1,4 @@
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
@@ -14,11 +13,12 @@ import { useAuthStore } from "../../../stores/authStore";
 import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 
 export default function StudentHome() {
   const [showName, setShowName] = useState("Guest");
 
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
   const studentNumber = useAuthStore((s) => s.studentNumber);
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
@@ -88,7 +88,8 @@ export default function StudentHome() {
           <Text style={styles.sectionLabel}>Attendance</Text>
           <TouchableOpacity
             style={styles.startCard}
-            onPress={() => router.push("/student/qrcode")}
+            onPress={() => push("/student/qrcode")}
+            disabled={isLocked}
           >
             <Text style={styles.startTitle}>Show My QR Code</Text>
             <Text style={styles.startSub}>
@@ -101,7 +102,8 @@ export default function StudentHome() {
           <View style={styles.listGroup}>
             <TouchableOpacity
               style={styles.listRow}
-              onPress={() => router.push("/student/settings")}
+              onPress={() => push("/student/settings")}
+              disabled={isLocked}
             >
               <Image
                 source={require("../assets/icons/Settings.png")}

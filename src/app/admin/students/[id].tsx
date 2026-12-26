@@ -16,6 +16,7 @@ import { useAuthStore } from "../../../../stores/authStore";
 import { logAction } from "../../../lib/audit";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
 
@@ -40,6 +41,7 @@ type AttendanceRecord = {
 export default function StudentDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { guard, isLocked } = useNavigationLock();
   const hasPermission = useAuthStore((s) => s.hasPermission);
 
   const [fullName, setFullName] = useState("");
@@ -166,42 +168,43 @@ export default function StudentDetail() {
     }
   };
 
-  const handleDelete = async () => {
-    setDeleting(true);
-    setError("");
+  const handleDelete = () =>
+    guard(async () => {
+      setDeleting(true);
+      setError("");
 
-    const { data, error: fnError } = await supabase.functions.invoke(
-      "delete-account",
-      { body: { targetUserId: id } },
-    );
+      const { data, error: fnError } = await supabase.functions.invoke(
+        "delete-account",
+        { body: { targetUserId: id } },
+      );
 
-    setDeleting(false);
+      setDeleting(false);
 
-    if (fnError || data?.error) {
-      let message: string = data?.error ?? "Failed to delete account";
-      if (fnError && !data?.error) {
-        try {
-          if (fnError instanceof FunctionsHttpError) {
-            const ctx = (await fnError.context.json()) as { error?: string };
-            if (ctx?.error) message = ctx.error;
-          } else {
-            message = fnError.message ?? message;
+      if (fnError || data?.error) {
+        let message: string = data?.error ?? "Failed to delete account";
+        if (fnError && !data?.error) {
+          try {
+            if (fnError instanceof FunctionsHttpError) {
+              const ctx = (await fnError.context.json()) as { error?: string };
+              if (ctx?.error) message = ctx.error;
+            } else {
+              message = fnError.message ?? message;
+            }
+          } catch {
+            // keep the generic message if the response body isn't JSON
           }
-        } catch {
-          // keep the generic message if the response body isn't JSON
         }
+        setError(message);
+        return;
       }
-      setError(message);
-      return;
-    }
 
-    logAction("profile_updated", {
-      tableName: "profiles",
-      recordId: id as string,
-      description: `Deleted student account: ${fullName}`,
+      logAction("profile_updated", {
+        tableName: "profiles",
+        recordId: id as string,
+        description: `Deleted student account: ${fullName}`,
+      });
+      router.back();
     });
-    router.back();
-  };
 
   const handleResetPassword = async () => {
     setError("");
@@ -394,10 +397,10 @@ export default function StudentDetail() {
                   style={[
                     styles.deleteBtn,
                     { flex: 1 },
-                    deleting && styles.saveBtnDisabled,
+                    (deleting || isLocked) && styles.saveBtnDisabled,
                   ]}
                   onPress={handleDelete}
-                  disabled={deleting}
+                  disabled={deleting || isLocked}
                 >
                   <Text style={styles.deleteBtnText}>
                     {deleting ? "Deleting..." : "Confirm Delete"}

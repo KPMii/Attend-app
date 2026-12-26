@@ -1,5 +1,5 @@
 import { logoutAndRedirect } from "@/lib/navigation";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   Image,
@@ -14,9 +14,10 @@ import {
 import { supabase } from "../../lib/supabase";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 
 export default function AdminHome() {
-  const router = useRouter();
+  const { push, isLocked } = useNavigationLock();
 
   const [stats, setStats] = useState({
     students: 0,
@@ -204,7 +205,8 @@ export default function AdminHome() {
               key={item.route}
               style={styles.managementCard}
               activeOpacity={0.7}
-              onPress={() => router.push(item.route as any)}
+              onPress={() => push(item.route as any)}
+              disabled={isLocked}
             >
               <View style={styles.managementIcon}>
                 <Image source={item.image} style={styles.Icons} />
@@ -221,7 +223,8 @@ export default function AdminHome() {
           <TouchableOpacity
             style={styles.systemRow}
             activeOpacity={0.7}
-            onPress={() => router.push("/admin/settings" as any)}
+            onPress={() => push("/admin/settings" as any)}
+            disabled={isLocked}
           >
             <View style={styles.systemLeft}>
               <Image

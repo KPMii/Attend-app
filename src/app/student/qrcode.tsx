@@ -15,6 +15,7 @@ import { useAuthStore } from "../../../stores/authStore";
 import { LazyQRCode } from "../../components/lazyQRCode";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
+import { useNavigationLock } from "../../lib/useNavigationLock";
 import { supabase } from "../../lib/supabase";
 
 import BackButton from "@/components/backButton";
@@ -62,6 +63,7 @@ type StudentQrPayload = {
 
 export default function StudentQrCode() {
   const router = useRouter();
+  const { guard } = useNavigationLock();
   const userId = useAuthStore((s) => s.userId);
   const cachedName = useAuthStore((s) => s.fullName);
   const cachedStudentNumber = useAuthStore((s) => s.studentNumber);
@@ -158,13 +160,14 @@ export default function StudentQrCode() {
     };
   }, [refresh]);
 
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/student");
-    }
-  };
+  const handleBack = () =>
+    guard(() => {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace("/student");
+      }
+    });
 
   const exit = useExitConfirmation({ onConfirm: handleBack });
 
