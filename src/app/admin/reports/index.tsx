@@ -8,11 +8,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import BackButton from "../../../components/backButton";
+import OptionPicker from "../../../components/optionPicker";
 import { logAction } from "../../../lib/audit";
 import { buildSingleCsv, shareCsv } from "../../../lib/csvExport";
 import { supabase } from "../../../lib/supabase";
-
-import BackButton from "@/components/backButton";
+import { colors, font, ui } from "../../../lib/theme";
 
 type Section = { id: string; name: string };
 type SessionRow = { id: string; subject: string; created_at: string };
@@ -131,76 +132,69 @@ export default function Reports() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
-      <ScrollView contentContainerStyle={styles.scroll}>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         <View style={styles.titleRow}>
           <BackButton fallbackHref="/admin" />
-          <Text style={styles.title}>Attendance Reports</Text>
-        </View>
-
-        <Text style={styles.label}>Section</Text>
-        <View style={styles.chipRow}>
-          {sections.map((s) => (
-            <TouchableOpacity
-              key={s.id}
-              style={[
-                styles.chip,
-                selectedSectionId === s.id && styles.chipActive,
-              ]}
-              onPress={() => setSelectedSectionId(s.id)}
-            >
-              <Text
-                style={[
-                  styles.chipText,
-                  selectedSectionId === s.id && styles.chipTextActive,
-                ]}
-              >
-                {s.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {!selectedSectionId ? (
-          <Text style={styles.hint}>Select a section first</Text>
-        ) : sessions.length === 0 ? (
-          <Text style={styles.hint}>No sessions found for this section</Text>
-        ) : (
-          <View style={styles.sessionList}>
-            {sessions.map((s) => (
-              <TouchableOpacity
-                key={s.id}
-                style={[
-                  styles.sessionRow,
-                  selectedSessionId === s.id && styles.sessionRowActive,
-                ]}
-                onPress={() => setSelectedSessionId(s.id)}
-              >
-                <Text style={styles.sessionSubject}>{s.subject}</Text>
-                <Text style={styles.sessionDate}>
-                  {new Date(s.created_at).toLocaleDateString([], {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}{" "}
-                  ·{" "}
-                  {new Date(s.created_at).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </Text>
-              </TouchableOpacity>
-            ))}
+          <View style={styles.titleText}>
+            <Text style={styles.title}>Attendance Reports</Text>
+            <Text style={styles.subtitle}>Choose what you want to export.</Text>
           </View>
-        )}
+        </View>
+
+        <Text style={[ui.heading, styles.sectionHeading]}>Section</Text>
+
+        <View style={ui.card}>
+          {sections.length === 0 ? (
+            <Text style={styles.hint}>No sections found.</Text>
+          ) : (
+            <OptionPicker
+              items={sections.map((s) => ({ id: s.id, label: s.name }))}
+              selectedId={selectedSectionId}
+              onSelect={setSelectedSectionId}
+            />
+          )}
+        </View>
+
+        <Text style={[ui.heading, styles.sectionHeading]}>Session</Text>
+
+        <View style={ui.card}>
+          {!selectedSectionId ? (
+            <Text style={styles.hint}>Select a section first.</Text>
+          ) : sessions.length === 0 ? (
+            <Text style={styles.hint}>No sessions found for this section.</Text>
+          ) : (
+            <OptionPicker
+              items={sessions.map((s) => ({
+                id: s.id,
+                label: s.subject,
+                meta: `${new Date(s.created_at).toLocaleDateString([], {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })} · ${new Date(s.created_at).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}`,
+              }))}
+              selectedId={selectedSessionId}
+              onSelect={setSelectedSessionId}
+            />
+          )}
+        </View>
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
         <TouchableOpacity
-          style={[styles.generateBtn, generating && styles.generateBtnDisabled]}
+          style={[ui.button, generating && ui.buttonDisabled]}
           onPress={generateReport}
           disabled={generating}
+          activeOpacity={0.85}
         >
-          <Text style={styles.generateBtnText}>
+          <Text style={ui.buttonText}>
             {generating ? "Generating..." : "Generate CSV Report"}
           </Text>
         </TouchableOpacity>
@@ -210,124 +204,60 @@ export default function Reports() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FBFBFF" },
-  scroll: { padding: 24, gap: 8, paddingBottom: 48 },
+  container: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: 36,
+    paddingBottom: 48,
+    gap: 12,
+  },
+
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginTop: 36,
-    marginBottom: 8,
+    marginBottom: 4,
+    marginTop: 32,
   },
-  title: {
-    color: "#17181C",
-    fontSize: 26,
-    fontWeight: "800",
-    fontFamily: "Inter_400Regular",
-  },
-  label: {
-    color: "#85899B",
-    fontSize: 12,
-    fontWeight: "600",
-    marginTop: 12,
-    textTransform: "uppercase",
-    fontFamily: "Inter_400Regular",
-  },
-  hint: {
-    color: "#9A9DA6",
-    fontSize: 13,
-    marginTop: 4,
-    fontFamily: "Inter_400Regular",
-  },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#ECECE7",
-    backgroundColor: "#FFFFFF",
-  },
-  chipActive: {
-    backgroundColor: "#F0F3FF",
-    borderColor: "#305CDE",
-  },
-  chipText: {
-    color: "#85899B",
-    fontSize: 13,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-  chipTextActive: {
-    color: "#305CDE",
-    fontFamily: "Inter_400Regular",
-  },
-  sessionList: { gap: 6 },
-  sessionRow: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#ECECE7",
-  },
-  sessionRowActive: {
-    borderColor: "#305CDE",
-    backgroundColor: "#F0F3FF",
-  },
-  sessionSubject: {
-    color: "#17181C",
-    fontSize: 14,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-  sessionDate: {
-    color: "#85899B",
-    fontSize: 12,
-    marginTop: 2,
-    fontFamily: "Inter_400Regular",
-  },
-  errorText: {
-    color: "#C85D4D",
-    fontSize: 13,
-    marginTop: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  generateBtn: {
-    backgroundColor: "#305CDE",
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 24,
-  },
-  generateBtnDisabled: { opacity: 0.5 },
-  generateBtnText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
-    fontFamily: "Inter_400Regular",
-  },
-  formatToggleRow: {
-    flexDirection: "row",
-    backgroundColor: "#F0F1F6",
-    borderRadius: 14,
-    padding: 4,
-    marginBottom: 8,
-  },
-  formatToggle: {
+
+  titleText: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: "center",
   },
-  formatToggleActive: { backgroundColor: "#305CDE" },
-  formatToggleText: {
-    color: "#85899B",
+
+  title: {
+    color: colors.ink,
+    fontSize: 24,
+    fontWeight: "800",
+    fontFamily: font,
+  },
+
+  subtitle: {
+    color: colors.mutedLight,
     fontSize: 13,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
+    fontFamily: font,
+    marginTop: 2,
   },
-  formatToggleTextActive: {
-    color: "#FFFFFF",
-    fontFamily: "Inter_400Regular",
+
+  hint: {
+    color: colors.mutedLight,
+    fontSize: 13,
+    fontFamily: font,
+    marginLeft: 3,
+    paddingVertical: 4,
+  },
+
+  sectionHeading: {
+    marginTop: 8,
+  },
+
+  errorText: {
+    color: colors.red,
+    fontSize: 13,
+    fontFamily: font,
+    marginLeft: 3,
   },
 });

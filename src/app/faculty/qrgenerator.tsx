@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
+import BackButton from "../../components/backButton";
+import OptionPicker from "../../components/optionPicker";
 import { logAction } from "../../lib/audit";
 import {
   cacheSections,
@@ -22,9 +24,8 @@ import {
   saveSession,
 } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
+import { colors, font, ui } from "../../lib/theme";
 import { useNavigationLock } from "../../lib/useNavigationLock";
-
-import BackButton from "@/components/backButton";
 
 async function saveSessionToLocal(session: SessionDraft) {
   await saveSession({
@@ -118,8 +119,8 @@ export default function QRGenerator() {
     null,
   );
 
-  const [selectDropDownSubjects, setSelectDropDownSubjects] = useState(false);
-  const [selectDropDownSections, setSelectdropDownSections] = useState(false);
+  const [showSubjectOptions, setShowSubjectOptions] = useState(false);
+  const [showSectionOptions, setShowSectionOptions] = useState(false);
 
   const [eventRoom, setEventRoom] = useState("");
   const [sessionId] = useState(generateSessionId());
@@ -300,23 +301,23 @@ export default function QRGenerator() {
       });
     });
 
-  const syncColor =
+  const syncTone =
     syncStatus === "synced"
-      ? "#C8F04D"
+      ? colors.success
       : syncStatus === "syncing"
-        ? "#F2C14E"
+        ? colors.blue
         : syncStatus === "offline"
-          ? "#F2816B"
-          : "rgba(255,255,255,0.2)";
+          ? colors.red
+          : colors.mutedLight;
 
   const syncLabel =
     syncStatus === "synced"
-      ? "● Synced to Database"
+      ? "Synced to database"
       : syncStatus === "syncing"
-        ? "○ Syncing..."
+        ? "Syncing..."
         : syncStatus === "offline"
-          ? "● Offline queued"
-          : "○ Not started";
+          ? "Offline queued"
+          : "Not started";
 
   const canStart =
     sessionType === "class"
@@ -326,482 +327,330 @@ export default function QRGenerator() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <View style={[styles.syncPill, { borderColor: syncColor + "55" }]}>
-            <Text style={[styles.syncText, { color: syncColor }]}>
-              {syncLabel}
+        <View style={styles.titleRow}>
+          <BackButton
+            fallbackHref={
+              isStudentCouncil ? "/faculty/student-council" : "/faculty"
+            }
+          />
+          <View style={styles.titleText}>
+            <Text style={styles.title}>Set up your session</Text>
+            <Text style={styles.subtitle}>
+              Configure details before starting.
             </Text>
           </View>
         </View>
 
-        <View style={styles.smallHeader}>
-          <View style={styles.smallHeaderRow}>
-            <BackButton
-              fallbackHref={
-                isStudentCouncil ? "/faculty/student-council" : "/faculty"
-              }
-            />
-            <Text style={styles.InitialTitle}>Set up your session</Text>
-          </View>
-          <Text style={styles.InitialSub}>
-            Configure details before starting.
-          </Text>
-        </View>
-
-        <View style={styles.form}>
-          <View style={styles.typeToggleRow}>
-            {!isStudentCouncil && (
-              <TouchableOpacity
-                style={[
-                  styles.typeToggle,
-                  sessionType === "class" && styles.typeToggleActive,
-                ]}
-                onPress={() => setSessionType("class")}
-              >
-                <Text
-                  style={[
-                    styles.typeToggleText,
-                    sessionType === "class" && styles.typeToggleTextActive,
-                  ]}
-                >
-                  Class
-                </Text>
-              </TouchableOpacity>
-            )}
+        <View style={styles.typeToggleRow}>
+          {!isStudentCouncil && (
             <TouchableOpacity
               style={[
                 styles.typeToggle,
-                sessionType === "event" && styles.typeToggleActive,
+                sessionType === "class" && styles.typeToggleActive,
               ]}
-              onPress={() => setSessionType("event")}
+              onPress={() => setSessionType("class")}
+              activeOpacity={0.85}
             >
               <Text
                 style={[
                   styles.typeToggleText,
-                  sessionType === "event" && styles.typeToggleTextActive,
+                  sessionType === "class" && styles.typeToggleTextActive,
                 ]}
               >
-                Event
+                Class
               </Text>
             </TouchableOpacity>
-          </View>
-          {sessionType === "class" ? (
-            <>
-              <View style={styles.subjectHeaderRow}>
-                <Text style={styles.label}>Subject</Text>
-              </View>
-
-              {subjects.length === 0 ? (
-                <Text style={styles.noSubjectsText}>No subjects yet...</Text>
-              ) : (
-                <View style={styles.subjectChipRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.selectBox,
-                      selectDropDownSubjects && styles.selectBoxOpen,
-                    ]}
-                    onPress={() =>
-                      setSelectDropDownSubjects(!selectDropDownSubjects)
-                    }
-                    activeOpacity={0.7}
-                  >
-                    <Text
-                      style={
-                        selectedSubjectId
-                          ? styles.selectBoxText
-                          : styles.selectBoxPlaceholder
-                      }
-                    >
-                      {subjects.find((s) => s.id === selectedSubjectId)?.name ??
-                        "Select Subject"}
-                    </Text>
-                    <Text style={styles.selectBoxCaret}>
-                      {selectDropDownSubjects ? "▲" : "▼"}
-                    </Text>
-                  </TouchableOpacity>
-
-                  {selectDropDownSubjects && (
-                    <View style={styles.subjectChipRow}>
-                      {subjects.map((s) => (
-                        <TouchableOpacity
-                          key={s.id}
-                          onPress={() => {
-                            setSelectedSubjectId(s.id);
-                            setSelectDropDownSubjects(false);
-                          }}
-                          style={[
-                            styles.chip,
-                            selectedSubjectId === s.id && styles.chipActive,
-                          ]}
-                        >
-                          <Text style={styles.chipText}>{s.name}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              )}
-            </>
-          ) : (
-            <>
-              <Text style={styles.label}>Event Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Foundation Day"
-                placeholderTextColor="#777070"
-                value={eventName}
-                onChangeText={setEventName}
-              />
-
-              <Text style={styles.label}>Location</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Main Gymnasium"
-                placeholderTextColor="#777070"
-                value={eventRoom}
-                onChangeText={setEventRoom}
-              />
-            </>
-          )}
-          <View style={styles.subjectHeaderRow}>
-            <Text style={styles.label}>
-              Section
-              {sessionType === "event" ? (
-                <Text style={styles.optionalLabel}> (optional)</Text>
-              ) : null}
-            </Text>
-          </View>
-          {sections.length === 0 ? (
-            <Text style={styles.noSubjectsText}>No sections yet...</Text>
-          ) : (
-            <View style={styles.subjectChipRow}>
-              <TouchableOpacity
-                style={[
-                  styles.selectBox,
-                  selectDropDownSections && styles.selectBoxOpen,
-                ]}
-                onPress={() =>
-                  setSelectdropDownSections(!selectDropDownSections)
-                }
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={
-                    selectedSectionId
-                      ? styles.selectBoxText
-                      : styles.selectBoxPlaceholder
-                  }
-                >
-                  {sections.find((s) => s.id === selectedSectionId)?.name ??
-                    "Select sections"}
-                </Text>
-                <Text style={styles.selectBoxCaret}>
-                  {selectDropDownSections ? "▲" : "▼"}
-                </Text>
-              </TouchableOpacity>
-
-              {selectDropDownSections && (
-                <View style={styles.subjectChipRow}>
-                  {sections.map((s) => (
-                    <TouchableOpacity
-                      key={s.id}
-                      onPress={() => {
-                        setSelectedSectionId(s.id);
-                        setSelectdropDownSections(false);
-                      }}
-                      style={[
-                        styles.chip,
-                        selectedSectionId === s.id && styles.chipActive,
-                      ]}
-                    >
-                      <Text style={styles.chipText}>{s.name}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-          {sessionType === "class" && selectedSection && (
-            <Text style={styles.roomHint}>Room: {selectedRoomName || "—"}</Text>
           )}
           <TouchableOpacity
             style={[
-              styles.startBtn,
-              (!canStart || isLocked) && styles.startBtnDisabled,
+              styles.typeToggle,
+              sessionType === "event" && styles.typeToggleActive,
             ]}
-            onPress={startSession}
-            disabled={!canStart || isLocked}
+            onPress={() => setSessionType("event")}
+            activeOpacity={0.85}
           >
-            <Text style={styles.startBtnText}>Start Session</Text>
+            <Text
+              style={[
+                styles.typeToggleText,
+                sessionType === "event" && styles.typeToggleTextActive,
+              ]}
+            >
+              Event
+            </Text>
           </TouchableOpacity>
         </View>
+
+        <Text style={[ui.heading]}>
+          {sessionType === "class" ? "Class details" : "Event details"}
+        </Text>
+
+        <View style={ui.card}>
+          {sessionType === "class" ? (
+            <>
+              <Text style={ui.label}>Subject</Text>
+
+              {subjects.length === 0 ? (
+                <Text style={styles.hint}>No subjects yet...</Text>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    style={[
+                      styles.selectField,
+                      showSubjectOptions && styles.selectFieldOpen,
+                    ]}
+                    onPress={() => setShowSubjectOptions((prev) => !prev)}
+                    activeOpacity={0.75}
+                  >
+                    <Text
+                      style={
+                        selectedSubjectName
+                          ? styles.selectValue
+                          : styles.selectPlaceholder
+                      }
+                      numberOfLines={1}
+                    >
+                      {selectedSubjectName || "Select Subject"}
+                    </Text>
+                    <Text style={styles.selectCaret}>
+                      {showSubjectOptions ? "▲" : "▼"}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {showSubjectOptions && (
+                    <OptionPicker
+                      items={subjects.map((s) => ({
+                        id: s.id,
+                        label: s.name,
+                      }))}
+                      selectedId={selectedSubjectId}
+                      onSelect={(id) => {
+                        setSelectedSubjectId(id);
+                        setShowSubjectOptions(false);
+                      }}
+                    />
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Text style={ui.label}>Event Name</Text>
+              <View style={ui.field}>
+                <TextInput
+                  style={ui.fieldText}
+                  placeholder="e.g. Foundation Day"
+                  placeholderTextColor={colors.mutedLight}
+                  value={eventName}
+                  onChangeText={setEventName}
+                />
+              </View>
+
+              <Text style={ui.label}>Location</Text>
+              <View style={ui.field}>
+                <TextInput
+                  style={ui.fieldText}
+                  placeholder="e.g. Main Gymnasium"
+                  placeholderTextColor={colors.mutedLight}
+                  value={eventRoom}
+                  onChangeText={setEventRoom}
+                />
+              </View>
+            </>
+          )}
+
+          <Text style={ui.label}>
+            Section{sessionType === "event" ? " (optional)" : ""}
+          </Text>
+
+          {sections.length === 0 ? (
+            <Text style={styles.hint}>No sections yet...</Text>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.selectField,
+                  showSectionOptions && styles.selectFieldOpen,
+                ]}
+                onPress={() => setShowSectionOptions((prev) => !prev)}
+                activeOpacity={0.75}
+              >
+                <Text
+                  style={
+                    selectedSection
+                      ? styles.selectValue
+                      : styles.selectPlaceholder
+                  }
+                  numberOfLines={1}
+                >
+                  {selectedSection?.name ?? "Select Section"}
+                </Text>
+                <Text style={styles.selectCaret}>
+                  {showSectionOptions ? "▲" : "▼"}
+                </Text>
+              </TouchableOpacity>
+
+              {showSectionOptions && (
+                <OptionPicker
+                  items={sections.map((s) => ({
+                    id: s.id,
+                    label: s.name,
+                    meta: s.room ?? undefined,
+                  }))}
+                  selectedId={selectedSectionId}
+                  onSelect={(id) => {
+                    setSelectedSectionId(id);
+                    setShowSectionOptions(false);
+                  }}
+                />
+              )}
+            </>
+          )}
+
+          {sessionType === "class" && selectedSection && (
+            <Text style={styles.roomHint}>Room: {selectedRoomName || "—"}</Text>
+          )}
+        </View>
+
+        <TouchableOpacity
+          style={[ui.button, (!canStart || isLocked) && ui.buttonDisabled]}
+          onPress={startSession}
+          disabled={!canStart || isLocked}
+          activeOpacity={0.85}
+        >
+          <Text style={ui.buttonText}>Start Session</Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const Black = "#000";
-const Gray = "#6B7280";
-const White = "#ffffff";
-const BackgroundColor = "#F0F3FF";
-const Blue = "#305CDE";
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BackgroundColor },
-  scroll: { paddingHorizontal: 24, paddingBottom: 48 },
-  header: { paddingTop: 32, paddingBottom: 8, gap: 4 },
-  smallHeader: { gap: 4 },
-  smallHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerSub: { color: "rgba(255,255,255,0.4)", fontSize: 14 },
-  InitialTitle: {
-    color: Black,
+  container: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: 36,
+    paddingBottom: 48,
+    gap: 12,
+  },
+
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 32,
+  },
+
+  titleText: {
+    flex: 1,
+  },
+
+  title: {
+    color: colors.ink,
     fontSize: 24,
     fontWeight: "800",
-    letterSpacing: -1,
+    fontFamily: font,
   },
-  InitialSub: {
-    color: Gray,
-    marginLeft: 48,
-    fontSize: 14,
-    fontWeight: "medium",
-    letterSpacing: -1,
-    paddingBottom: 32,
+
+  subtitle: {
+    color: colors.mutedLight,
+    fontSize: 13,
+    fontFamily: font,
+    marginTop: 2,
   },
-  syncPill: {
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    marginBottom: 24,
-  },
-  syncText: { fontSize: 12, fontWeight: "600" },
-  form: { gap: 8 },
+
   typeToggleRow: {
     flexDirection: "row",
-    backgroundColor: "#F0F3FF",
-    borderRadius: 16,
+    gap: 4,
+    backgroundColor: colors.fadedBlue,
+    borderRadius: 14,
     padding: 4,
-    marginBottom: 8,
   },
+
   typeToggle: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 16,
+    paddingVertical: 12,
+    borderRadius: 11,
     alignItems: "center",
   },
-  typeToggleActive: { backgroundColor: Blue },
+
+  typeToggleActive: {
+    backgroundColor: colors.blue,
+    shadowColor: colors.blue,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 7,
+    elevation: 4,
+  },
+
   typeToggleText: {
-    color: "#6B7280",
+    color: colors.muted,
     fontSize: 13,
     fontWeight: "700",
+    fontFamily: font,
   },
-  typeToggleTextActive: { color: White },
-  label: {
-    color: Black,
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-    marginTop: 8,
-    textTransform: "uppercase",
+
+  typeToggleTextActive: {
+    color: colors.white,
   },
-  subjectHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 12,
-  },
-  manageLink: { color: White, fontSize: 12, fontWeight: "700" },
-  noSubjectsCard: {
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 14,
-    padding: 16,
-    alignItems: "center",
-  },
-  noSubjectsText: { color: Black, fontSize: 13 },
-  subjectChipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  selectBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: White,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 14,
-    paddingHorizontal: 120,
-    paddingVertical: 9,
-    marginTop: 6,
-  },
-  selectBoxOpen: { borderColor: Blue },
-  selectBoxText: { color: Black, fontSize: 15, fontWeight: "600" },
-  selectBoxPlaceholder: { color: Gray, fontSize: 15, fontWeight: "600" },
-  selectBoxCaret: { color: Gray, fontSize: 12 },
-  roomHint: { color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 4 },
-  optionalLabel: { color: "rgba(255,255,255,0.3)", fontSize: 12 },
-  eventHint: {
-    color: Black,
-    fontSize: 12,
-    marginTop: 4,
-    fontStyle: "italic",
-  },
-  input: {
-    backgroundColor: White,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginTop: 8,
-    color: Black,
-    fontSize: 15,
-  },
-  inputDuration: {
-    backgroundColor: BackgroundColor,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginTop: 8,
-    color: Black,
-    fontSize: 15,
-  },
-  startBtn: {
-    backgroundColor: Blue,
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 16,
-  },
-  startBtnDisabled: { opacity: 0.35 },
-  startBtnText: { color: White, fontSize: 16, fontWeight: "800" },
-  lateCard: {
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 18,
-    padding: 18,
-    gap: 14,
-    marginTop: 8,
-  },
-  lateCardHeader: {
-    textAlignVertical: "auto",
-    alignItems: "center",
-  },
-  lateCardTitle: {
-    color: Black,
+
+  hint: {
+    color: colors.mutedLight,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: font,
+    marginLeft: 3,
+    paddingVertical: 4,
   },
-  lateCardValue: { color: Black, fontSize: 16, fontWeight: "800" },
-  chipRow: { flexDirection: "row", gap: 8 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    minHeight: 42,
+
+  selectField: {
+    height: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: colors.fadedBlue,
     borderRadius: 12,
+    paddingHorizontal: 15,
+    gap: 10,
+  },
+
+  selectFieldOpen: {
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    backgroundColor: White,
-    alignItems: "center",
+    borderColor: colors.blue,
   },
-  chipActive: {
-    backgroundColor: BackgroundColor,
-    borderColor: Blue,
-  },
-  chipText: {
-    color: Black,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  lateCardHint: {
-    color: "rgba(255,255,255,0.3)",
-    fontSize: 11,
-    lineHeight: 15,
-  },
-  activeSession: { gap: 24, alignItems: "center" },
-  sessionInfo: {
-    width: "100%",
-    backgroundColor: White,
-    borderRadius: 18,
-    padding: 18,
-    gap: 4,
-  },
-  sessionSubject: { color: "#000", fontSize: 18, fontWeight: "700" },
-  sessionRoom: { color: Black, fontSize: 14 },
-  sessionSettings: {
-    backgroundColor: White,
-    borderRadius: 32,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    padding: 18,
-    marginTop: 8,
+
+  selectValue: {
     flex: 1,
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: font,
   },
-  sessionMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 8,
+
+  selectPlaceholder: {
+    flex: 1,
+    color: colors.mutedLight,
+    fontSize: 15,
+    fontFamily: font,
   },
-  sessionMetaText: { color: Black, fontSize: 13 },
-  sessionTimer: {
-    color: Black,
-    fontSize: 18,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  qrCard: {
-    backgroundColor: "#000",
-    borderRadius: 24,
-    padding: 20,
-    alignItems: "center",
-    gap: 14,
-    shadowColor: "#fff",
-    shadowOpacity: 0.15,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  qrInner: { borderRadius: 8, overflow: "hidden" },
-  qrHint: {
-    color: "rgba(255,255,255,0.6)",
-    fontSize: 12,
-    textAlign: "center",
-  },
-  countdownRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 20,
-    backgroundColor: Blue,
-    borderRadius: 20,
-    padding: 20,
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-  },
-  countdownInfo: { flex: 1, gap: 4 },
-  countdownLabel: { color: Black, fontSize: 13 },
-  rotationCount: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  tokenText: {
-    color: Black,
+
+  selectCaret: {
+    color: colors.mutedLight,
     fontSize: 11,
-    fontFamily: "monospace",
   },
-  stopBtn: {
-    width: "100%",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(242,129,107,0.4)",
-    paddingVertical: 14,
-    alignItems: "center",
+
+  roomHint: {
+    color: colors.muted,
+    fontSize: 12,
+    fontFamily: font,
+    marginLeft: 3,
   },
-  stopBtnText: { color: "#F2816B", fontSize: 15, fontWeight: "700" },
 });
