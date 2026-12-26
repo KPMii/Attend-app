@@ -9,11 +9,12 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
+import BackButton from "../../../components/backButton";
+import OptionPicker from "../../../components/optionPicker";
 import { logAction } from "../../../lib/audit";
 import { buildSingleCsv, shareCsv } from "../../../lib/csvExport";
 import { supabase } from "../../../lib/supabase";
-
-import BackButton from "@/components/backButton";
+import { colors, font, ui } from "../../../lib/theme";
 
 type Section = { id: string; name: string };
 type SessionRow = {
@@ -23,6 +24,19 @@ type SessionRow = {
   session_type?: string;
   event_name?: string | null;
 };
+
+function formatSessionDate(iso: string) {
+  const date = new Date(iso);
+  return `${date.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })} · ${date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  })}`;
+}
+
 export default function Reports() {
   const role = useAuthStore((s) => s.role);
   const userId = useAuthStore((s) => s.userId);
@@ -213,173 +227,81 @@ export default function Reports() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.header}>
-          <BackButton fallbackHref="/faculty" style={styles.backButton} />
-          <View style={styles.headerTitleArea}>
+        <View style={styles.titleRow}>
+          <BackButton fallbackHref="/faculty" />
+          <View style={styles.titleText}>
             <Text style={styles.title}>Attendance Reports</Text>
             <Text style={styles.subtitle}>Choose what you want to export.</Text>
           </View>
         </View>
 
-        <View style={styles.formSection}>
-          <Text style={styles.label}>
-            {showSectionPicker ? "Section" : "Session"}
-          </Text>
+        <Text style={[ui.heading, styles.sectionHeading]}>
+          {showSectionPicker ? "Section" : "Event Session"}
+        </Text>
 
+        <View style={ui.card}>
           {showSectionPicker ? (
-            <View style={styles.optionList}>
-              {sections.map((s) => {
-                const selected = selectedSectionId === s.id;
-
-                return (
-                  <TouchableOpacity
-                    key={s.id}
-                    activeOpacity={0.75}
-                    style={[styles.option, selected && styles.optionSelected]}
-                    onPress={() => setSelectedSectionId(s.id)}
-                  >
-                    <Text
-                      style={[
-                        styles.optionText,
-                        selected && styles.optionTextSelected,
-                      ]}
-                    >
-                      {s.name}
-                    </Text>
-
-                    {selected && (
-                      <View style={styles.selectedMark}>
-                        <Text style={styles.selectedMarkText}>✓</Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            sections.length === 0 ? (
+              <Text style={styles.hint}>No sections found.</Text>
+            ) : (
+              <OptionPicker
+                items={sections.map((s) => ({ id: s.id, label: s.name }))}
+                selectedId={selectedSectionId}
+                onSelect={setSelectedSectionId}
+              />
+            )
           ) : ownSessions.length === 0 ? (
             <Text style={styles.hint}>
               No event sessions yet. Create one from the QR Generator.
             </Text>
           ) : (
-            <View style={styles.optionList}>
-              {ownSessions.map((s) => {
-                const selected = selectedSessionId === s.id;
-
-                return (
-                  <TouchableOpacity
-                    key={s.id}
-                    activeOpacity={0.75}
-                    style={[styles.option, selected && styles.optionSelected]}
-                    onPress={() => setSelectedSessionId(s.id)}
-                  >
-                    <View style={styles.optionContent}>
-                      <Text
-                        style={[
-                          styles.optionText,
-                          selected && styles.optionTextSelected,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {s.event_name || s.subject}
-                      </Text>
-
-                      <Text style={styles.optionMeta}>
-                        {new Date(s.created_at).toLocaleDateString([], {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}{" "}
-                        ·{" "}
-                        {new Date(s.created_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </Text>
-                    </View>
-
-                    {selected && (
-                      <View style={styles.selectedMark}>
-                        <Text style={styles.selectedMarkText}>✓</Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            <OptionPicker
+              items={ownSessions.map((s) => ({
+                id: s.id,
+                label: s.event_name || s.subject,
+                meta: formatSessionDate(s.created_at),
+              }))}
+              selectedId={selectedSessionId}
+              onSelect={setSelectedSessionId}
+            />
           )}
         </View>
 
         {showSectionPicker && (
-          <View style={styles.formSection}>
-            <Text style={styles.label}>Session</Text>
+          <>
+            <Text style={[ui.heading, styles.sectionHeading]}>Session</Text>
 
-            {!selectedSectionId ? (
-              <Text style={styles.hint}>Select a section first.</Text>
-            ) : sessions.length === 0 ? (
-              <Text style={styles.hint}>
-                No sessions found for this section.
-              </Text>
-            ) : (
-              <View style={styles.optionList}>
-                {sessions.map((s) => {
-                  const selected = selectedSessionId === s.id;
-
-                  return (
-                    <TouchableOpacity
-                      key={s.id}
-                      activeOpacity={0.75}
-                      style={[styles.option, selected && styles.optionSelected]}
-                      onPress={() => setSelectedSessionId(s.id)}
-                    >
-                      <View style={styles.optionContent}>
-                        <Text
-                          style={[
-                            styles.optionText,
-                            selected && styles.optionTextSelected,
-                          ]}
-                        >
-                          {s.subject}
-                        </Text>
-
-                        <Text style={styles.optionMeta}>
-                          {new Date(s.created_at).toLocaleDateString([], {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}{" "}
-                          ·{" "}
-                          {new Date(s.created_at).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </Text>
-                      </View>
-
-                      {selected && (
-                        <View style={styles.selectedMark}>
-                          <Text style={styles.selectedMarkText}>✓</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-          </View>
+            <View style={ui.card}>
+              {!selectedSectionId ? (
+                <Text style={styles.hint}>Select a section first.</Text>
+              ) : sessions.length === 0 ? (
+                <Text style={styles.hint}>
+                  No sessions found for this section.
+                </Text>
+              ) : (
+                <OptionPicker
+                  items={sessions.map((s) => ({
+                    id: s.id,
+                    label: s.subject,
+                    meta: formatSessionDate(s.created_at),
+                  }))}
+                  selectedId={selectedSessionId}
+                  onSelect={setSelectedSessionId}
+                />
+              )}
+            </View>
+          </>
         )}
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
         <TouchableOpacity
           activeOpacity={0.85}
-          style={[
-            styles.generateButton,
-            generating && styles.generateButtonDisabled,
-          ]}
+          style={[ui.button, generating && ui.buttonDisabled]}
           onPress={generateReport}
           disabled={generating}
         >
-          <Text style={styles.generateButtonText}>
+          <Text style={ui.buttonText}>
             {generating ? "Generating..." : "Generate CSV Report"}
           </Text>
         </TouchableOpacity>
@@ -391,169 +313,58 @@ export default function Reports() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F9F9FF",
+    backgroundColor: colors.bg,
   },
 
   scroll: {
-    paddingHorizontal: 22,
-    paddingTop: 20,
-    paddingBottom: 48,
+    paddingHorizontal: 20,
+    paddingTop: 36,
+    paddingBottom: 56,
+    gap: 12,
   },
 
-  header: {
-    marginTop: 42,
-    marginBottom: 28,
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 4,
+    marginTop: 32,
   },
 
-  headerTitleArea: { flex: 1, paddingRight: 15 },
-
-  backButton: {
-    marginRight: 12,
-    marginBottom: 45,
+  titleText: {
+    flex: 1,
   },
 
   title: {
-    color: "#17181C",
-    fontSize: 25,
+    color: colors.ink,
+    fontSize: 24,
     fontWeight: "800",
-    letterSpacing: -0.5,
+    fontFamily: font,
   },
 
   subtitle: {
-    color: "#85899B",
+    color: colors.mutedLight,
     fontSize: 13,
-    marginTop: 5,
-  },
-
-  formSection: {
-    marginBottom: 25,
-  },
-
-  label: {
-    color: "#272930",
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 9,
-  },
-
-  hint: {
-    color: "#989BA5",
-    fontSize: 12,
-    lineHeight: 18,
-    paddingVertical: 4,
-  },
-
-  optionList: {
-    gap: 7,
-  },
-
-  option: {
-    minHeight: 52,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: "#E9E9E4",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  optionSelected: {
-    borderColor: "#305CDE",
-    backgroundColor: "#F2F5FF",
-  },
-
-  optionContent: {
-    flex: 1,
-  },
-
-  optionText: {
-    color: "#303239",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-
-  optionTextSelected: {
-    color: "#305CDE",
-    fontWeight: "700",
-  },
-
-  optionMeta: {
-    color: "#999CA5",
-    fontSize: 10,
-    marginTop: 3,
-  },
-
-  selectedMark: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    backgroundColor: "#305CDE",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 10,
-  },
-
-  selectedMarkText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "800",
-  },
-
-  formatRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-
-  formatOption: {
-    flex: 1,
-    height: 45,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E4E5E1",
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  formatSelected: {
-    backgroundColor: "#305CDE",
-    borderColor: "#305CDE",
-  },
-
-  formatText: {
-    color: "#777A84",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-
-  formatTextSelected: {
-    color: "#FFFFFF",
-  },
-
-  errorText: {
-    color: "#C85D4D",
-    fontSize: 12,
-    marginBottom: 12,
-  },
-
-  generateButton: {
-    height: 48,
-    borderRadius: 13,
-    backgroundColor: "#305CDE",
-    alignItems: "center",
-    justifyContent: "center",
+    fontFamily: font,
     marginTop: 2,
   },
 
-  generateButtonDisabled: {
-    opacity: 0.5,
+  hint: {
+    color: colors.mutedLight,
+    fontSize: 13,
+    fontFamily: font,
+    marginLeft: 3,
+    paddingVertical: 4,
   },
 
-  generateButtonText: {
-    color: "#FFFFFF",
+  sectionHeading: {
+    marginTop: 8,
+  },
+
+  errorText: {
+    color: colors.red,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: font,
+    marginLeft: 3,
   },
 });

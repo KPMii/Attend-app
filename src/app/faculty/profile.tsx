@@ -10,25 +10,15 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
+import BackButton from "../../components/backButton";
+import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import {
   getFacultyAssignments,
   type FacultyAssignment,
 } from "../../lib/facultyAssignments";
-import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { logoutAndRedirect } from "../../lib/navigation";
+import { colors, font, ui } from "../../lib/theme";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
-
-import BackButton from "@/components/backButton";
-
-const BLUE = "#305CDE";
-const FADED_BLUE = "#F0F3FF";
-const BG = "#FBFBFF";
-const WHITE = "#FFFFFF";
-const INK = "#171C2E";
-const MUTED = "#85899B";
-const BORDER = "#F1F1F6";
-const RED_FILL = "#FFD8D4";
-const RED = "#D90000";
 
 export default function FacultyProfile() {
   const fullName = useAuthStore((s) => s.fullName);
@@ -67,28 +57,41 @@ export default function FacultyProfile() {
         ? "Administrator"
         : "Faculty";
 
+  const initials =
+    (fullName ?? "")
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "?";
+
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="light-content" />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.topBar}>
-          <BackButton fallbackHref="/faculty" iconStyle={{ tintColor: WHITE }} />
-        </View>
-
         <View style={styles.hero}>
+          <View style={styles.topBar}>
+            <BackButton
+              fallbackHref="/faculty"
+              iconStyle={{ tintColor: colors.white }}
+            />
+          </View>
           <Text style={styles.name}>{fullName ?? "—"}</Text>
+
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{roleLabel}</Text>
           </View>
         </View>
 
         <View style={styles.body}>
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>My Subjects</Text>
+          <Text style={ui.heading}>My Subjects</Text>
+
+          <View style={ui.card}>
             {loading ? (
               <Text style={styles.empty}>Loading...</Text>
             ) : uniqueSubjects.length === 0 ? (
@@ -107,8 +110,9 @@ export default function FacultyProfile() {
             )}
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>My Sections</Text>
+          <Text style={ui.heading}>My Sections</Text>
+
+          <View style={ui.card}>
             {loading ? (
               <Text style={styles.empty}>Loading...</Text>
             ) : assignments.length === 0 ? (
@@ -120,11 +124,6 @@ export default function FacultyProfile() {
                     key={a.id}
                     style={[styles.row, idx > 0 && styles.rowDivider]}
                   >
-                    <View style={styles.rowIcon}>
-                      <Text style={styles.rowIconText}>
-                        {(a.subject_name ?? "?").charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
                     <View style={styles.rowText}>
                       <Text style={styles.rowSubject}>{a.subject_name}</Text>
                       <Text style={styles.rowSection}>{a.section_name}</Text>
@@ -160,140 +159,172 @@ export default function FacultyProfile() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BLUE },
-  scroll: { paddingBottom: 48 },
-
-  topBar: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    marginTop: 30,
+  container: {
+    flex: 1,
+    backgroundColor: colors.blue,
   },
+
+  scroll: {
+    paddingBottom: 48,
+  },
+
   hero: {
-    backgroundColor: BLUE,
-    paddingTop: 28,
-    paddingBottom: 68,
+    backgroundColor: colors.blue,
     paddingHorizontal: 24,
+    paddingBottom: 64,
     alignItems: "center",
   },
-  name: {
-    color: WHITE,
-    fontSize: 24,
+
+  topBar: {
+    alignSelf: "stretch",
+    marginTop: 56,
+    marginLeft: -8,
+  },
+
+  avatar: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.24)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+    marginBottom: 14,
+  },
+
+  avatarText: {
+    color: colors.white,
+    fontSize: 26,
     fontWeight: "800",
-    fontFamily: "Inter_400Regular",
-    marginTop: 16,
+    fontFamily: font,
+  },
+
+  name: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: "800",
+    fontFamily: font,
     textAlign: "center",
   },
+
   badge: {
     backgroundColor: "rgba(255,255,255,0.16)",
     borderRadius: 999,
     paddingVertical: 6,
     paddingHorizontal: 14,
-    marginTop: 8,
+    marginTop: 10,
   },
+
   badgeText: {
-    color: WHITE,
+    color: colors.white,
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.4,
-  },
-  meta: {
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 13,
-    marginTop: 12,
+    fontFamily: font,
   },
 
   body: {
-    backgroundColor: BG,
+    backgroundColor: colors.bg,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -28,
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 24,
+    gap: 16,
   },
 
-  card: {
-    backgroundColor: WHITE,
-    borderRadius: 20,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-    marginBottom: 16,
-  },
-  cardTitle: {
-    color: INK,
-    fontSize: 17,
-    fontWeight: "800",
-    fontFamily: "Inter_400Regular",
-    marginBottom: 16,
+  chipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
   },
 
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    backgroundColor: FADED_BLUE,
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    backgroundColor: colors.fadedBlue,
+    borderRadius: 999,
+    paddingVertical: 7,
+    paddingHorizontal: 13,
   },
+
   chipText: {
-    color: BLUE,
+    color: colors.blue,
     fontSize: 13,
     fontWeight: "700",
-    fontFamily: "Inter_400Regular",
+    fontFamily: font,
   },
 
-  list: { gap: 4 },
+  list: {
+    gap: 0,
+  },
+
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     paddingVertical: 12,
   },
+
   rowDivider: {
     borderTopWidth: 1,
-    borderTopColor: BORDER,
+    borderTopColor: colors.border,
   },
+
   rowIcon: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: FADED_BLUE,
+    backgroundColor: colors.fadedBlue,
     alignItems: "center",
     justifyContent: "center",
   },
+
   rowIconText: {
-    color: BLUE,
+    color: colors.blue,
     fontSize: 16,
     fontWeight: "800",
-    fontFamily: "Inter_400Regular",
+    fontFamily: font,
   },
-  rowText: { flex: 1 },
+
+  rowText: {
+    flex: 1,
+  },
+
   rowSubject: {
-    color: INK,
+    color: colors.ink,
     fontSize: 15,
     fontWeight: "700",
-    fontFamily: "Inter_400Regular",
+    fontFamily: font,
   },
-  rowSection: { color: MUTED, fontSize: 13, marginTop: 2 },
 
-  empty: { color: MUTED, fontSize: 13, lineHeight: 19 },
+  rowSection: {
+    color: colors.muted,
+    fontSize: 13,
+    marginTop: 2,
+    fontFamily: font,
+  },
+
+  empty: {
+    color: colors.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: font,
+  },
 
   logoutBtn: {
-    backgroundColor: RED_FILL,
-    borderRadius: 16,
-    paddingVertical: 16,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: colors.redFill,
     alignItems: "center",
-    marginTop: 8,
+    justifyContent: "center",
   },
+
   logoutBtnText: {
-    color: RED,
+    color: colors.red,
     fontSize: 15,
     fontWeight: "700",
-    fontFamily: "Inter_400Regular",
+    fontFamily: font,
   },
 });

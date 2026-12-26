@@ -4,22 +4,17 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { supabase } from "../lib/supabase";
-
-const BLUE = "#305CDE";
-const WHITE = "#fff"
-const FADED_BLUE = "#F0F3FF";
-const INK = "#171C2E";
-const MUTED = "#55596B";
+import { colors, font, ui } from "../lib/theme";
 
 export default function ChangePasswordForm() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
 
-  const [showPassword, setShowPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(false);
 
   const [busy, setBusy] = useState(false);
 
@@ -81,60 +76,61 @@ export default function ChangePasswordForm() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>CURRENT PASSWORD</Text>
+      <Text style={ui.label}>CURRENT PASSWORD</Text>
 
-      <View style={styles.inputContainer}>
+      <View style={ui.field}>
         <TextInput
-          style={styles.input}
+          style={ui.fieldText}
           value={current}
           onChangeText={setCurrent}
           secureTextEntry={!showPassword}
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Enter current password"
-          placeholderTextColor="#A9ADB8"
+          placeholderTextColor={colors.mutedLight}
         />
       </View>
 
-      <Text style={styles.label}>NEW PASSWORD</Text>
+      <Text style={ui.label}>NEW PASSWORD</Text>
 
-      <View style={styles.inputContainer}>
+      <View style={ui.field}>
         <TextInput
-          style={styles.input}
+          style={ui.fieldText}
           value={next}
           onChangeText={setNext}
           secureTextEntry={!showPassword}
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Minimum 6 characters"
-          placeholderTextColor="#A9ADB8"
+          placeholderTextColor={colors.mutedLight}
         />
       </View>
 
-      <Text style={styles.label}>CONFIRM NEW PASSWORD</Text>
+      <Text style={ui.label}>CONFIRM NEW PASSWORD</Text>
 
-      <View style={styles.inputContainer}>
+      <View style={ui.field}>
         <TextInput
-          style={styles.input}
+          style={ui.fieldText}
           value={confirm}
           onChangeText={setConfirm}
           secureTextEntry={!showPassword}
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Confirm new password"
-          placeholderTextColor="#A9ADB8"
+          placeholderTextColor={colors.mutedLight}
         />
       </View>
-      
-      <View style={styles.showPasswordColunn}>
-        <TouchableOpacity onPress={() => setShowPassword((prev) => !prev)} activeOpacity={0.7} >
-         <View style={[ styles.selectMark, showPassword && styles.selectMarkChecked, ]} >
-           {showPassword && ( <Text style={styles.selectedMarkText}>✓</Text> )} 
-          </View> 
-         </TouchableOpacity> 
-        <Text>Show password</Text>
-      </View>
-      
+
+      <TouchableOpacity
+        style={styles.showPasswordRow}
+        onPress={() => setShowPassword((prev) => !prev)}
+        activeOpacity={0.7}
+      >
+        <View style={[styles.checkbox, showPassword && styles.checkboxChecked]}>
+          {showPassword && <Text style={styles.checkboxMark}>✓</Text>}
+        </View>
+        <Text style={styles.showPasswordText}>Show password</Text>
+      </TouchableOpacity>
 
       {message && (
         <Text
@@ -145,12 +141,16 @@ export default function ChangePasswordForm() {
       )}
 
       <TouchableOpacity
-        style={[styles.button, !canSubmit && styles.buttonDisabled]}
+        style={[
+          ui.pillButton,
+          styles.updateButton,
+          !canSubmit && ui.pillButtonDisabled,
+        ]}
         onPress={handleChange}
         disabled={!canSubmit}
         activeOpacity={0.8}
       >
-        <Text style={styles.buttonText}>
+        <Text style={ui.pillButtonText}>
           {busy ? "Updating..." : "Update Password"}
         </Text>
       </TouchableOpacity>
@@ -163,112 +163,60 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 
-  label: {
-    marginLeft: 3,
-    fontSize: 12,
-    fontWeight: "600",
-    color: MUTED,
-    fontFamily: "Inter_400Regular",
-  },
-
-  inputContainer: {
-    height: 53,
+  showPasswordRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: FADED_BLUE,
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    gap: 10,
+    gap: 8,
+    paddingVertical: 2,
+    marginLeft: 2,
   },
 
-  input: {
-    flex: 1,
-    height: "100%",
-    paddingHorizontal: 0,
-    color: INK,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-  },
-
-  eyeButton: {
-    width: 30,
-    height: "100%",
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: colors.mutedLight,
     alignItems: "center",
     justifyContent: "center",
   },
 
-  eyeIcon: {
-    width: 20,
-    height: 14,
-    tintColor: "#8A8FA0",
+  checkboxChecked: {
+    backgroundColor: colors.blue,
+    borderColor: colors.blue,
+  },
+
+  checkboxMark: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  showPasswordText: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: font,
   },
 
   message: {
+    marginLeft: 2,
     fontSize: 13,
     lineHeight: 18,
-    marginTop: 2,
   },
 
   success: {
-    color: "#287A3E",
+    color: colors.success,
+    fontFamily: font,
   },
 
   error: {
-    color: "#D90000",
+    color: colors.red,
+    fontFamily: font,
   },
 
-  button: {
-    height: 55,
-    marginTop: 4,
-    borderRadius: 13,
-    backgroundColor: BLUE,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: BLUE,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 7,
-    elevation: 4,
-  },
-
-  buttonDisabled: {
-    opacity: 0.4,
-  },
-
-  buttonText: {
-    color: WHITE,
-    fontSize: 16,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-
-  showPasswordColunn: {
-  flexDirection: "row",
-  padding: "auto",
-  gap: 5
-  },
-
-  selectMark: { 
-    width: 20,
-    height: 20,
-    borderWidth: 1,
-    borderColor: "#999",
-    borderRadius: 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
- 
-  selectMarkChecked: {
-    backgroundColor: "#305CDE",
-    borderColor: "#305CDE", 
-  }, 
-  
-  selectedMarkText: { 
-    color: "#FFFFFF", 
-    fontSize: 14, 
-    fontWeight: "700", 
+  updateButton: {
+    alignSelf: "flex-end",
+    height: 44,
+    paddingHorizontal: 24,
   },
 });
