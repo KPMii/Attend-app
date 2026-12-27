@@ -22,7 +22,9 @@ export type Permission =
   | "sections:manage"
   | "subjects:manage"
   | "audit:view"
-  | "admin:access";
+  | "admin:access"
+  | "qr:pass_issue"
+  | "qr:pass_revoke";
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   student: ["attendance:scan", "attendance:view_own"],
@@ -40,6 +42,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "users:edit_own",
     "users:assign_role",
     "sections:view",
+    "qr:pass_issue",
   ],
 
   student_council_officer: [
@@ -54,6 +57,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "users:edit_own",
     "sections:view",
     "audit:view",
+    "qr:pass_issue",
   ],
 
   admin: [
@@ -77,5 +81,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "subjects:manage",
     "audit:view",
     "admin:access",
+    "qr:pass_issue",
+    "qr:pass_revoke",
   ],
 };
