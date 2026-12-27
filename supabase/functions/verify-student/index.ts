@@ -1,16 +1,18 @@
-import { serve } from "https://deno.land/std/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Must stay byte-for-byte in sync with sign-student/index.ts.
+// Must stay byte-for-byte in sync with sign-student/index.ts and
+// issue-student-pass/index.ts.
 function canonicalString(p: Record<string, unknown>): string {
   return JSON.stringify({
+    kind: p.kind ?? "attendance",
+    passId: p.passId ?? null,
     studentId: p.studentId,
     fullName: p.fullName ?? null,
     schoolIdNo: p.schoolIdNo ?? null,
     schoolId: p.schoolId ?? null,
     role: p.role,
     issuedAt: p.issuedAt,
-    expiresAt: p.expiresAt,
+    expiresAt: p.expiresAt ?? null,
   });
 }
 
@@ -50,7 +52,7 @@ function json(body: unknown, status = 200): Response {
 const ALLOWED_ROLES = new Set(["faculty", "admin", "student_council_officer"]);
 const STUDENT_ROLES = new Set(["student", "student_council_officer"]);
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -87,7 +89,14 @@ serve(async (req) => {
       return json({ error: "Missing student, sessionId or attendance" }, 400);
     }
 
-    const secret = Deno.env.get("QR_SIGNING_SECRET");
+    // Rolling attendance QRs and printable passes are signed with separate
+    // secrets so a leaked pass can't be used to mint attendance QRs (and vice
+    // versa). The payload's `kind` selects which secret to verify with.
+    const kind = String(student.kind ?? "attendance");
+    const secret =
+      kind === "pass"
+        ? Deno.env.get("QR_PASS_SIGNING_SECRET")
+        : Deno.env.get("QR_SIGNING_SECRET");
     if (!secret) {
       return json({ error: "Signing secret is not configured" }, 500);
     }
@@ -104,18 +113,54 @@ serve(async (req) => {
     const effectiveScanTime = Number.isFinite(scannedAt)
       ? scannedAt
       : Date.now();
-    const studentExpiresAt = new Date(String(student.expiresAt)).getTime();
-    if (
-      !Number.isFinite(studentExpiresAt) ||
-      studentExpiresAt < effectiveScanTime
-    ) {
-      return json({ valid: false, reason: "expired" });
+    // Printable passes may be issued without an expiry (they're revoked
+    // instead), so only enforce the timestamp when one is present.
+    if (student.expiresAt != null && String(student.expiresAt) !== "") {
+      const studentExpiresAt = new Date(String(student.expiresAt)).getTime();
+      if (
+        !Number.isFinite(studentExpiresAt) ||
+        studentExpiresAt < effectiveScanTime
+      ) {
+        return json({ valid: false, reason: "expired" });
+      }
     }
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // 2b. Printable passes are long-lived, so the pass record must still exist
+    // and must not have been revoked. Rolling attendance QRs have no row here.
+    if (kind === "pass") {
+      const passId = String(student.passId ?? "");
+      if (!passId) {
+        return json({ valid: false, reason: "invalid_signature" });
+      }
+      const { data: pass } = await supabaseAdmin
+        .from("student_passes")
+        .select("id, student_id, revoked_at, expires_at")
+        .eq("id", passId)
+        .maybeSingle();
+      if (!pass) {
+        return json({ valid: false, reason: "invalid_signature" });
+      }
+      if (pass.revoked_at) {
+        return json({ valid: false, reason: "revoked" });
+      }
+      if (pass.student_id !== String(student.studentId ?? "")) {
+        return json({ valid: false, reason: "invalid_signature" });
+      }
+      if (pass.expires_at) {
+        const passExpiresAt = new Date(String(pass.expires_at)).getTime();
+        if (
+          !Number.isFinite(passExpiresAt) ||
+          passExpiresAt < effectiveScanTime
+        ) {
+          return json({ valid: false, reason: "expired" });
+        }
+      }
+    }
 
     // 3. Load the caller's session and confirm ownership + expiry.
     const { data: session } = await supabaseAdmin

@@ -52,13 +52,15 @@ type ScannerSession = {
 };
 
 type StudentQr = {
+  kind?: string;
+  passId?: string | null;
   studentId: string;
   fullName?: string | null;
   schoolIdNo?: string | null;
   schoolId?: string | null;
   role?: string;
   issuedAt?: string;
-  expiresAt?: string;
+  expiresAt?: string | null;
   signature?: string;
 };
 
@@ -107,6 +109,12 @@ function feedbackForReason(reason: string, name: string): Feedback {
         kind: "error",
         title: "QR Expired",
         detail: `${name} needs to refresh their QR code.`,
+      };
+    case "revoked":
+      return {
+        kind: "error",
+        title: "Pass Revoked",
+        detail: `${name}'s QR pass was revoked. Issue a new one.`,
       };
     case "wrong_school":
       return {

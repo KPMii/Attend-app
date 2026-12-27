@@ -17,6 +17,8 @@ import { logAction } from "../../../lib/audit";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
+import { StudentQrPassModal } from "../../../components/studentQrPass";
+import { ui } from "../../../lib/theme";
 
 import BackButton from "@/components/backButton";
 
@@ -64,6 +66,10 @@ export default function StudentDetail() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [error, setError] = useState("");
+  const [showPassModal, setShowPassModal] = useState(false);
+  const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
+  const [revoking, setRevoking] = useState(false);
+  const [revokedMsg, setRevokedMsg] = useState("");
   const [studentSections, setStudentSections] = useState<
     { id: string; name: string }[]
   >([]);
@@ -142,6 +148,35 @@ export default function StudentDetail() {
     if (data) setRecords(data as any);
     setAttendanceTotal(count ?? 0);
     setLoadingRecords(false);
+  };
+
+  const handleRevokePass = async () => {
+    setRevoking(true);
+    setRevokedMsg("");
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke(
+        "issue-student-pass",
+        { body: { action: "revoke", studentId: id } },
+      );
+      if (fnError || data?.error) {
+        setError(data?.error ?? "Failed to revoke pass");
+        return;
+      }
+      const count = Number(data?.revoked ?? 0);
+      setRevokedMsg(
+        count > 0
+          ? "Active QR pass revoked. Download a new pass to re-issue."
+          : "No active QR pass to revoke.",
+      );
+      logAction("profile_updated", {
+        tableName: "student_passes",
+        recordId: id as string,
+        description: `Revoked QR pass for: ${fullName}`,
+      });
+    } finally {
+      setRevoking(false);
+      setShowRevokeConfirm(false);
+    }
   };
 
   const handleSave = async () => {
@@ -279,6 +314,57 @@ export default function StudentDetail() {
               {saving ? "Saving..." : saved ? "Saved" : "Save Changes"}
             </Text>
           </TouchableOpacity>
+        </View>
+
+        <Text style={ui.heading}>QR Pass</Text>
+        <View style={ui.card}>
+          <Text style={styles.roleDescription}>
+            Issue a longer-lived, printable QR pass for this student. It records
+            attendance like the in-app QR and can be revoked at any time.
+          </Text>
+          {revokedMsg ? (
+            <Text style={styles.passStatus}>{revokedMsg}</Text>
+          ) : null}
+          {hasPermission("qr:pass_issue") ? (
+            <TouchableOpacity
+              style={ui.button}
+              onPress={() => setShowPassModal(true)}
+            >
+              <Text style={ui.buttonText}>Download QR Pass</Text>
+            </TouchableOpacity>
+          ) : null}
+          {hasPermission("qr:pass_revoke") ? (
+            showRevokeConfirm ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <TouchableOpacity
+                  style={[
+                    styles.deleteBtn,
+                    { flex: 1 },
+                    revoking && styles.saveBtnDisabled,
+                  ]}
+                  onPress={handleRevokePass}
+                  disabled={revoking}
+                >
+                  <Text style={styles.deleteBtnText}>
+                    {revoking ? "Revoking..." : "Confirm Revoke"}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.cancelBtn}
+                  onPress={() => setShowRevokeConfirm(false)}
+                >
+                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={styles.revertBtn}
+                onPress={() => setShowRevokeConfirm(true)}
+              >
+                <Text style={styles.revertBtnText}>Revoke Active Pass</Text>
+              </TouchableOpacity>
+            )
+          ) : null}
         </View>
 
         {studentSections.length > 0 && (
@@ -490,6 +576,13 @@ export default function StudentDetail() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <StudentQrPassModal
+        visible={showPassModal}
+        studentId={id}
+        title="Student QR Pass"
+        onClose={() => setShowPassModal(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -557,6 +650,7 @@ const styles = StyleSheet.create({
     fontWeight: "semibold",
     letterSpacing: 0.5,
   },
+  passStatus: { color: "#287A3E", fontSize: 13, fontWeight: "600" },
   card: {
     backgroundColor: WHITE,
     borderColor: FADED_BLUE,

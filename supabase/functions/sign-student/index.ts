@@ -1,18 +1,19 @@
-import { serve } from "https://deno.land/std/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// The canonical field order is security-critical: sign-student and
-// verify-student must stringify the exact same fields in the exact same
-// order, otherwise the HMAC will never match.
+// The canonical field order is security-critical: sign-student,
+// issue-student-pass and verify-student must stringify the exact same fields
+// in the exact same order, otherwise the HMAC will never match.
 function canonicalString(p: Record<string, unknown>): string {
   return JSON.stringify({
+    kind: p.kind ?? "attendance",
+    passId: p.passId ?? null,
     studentId: p.studentId,
     fullName: p.fullName ?? null,
     schoolIdNo: p.schoolIdNo ?? null,
     schoolId: p.schoolId ?? null,
     role: p.role,
     issuedAt: p.issuedAt,
-    expiresAt: p.expiresAt,
+    expiresAt: p.expiresAt ?? null,
   });
 }
 
@@ -46,7 +47,7 @@ const STUDENT_ROLES = new Set(["student", "student_council_officer"]);
 // indefinitely. The client re-signs well before this window elapses.
 const STUDENT_QR_TTL_MS = 5 * 60 * 1000;
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -85,6 +86,8 @@ serve(async (req) => {
 
     const now = Date.now();
     const payload = {
+      kind: "attendance",
+      passId: null,
       studentId: user.id,
       fullName: profile.full_name ?? "",
       schoolIdNo: profile.student_number ?? null,

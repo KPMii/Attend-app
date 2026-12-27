@@ -17,6 +17,7 @@ import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog"
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
 import { supabase } from "../../lib/supabase";
+import { StudentQrPassModal } from "../../components/studentQrPass";
 
 import BackButton from "@/components/backButton";
 
@@ -51,6 +52,8 @@ function isNetworkFailure(err: unknown): boolean {
 }
 
 type StudentQrPayload = {
+  kind?: string;
+  passId?: string | null;
   studentId: string;
   fullName: string | null;
   schoolIdNo: string | null;
@@ -74,6 +77,7 @@ export default function StudentQrCode() {
   );
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassModal, setShowPassModal] = useState(false);
 
   const mounted = useRef(true);
   const payloadRef = useRef<StudentQrPayload | null>(null);
@@ -224,7 +228,20 @@ export default function StudentQrCode() {
           Show this QR code to your instructor so they can scan it to record
           your attendance.
         </Text>
+
+        <TouchableOpacity
+          style={styles.passBtn}
+          onPress={() => setShowPassModal(true)}
+        >
+          <Text style={styles.passBtnText}>Save QR Pass</Text>
+        </TouchableOpacity>
       </View>
+
+      <StudentQrPassModal
+        visible={showPassModal}
+        title="My QR Pass"
+        onClose={() => setShowPassModal(false)}
+      />
 
       <ExitConfirmationDialog
         visible={exit.visible}
@@ -335,4 +352,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 20,
   },
+  passBtn: {
+    marginTop: 16,
+    backgroundColor: BLUE,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+  },
+  passBtnText: { color: WHITE, fontSize: 14, fontWeight: "700" },
 });

@@ -11,8 +11,11 @@ import {
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
+import { ui } from "../../../lib/theme";
 
 import BackButton from "@/components/backButton";
+import { StudentQrPassModal } from "../../../components/studentQrPass";
+import { useAuthStore } from "../../../../stores/authStore";
 
 type AttendanceRecord = {
   id: string;
@@ -43,6 +46,9 @@ export default function StudentDetailReadOnly() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [showPassModal, setShowPassModal] = useState(false);
+  const hasPermission = useAuthStore((s) => s.hasPermission);
+  const canIssuePass = hasPermission("qr:pass_issue");
 
   useEffect(() => {
     if (!id) return;
@@ -126,6 +132,22 @@ export default function StudentDetailReadOnly() {
           <Text style={styles.hint}>
             Contact your admin to edit this record.
           </Text>
+        </View>
+
+        <Text style={ui.heading}>QR Pass</Text>
+        <View style={ui.card}>
+          <Text style={styles.passHint}>
+            Download a printable QR pass that records attendance and can be
+            revoked by an admin.
+          </Text>
+          {canIssuePass ? (
+            <TouchableOpacity
+              style={ui.button}
+              onPress={() => setShowPassModal(true)}
+            >
+              <Text style={ui.buttonText}>Download QR Pass</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {studentSections.length > 0 && (
@@ -230,6 +252,13 @@ export default function StudentDetailReadOnly() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <StudentQrPassModal
+        visible={showPassModal}
+        studentId={id}
+        title="Student QR Pass"
+        onClose={() => setShowPassModal(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -295,6 +324,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 10,
     fontStyle: "italic",
+  },
+  passHint: {
+    color: "#55596B",
+    fontSize: 13,
+    lineHeight: 18,
   },
 
   listHeader: {
