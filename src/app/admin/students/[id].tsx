@@ -58,6 +58,7 @@ export default function StudentDetail() {
   const [loadingRecords, setLoadingRecords] = useState(true);
   const [attendancePage, setAttendancePage] = useState(0);
   const [attendanceTotal, setAttendanceTotal] = useState(0);
+  const [attendanceHasNext, setAttendanceHasNext] = useState(false);
 
   const [newPassword, setNewPassword] = useState("");
   const [resetting, setResetting] = useState(false);
@@ -136,16 +137,20 @@ export default function StudentDetail() {
     setLoadingRecords(true);
     const { from, to } = getRange(attendancePage);
 
+    // "planned" uses the planner's estimate instead of an exact count() over
+    // every attendance row of the student; the extra row drives "Next".
     const { data, count } = await supabase
       .from("attendance")
       .select("id, status, scanned_at, sessions(subject, room, created_at)", {
-        count: "exact",
+        count: "planned",
       })
       .eq("student_id", id)
       .order("scanned_at", { ascending: false })
-      .range(from, to);
+      .range(from, to + 1);
 
-    if (data) setRecords(data as any);
+    const rows = (data ?? []).slice(0, PAGE_SIZE);
+    setRecords(rows as any);
+    setAttendanceHasNext(rows.length === PAGE_SIZE);
     setAttendanceTotal(count ?? 0);
     setLoadingRecords(false);
   };
@@ -566,11 +571,10 @@ export default function StudentDetail() {
           <TouchableOpacity
             style={[
               styles.pagerBtn,
-              (attendancePage + 1) * PAGE_SIZE >= attendanceTotal &&
-                styles.pagerBtnDisabled,
+              !attendanceHasNext && styles.pagerBtnDisabled,
             ]}
             onPress={() => setAttendancePage((p) => p + 1)}
-            disabled={(attendancePage + 1) * PAGE_SIZE >= attendanceTotal}
+            disabled={!attendanceHasNext}
           >
             <Text style={styles.pagerBtnText}>Next →</Text>
           </TouchableOpacity>

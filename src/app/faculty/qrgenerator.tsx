@@ -155,10 +155,22 @@ export default function QRGenerator() {
     // 2) Refresh from the network and update the cache when online.
     (async () => {
       try {
+        const schoolId = useAuthStore.getState().schoolId;
+        const subjectsQuery = supabase.from("subjects").select("id, name");
+        const sectionsQuery = supabase
+          .from("sections")
+          .select("id, name, room");
+
         const [{ data: subjectsData }, { data: sectionsData }] =
           await Promise.all([
-            supabase.from("subjects").select("id, name").order("name"),
-            supabase.from("sections").select("id, name, room").order("name"),
+            (schoolId
+              ? subjectsQuery.eq("school_id", schoolId)
+              : subjectsQuery
+            ).order("name"),
+            (schoolId
+              ? sectionsQuery.eq("school_id", schoolId)
+              : sectionsQuery
+            ).order("name"),
           ]);
 
         if (cancelled) return;

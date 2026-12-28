@@ -23,8 +23,10 @@ import BackButton from "@/components/backButton";
 
 const { width } = Dimensions.get("window");
 const CACHE_PREFIX = "dumalo.student.qr.";
-// Re-sign before the server-side 5-minute token expires.
-const REFRESH_INTERVAL_MS = 60 * 1000;
+// Re-sign well before the server-side 5-minute token expires. Every rotation
+// costs a sign-student edge invocation, so refreshing every 2 minutes keeps the
+// QR fresh while halving the load (~30 invocations/student/hour, not ~60).
+const REFRESH_INTERVAL_MS = 120 * 1000;
 
 type FunctionError = {
   name?: string;

@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useAuthStore } from "../../../../stores/authStore";
+import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
@@ -25,16 +27,42 @@ export default function EventsList() {
   const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasNext, setHasNext] = useState(false);
+
+  // Paged + school-scoped: this list used to pull every event session of every
+  // school in a single unbounded request.
+  const fetchEventPage = async (page: number) => {
+    const schoolId = useAuthStore.getState().schoolId;
+    const { from, to } = getRange(page);
+
+    const base = supabase
+      .from("sessions")
+      .select("id, event_name, room, created_at, expires_at");
+    const scoped = schoolId ? base.eq("school_id", schoolId) : base;
+
+    const { data } = await scoped
+      .eq("session_type", "event")
+      .order("created_at", { ascending: false })
+      .range(from, to + 1);
+
+    const rows = ((data ?? []) as EventRow[]).slice(0, PAGE_SIZE);
+    setHasNext((data ?? []).length > PAGE_SIZE);
+    return rows;
+  };
 
   const fetchEvents = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("sessions")
-      .select("id, event_name, room, created_at, expires_at")
-      .eq("session_type", "event")
-      .order("created_at", { ascending: false });
-    if (data) setEvents(data as any);
+    setEvents(await fetchEventPage(0));
     setLoading(false);
+  };
+
+  const loadMore = async () => {
+    if (loadingMore || !hasNext) return;
+    setLoadingMore(true);
+    const rows = await fetchEventPage(Math.floor(events.length / PAGE_SIZE));
+    setEvents((prev) => [...prev, ...rows]);
+    setLoadingMore(false);
   };
 
   useEffect(() => {
@@ -84,6 +112,19 @@ export default function EventsList() {
         )}
         ListEmptyComponent={
           !loading ? <Text style={styles.empty}>No events yet</Text> : undefined
+        }
+        ListFooterComponent={
+          hasNext ? (
+            <TouchableOpacity
+              style={styles.loadMore}
+              onPress={loadMore}
+              disabled={loadingMore}
+            >
+              <Text style={styles.loadMoreText}>
+                {loadingMore ? "Loading…" : "Load more"}
+              </Text>
+            </TouchableOpacity>
+          ) : undefined
         }
       />
     </SafeAreaView>
@@ -143,6 +184,16 @@ const styles = StyleSheet.create({
     color: "#9A9DA6",
     textAlign: "center",
     marginTop: 40,
+    fontFamily: "Inter_400Regular",
+  },
+  loadMore: {
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  loadMoreText: {
+    color: "#305CDE",
+    fontSize: 13,
+    fontWeight: "700",
     fontFamily: "Inter_400Regular",
   },
 });

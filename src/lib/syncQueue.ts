@@ -21,6 +21,64 @@ export async function syncPendingQueue() {
   await syncTokenRotations();
 }
 
+// Rows per bulk upsert request. The queue used to send one request per row, so
+// a 300-scan offline backlog meant 300 round trips.
+const UPSERT_CHUNK_SIZE = 50;
+// Parallel verify-* edge calls while draining scanned attendance.
+const VERIFY_CONCURRENCY = 5;
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
+  return out;
+}
+
+// Runs `worker` over `items` with at most `limit` in flight, so a large backlog
+// drains faster without opening dozens of sockets at once.
+async function runWithConcurrency<T>(
+  items: T[],
+  limit: number,
+  worker: (item: T) => Promise<void>,
+) {
+  let next = 0;
+  const runners = Array.from(
+    { length: Math.min(limit, items.length) },
+    async () => {
+      while (next < items.length) {
+        const item = items[next++];
+        await worker(item);
+      }
+    },
+  );
+  await Promise.all(runners);
+}
+
+// Upserts `rows` in a single request and marks them synced. If the batch is
+// rejected it retries row by row so one bad record can't block the rest.
+async function bulkUpsert(
+  table: string,
+  rows: Record<string, unknown>[],
+  label: string,
+) {
+  const { error } = await supabase.from(table).upsert(rows);
+  if (!error) {
+    for (const row of rows) await markSynced(table, String(row.id));
+    console.log(`[SyncQueue] Synced ${rows.length} ${label}(s)`);
+    return;
+  }
+
+  console.log(`[SyncQueue] ${label} batch failed, retrying row by row:`, error);
+  for (const row of rows) {
+    const { error: rowError } = await supabase.from(table).upsert(row);
+    if (rowError) {
+      console.log(`[SyncQueue] Failed ${label}:`, row.id, rowError);
+      continue;
+    }
+    await markSynced(table, String(row.id));
+  }
+}
+
 async function syncSessions() {
   try {
     const unsynced = (await getUnsyncedSessions()) as any[];
@@ -30,9 +88,10 @@ async function syncSessions() {
       return;
     }
 
-    for (const session of unsynced) {
-      try {
-        const { error } = await supabase.from("sessions").upsert({
+    for (const batch of chunk(unsynced, UPSERT_CHUNK_SIZE)) {
+      await bulkUpsert(
+        "sessions",
+        batch.map((session) => ({
           id: session.id,
           subject: session.subject,
           room: session.room,
@@ -47,15 +106,9 @@ async function syncSessions() {
           section_id: session.section_id ?? null,
           subject_id: session.subject_id ?? null,
           school_id: session.school_id ?? null,
-        });
-
-        if (error) throw error;
-
-        await markSynced("sessions", session.id);
-        console.log("[SyncQueue] Synced session:", session.id);
-      } catch (err) {
-        console.log("[SyncQueue] Failed session:", session.id, err);
-      }
+        })),
+        "session",
+      );
     }
   } catch (err) {
     console.log("[SyncQueue] Session sync error:", err);
@@ -71,7 +124,7 @@ async function syncAttendance() {
       return;
     }
 
-    for (const record of unsynced) {
+    await runWithConcurrency(unsynced, VERIFY_CONCURRENCY, async (record) => {
       try {
         let payload: any = null;
         if (record.payload) {
@@ -96,7 +149,7 @@ async function syncAttendance() {
           if (error) throw error;
           await markSynced("attendance", record.id);
           console.log("[SyncQueue] Synced attendance (legacy):", record.id);
-          continue;
+          return;
         }
 
         // New teacher-scan flow: the payload is a signed student QR code.
@@ -129,12 +182,12 @@ async function syncAttendance() {
               record.id,
               result.reason,
             );
-            continue;
+            return;
           }
 
           await markSynced("attendance", record.id);
           console.log("[SyncQueue] Synced student attendance:", record.id);
-          continue;
+          return;
         }
 
         // Legacy student-scan flow: the payload is a signed session QR code.
@@ -161,7 +214,7 @@ async function syncAttendance() {
           // so it isn't retried forever.
           await markSynced("attendance", record.id);
           console.log("[SyncQueue] Rejected attendance:", record.id, result.reason);
-          continue;
+          return;
         }
 
         await markSynced("attendance", record.id);
@@ -169,7 +222,7 @@ async function syncAttendance() {
       } catch (err) {
         console.log("[SyncQueue] Failed attendance:", record.id, err);
       }
-    }
+    });
   } catch (err) {
     console.log("[SyncQueue] Attendance sync error:", err);
   }
@@ -184,22 +237,17 @@ async function syncTokenRotations() {
       return;
     }
 
-    for (const rotation of unsynced) {
-      try {
-        const { error } = await supabase.from("token_rotations").upsert({
+    for (const batch of chunk(unsynced, UPSERT_CHUNK_SIZE)) {
+      await bulkUpsert(
+        "token_rotations",
+        batch.map((rotation) => ({
           id: rotation.id,
           session_id: rotation.session_id,
           token: rotation.token,
           rotated_at: rotation.rotated_at,
-        });
-
-        if (error) throw error;
-
-        await markSynced("token_rotations", rotation.id);
-        console.log("[SyncQueue] Synced token rotation:", rotation.id);
-      } catch (err) {
-        console.log("[SyncQueue] Failed token rotation:", rotation.id, err);
-      }
+        })),
+        "token rotation",
+      );
     }
   } catch (err) {
     console.log("[SyncQueue] Token rotation sync error:", err);

@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useAuthStore } from "../../../../stores/authStore";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
@@ -32,18 +33,27 @@ export default function AuditLog() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
 
   const fetchLogs = async () => {
     setLoading(true);
     const { from, to } = getRange(page);
+    const schoolId = useAuthStore.getState().schoolId;
 
-    const { data, count } = await supabase
+    const base = supabase
       .from("audit_logs")
-      .select("id, action, description, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(from, to);
+      .select("id, action, description, created_at", { count: "planned" });
+    const scoped = schoolId ? base.eq("school_id", schoolId) : base;
 
-    if (data) setLogs(data);
+    // "planned" is the planner's estimate, so one extra row is fetched and
+    // "Next" is driven by real rows instead of the estimate.
+    const { data, count } = await scoped
+      .order("created_at", { ascending: false })
+      .range(from, to + 1);
+
+    const rows = (data ?? []).slice(0, PAGE_SIZE);
+    setLogs(rows);
+    setHasNext(rows.length === PAGE_SIZE);
     setTotalCount(count ?? 0);
     setLoading(false);
   };
@@ -119,12 +129,9 @@ export default function AuditLog() {
           of {totalCount}
         </Text>
         <TouchableOpacity
-          style={[
-            styles.pagerBtn,
-            (page + 1) * PAGE_SIZE >= totalCount && styles.pagerBtnDisabled,
-          ]}
+          style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
-          disabled={(page + 1) * PAGE_SIZE >= totalCount}
+          disabled={!hasNext}
         >
           <Text style={styles.pagerBtnText}>Next →</Text>
         </TouchableOpacity>

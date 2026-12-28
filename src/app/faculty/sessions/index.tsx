@@ -36,6 +36,7 @@ export default function FacultySessionHistory() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
 
   const fetchSessions = async () => {
     setLoading(true);
@@ -51,16 +52,19 @@ export default function FacultySessionHistory() {
     try {
       const { from, to } = getRange(page);
 
+      // "planned" uses the planner's estimate instead of an exact count();
+      // the extra row decides whether "Next" is available.
       const { data, count } = await supabase
         .from("sessions")
         .select("id, subject, room, created_at, session_type, event_name", {
-          count: "exact",
+          count: "planned",
         })
         .eq("faculty_id", userId)
         .order("created_at", { ascending: false })
-        .range(from, to);
+        .range(from, to + 1);
 
-      const remoteIds = new Set((data ?? []).map((s) => s.id));
+      const rows = (data ?? []).slice(0, PAGE_SIZE);
+      const remoteIds = new Set(rows.map((s) => s.id));
       const unsyncedLocal = local
         .filter((s) => s.synced === 0 && !remoteIds.has(s.id))
         .map((s) => ({
@@ -72,7 +76,8 @@ export default function FacultySessionHistory() {
           event_name: s.event_name,
         }));
 
-      setSessions([...unsyncedLocal, ...(data ?? [])]);
+      setSessions([...unsyncedLocal, ...rows]);
+      setHasNext(rows.length === PAGE_SIZE);
       setTotalCount((count ?? 0) + unsyncedLocal.length);
     } catch (err) {
       console.log("[Sessions] Remote fetch failed, using local:", err);
@@ -85,6 +90,7 @@ export default function FacultySessionHistory() {
         event_name: s.event_name,
       }));
       setSessions(rows);
+      setHasNext(false);
       setTotalCount(rows.length);
     }
 
@@ -228,19 +234,13 @@ export default function FacultySessionHistory() {
         </View>
 
         <TouchableOpacity
-          style={[
-            styles.pagerButton,
-            (page + 1) * PAGE_SIZE >= totalCount && styles.pagerButtonDisabled,
-          ]}
+          style={[styles.pagerButton, !hasNext && styles.pagerButtonDisabled]}
           onPress={() => setPage((p) => p + 1)}
-          disabled={(page + 1) * PAGE_SIZE >= totalCount}
+          disabled={!hasNext}
           activeOpacity={0.75}
         >
           <Text
-            style={[
-              styles.pagerText,
-              (page + 1) * PAGE_SIZE >= totalCount && styles.pagerTextDisabled,
-            ]}
+            style={[styles.pagerText, !hasNext && styles.pagerTextDisabled]}
           >
             Next
           </Text>
@@ -248,7 +248,7 @@ export default function FacultySessionHistory() {
           <Ionicons
             name="chevron-forward"
             size={17}
-            color={(page + 1) * PAGE_SIZE >= totalCount ? "#AEB2C1" : BLUE}
+            color={!hasNext ? "#AEB2C1" : BLUE}
           />
         </TouchableOpacity>
       </View>

@@ -24,3 +24,33 @@ export const facultyLoginSchema = z.object({
 
 export type StudentLoginInput = z.infer<typeof studentLoginSchema>;
 export type FacultyLoginInput = z.infer<typeof facultyLoginSchema>;
+
+// --- Organization onboarding (self-serve org head signup) -------------------
+
+export const organizationSlugSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[a-z0-9][a-z0-9-]{2,29}$/,
+    "Use 3-30 lowercase letters, numbers, or hyphens",
+  );
+
+export const organizationSignupSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Organization name must be at least 2 characters")
+      .max(100, "Organization name is too long"),
+    slug: organizationSlugSchema,
+    fullName: z.string().trim().min(2, "Your full name is required"),
+    email: emailSchema,
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type OrganizationSignupInput = z.infer<typeof organizationSignupSchema>;
