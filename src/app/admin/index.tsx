@@ -1,5 +1,6 @@
 import { logoutAndRedirect } from "@/lib/navigation";
 import { useFocusEffect } from "expo-router";
+import { useAuthStore } from "../../../stores/authStore";
 import { useCallback, useEffect, useState } from "react";
 import {
   Image,
@@ -31,6 +32,9 @@ export default function AdminHome() {
   }, []);
 
   const loadStats = async () => {
+    const schoolId = useAuthStore.getState().schoolId;
+    if (!schoolId) return;
+
     const [
       { count: students },
       { count: faculty },
@@ -40,16 +44,24 @@ export default function AdminHome() {
       supabase
         .from("profiles")
         .select("*", { count: "exact", head: true })
-        .in("role", ["student", "student_council_officer"]),
+        .in("role", ["student", "student_council_officer"])
+        .eq("school_id", schoolId),
 
       supabase
         .from("profiles")
         .select("*", { count: "exact", head: true })
-        .eq("role", "faculty"),
+        .eq("role", "faculty")
+        .eq("school_id", schoolId),
 
-      supabase.from("subjects").select("*", { count: "exact", head: true }),
+      supabase
+        .from("subjects")
+        .select("*", { count: "exact", head: true })
+        .eq("school_id", schoolId),
 
-      supabase.from("sections").select("*", { count: "exact", head: true }),
+      supabase
+        .from("sections")
+        .select("*", { count: "exact", head: true })
+        .eq("school_id", schoolId),
     ]);
 
     setStats({

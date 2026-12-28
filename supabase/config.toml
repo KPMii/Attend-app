@@ -40,3 +40,8 @@ entrypoint = "./functions/verify-student/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/issue-student-pass/index.ts"
+
+[functions.create-organization]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/create-organization/index.ts"

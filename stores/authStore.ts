@@ -1,7 +1,11 @@
 ﻿import { supabase } from "@/lib/supabase";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ROLE_PERMISSIONS, type Permission, type Role } from "../src/lib/permissions";
+import {
+  ROLE_PERMISSIONS,
+  type Permission,
+  type Role,
+} from "../src/lib/permissions";
 
 type ProfileCache = {
   userId: string | null;
@@ -10,6 +14,7 @@ type ProfileCache = {
   schoolId: string | null;
   schoolIdNo: string | null;
   studentNumber: string | null;
+  isOwner: boolean;
 };
 
 const PROFILE_CACHE_KEY = "dumalo.auth.profile";
@@ -21,6 +26,7 @@ const EMPTY_PROFILE: ProfileCache = {
   schoolId: null,
   schoolIdNo: null,
   studentNumber: null,
+  isOwner: false,
 };
 
 async function readCachedProfile(): Promise<ProfileCache | null> {
@@ -55,6 +61,7 @@ type AuthState = {
   schoolId: string | null;
   schoolIdNo: string | null;
   studentNumber: string | null;
+  isOwner: boolean;
   loading: boolean;
   hasPermission: (code: Permission) => boolean;
   hydrate: () => Promise<void>;
@@ -68,6 +75,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   schoolId: null,
   schoolIdNo: null,
   studentNumber: null,
+  isOwner: false,
   loading: true,
 
   hasPermission: (code: Permission) => {
@@ -97,7 +105,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role, full_name, school_id, school_id_no, student_number")
+        .select(
+          "role, full_name, school_id, school_id_no, student_number, is_owner",
+        )
         .eq("id", session.user.id)
         .single();
 
@@ -108,11 +118,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         schoolId: profile?.school_id ?? cached?.schoolId ?? null,
         schoolIdNo: profile?.school_id_no ?? cached?.schoolIdNo ?? null,
         studentNumber: profile?.student_number ?? cached?.studentNumber ?? null,
+        isOwner: profile?.is_owner ?? cached?.isOwner ?? false,
       };
       set({ ...next, loading: false });
       await writeCachedProfile(next);
     } catch (err) {
-      console.log("[Auth] Profile refresh failed (offline?), using cache:", err);
+      console.log(
+        "[Auth] Profile refresh failed (offline?), using cache:",
+        err,
+      );
       const matches = cached?.userId === session.user.id ? cached : null;
       const fallback: ProfileCache = {
         userId: session.user.id,
@@ -121,6 +135,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         schoolId: matches?.schoolId ?? null,
         schoolIdNo: matches?.schoolIdNo ?? null,
         studentNumber: matches?.studentNumber ?? null,
+        isOwner: matches?.isOwner ?? false,
       };
       set({ ...fallback, loading: false });
       await writeCachedProfile(fallback);

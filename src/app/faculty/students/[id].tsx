@@ -46,6 +46,7 @@ export default function StudentDetailReadOnly() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
   const [showPassModal, setShowPassModal] = useState(false);
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const canIssuePass = hasPermission("qr:pass_issue");
@@ -90,16 +91,20 @@ export default function StudentDetailReadOnly() {
     setLoading(true);
     const { from, to } = getRange(page);
 
+    // "planned" uses the planner's estimate instead of an exact count() over
+    // every attendance row of the student; the extra row drives "Next".
     const { data, count } = await supabase
       .from("attendance")
       .select("id, status, scanned_at, sessions(subject, room, created_at)", {
-        count: "exact",
+        count: "planned",
       })
       .eq("student_id", id)
       .order("scanned_at", { ascending: false })
-      .range(from, to);
+      .range(from, to + 1);
 
-    if (data) setRecords(data as any);
+    const rows = (data ?? []).slice(0, PAGE_SIZE);
+    setRecords(rows as any);
+    setHasNext(rows.length === PAGE_SIZE);
     setTotalCount(count ?? 0);
     setLoading(false);
   };
@@ -241,12 +246,9 @@ export default function StudentDetailReadOnly() {
             of {totalCount}
           </Text>
           <TouchableOpacity
-            style={[
-              styles.pagerBtn,
-              (page + 1) * PAGE_SIZE >= totalCount && styles.pagerBtnDisabled,
-            ]}
+            style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
             onPress={() => setPage((p) => p + 1)}
-            disabled={(page + 1) * PAGE_SIZE >= totalCount}
+            disabled={!hasNext}
           >
             <Text style={styles.pagerBtnText}>Next →</Text>
           </TouchableOpacity>

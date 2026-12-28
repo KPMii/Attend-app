@@ -130,18 +130,48 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const studentId = String(student.studentId ?? "");
+    const passId = String(student.passId ?? "");
+    if (!studentId) {
+      return json({ valid: false, reason: "student_not_found" });
+    }
+    if (kind === "pass" && !passId) {
+      return json({ valid: false, reason: "invalid_signature" });
+    }
+
+    // 2b-4. The pass row, the caller's session and the authoritative student
+    // profile are independent lookups, so they run in one parallel round trip
+    // instead of three sequential ones (this is the scanner's hot path).
+    // Validation below still runs in the original order.
+    const [passRes, sessionRes, studentRes] = await Promise.all([
+      kind === "pass"
+        ? supabaseAdmin
+            .from("student_passes")
+            .select("id, student_id, revoked_at, expires_at")
+            .eq("id", passId)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabaseAdmin
+        .from("sessions")
+        .select(
+          "id, faculty_id, school_id, session_type, section_id, created_at, expires_at, late_threshold_minutes",
+        )
+        .eq("id", sessionId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, student_number, school_id, role")
+        .eq("id", studentId)
+        .maybeSingle(),
+    ]);
+
+    const pass = passRes.data;
+    const session = sessionRes.data;
+    const studentProfile = studentRes.data;
+
     // 2b. Printable passes are long-lived, so the pass record must still exist
     // and must not have been revoked. Rolling attendance QRs have no row here.
     if (kind === "pass") {
-      const passId = String(student.passId ?? "");
-      if (!passId) {
-        return json({ valid: false, reason: "invalid_signature" });
-      }
-      const { data: pass } = await supabaseAdmin
-        .from("student_passes")
-        .select("id, student_id, revoked_at, expires_at")
-        .eq("id", passId)
-        .maybeSingle();
       if (!pass) {
         return json({ valid: false, reason: "invalid_signature" });
       }
@@ -162,15 +192,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 3. Load the caller's session and confirm ownership + expiry.
-    const { data: session } = await supabaseAdmin
-      .from("sessions")
-      .select(
-        "id, faculty_id, school_id, session_type, section_id, created_at, expires_at, late_threshold_minutes",
-      )
-      .eq("id", sessionId)
-      .maybeSingle();
-
+    // 3. Confirm the caller owns the session and it has not expired.
     if (!session) {
       return json({ valid: false, reason: "session_not_found" });
     }
@@ -185,14 +207,7 @@ Deno.serve(async (req) => {
       return json({ valid: false, reason: "session_expired" });
     }
 
-    // 4. Authoritative student profile lookup (never trust payload identity).
-    const studentId = String(student.studentId ?? "");
-    const { data: studentProfile } = await supabaseAdmin
-      .from("profiles")
-      .select("id, full_name, student_number, school_id, role")
-      .eq("id", studentId)
-      .maybeSingle();
-
+    // 4. Authoritative student profile (never trust payload identity).
     if (!studentProfile) {
       return json({ valid: false, reason: "student_not_found" });
     }
@@ -209,32 +224,40 @@ Deno.serve(async (req) => {
       return json({ valid: false, reason: "wrong_school" });
     }
 
-    // 6. Roster check for class sessions.
-    if (session.session_type === "class" && session.section_id) {
-      const { data: enrollment, error } = await supabaseAdmin
-        .from("section_enrollments")
-        .select("id")
-        .eq("section_id", String(session.section_id))
-        .eq("student_id", studentId)
-        .maybeSingle();
-      if (!error && !enrollment) {
-        return json({ valid: false, reason: "not_enrolled" });
-      }
-    }
-
     const studentSummary = {
       id: studentProfile.id,
       fullName: studentProfile.full_name ?? "",
       schoolIdNo: studentProfile.student_number ?? null,
     };
 
-    // 7. De-duplicate: one attendance record per student per session.
-    const { data: existing } = await supabaseAdmin
-      .from("attendance")
-      .select("id, status")
-      .eq("session_id", String(session.id))
-      .eq("student_id", studentId)
-      .maybeSingle();
+    // 6+7. The roster check and the de-duplication lookup are independent, so
+    // they run together; the results are still evaluated in the original order
+    // (not_enrolled wins over duplicate).
+    const needsRosterCheck =
+      session.session_type === "class" && Boolean(session.section_id);
+
+    const [enrollmentRes, existingRes] = await Promise.all([
+      needsRosterCheck
+        ? supabaseAdmin
+            .from("section_enrollments")
+            .select("id")
+            .eq("section_id", String(session.section_id))
+            .eq("student_id", studentId)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      supabaseAdmin
+        .from("attendance")
+        .select("id, status")
+        .eq("session_id", String(session.id))
+        .eq("student_id", studentId)
+        .maybeSingle(),
+    ]);
+
+    if (needsRosterCheck && !enrollmentRes.error && !enrollmentRes.data) {
+      return json({ valid: false, reason: "not_enrolled" });
+    }
+
+    const existing = existingRes.data;
     if (existing) {
       return json({
         valid: true,

@@ -52,6 +52,8 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=...
 
 Edge functions (`sign-student`, `verify-student`, `issue-student-pass`, plus `create-student`, `create-faculty`, `delete-account`, `verify-session`) use the secret `QR_SIGNING_SECRET`; printable passes (`issue-student-pass`, and pass verification in `verify-student`) additionally require `QR_PASS_SIGNING_SECRET`. Optionally set `QR_PASS_TTL_DAYS` (default `180`; `0` issues no-expiry, revocation-only passes). `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase.
 
+Self-serve organization onboarding (`create-organization`) is open by default. To gate it behind an invite code, set `ORG_ONBOARDING_INVITE_REQUIRED=1` and `ORG_INVITE_CODE=<code>` as Supabase secrets (and run the `20261227000000_organizations.sql` migration).
+
 ## 📄 License
 
 © 2026 KPMua. All Rights Reserved. See [LICENSE](LICENSE).

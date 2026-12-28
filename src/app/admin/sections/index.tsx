@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
@@ -29,6 +29,7 @@ export default function AdminSections() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
 
   const fetchSections = async () => {
     setLoading(true);
@@ -41,17 +42,20 @@ export default function AdminSections() {
     const { from, to } = getRange(page);
 
     try {
+      // "planned" uses the query planner's row estimate instead of counting
+      // every visible row; one extra row is fetched so "Next" is driven by real
+      // rows rather than by the estimate.
       const { data, count } = await supabase
         .from("sections")
-        .select("id, name, room", { count: "exact" })
+        .select("id, name, room", { count: "planned" })
         .eq("school_id", schoolId)
         .order("name")
-        .range(from, to);
+        .range(from, to + 1);
 
-      if (data) {
-        setSections(data);
-        cacheSections(data).catch(() => {});
-      }
+      const rows = (data ?? []).slice(0, PAGE_SIZE);
+      setSections(rows);
+      if (rows.length) cacheSections(rows).catch(() => {});
+      setHasNext(rows.length === PAGE_SIZE);
       setTotalCount(count ?? 0);
     } catch (err) {
       console.log("[Sections] Remote fetch failed, using cache:", err);
@@ -62,10 +66,6 @@ export default function AdminSections() {
 
     setLoading(false);
   };
-
-  useEffect(() => {
-    fetchSections();
-  }, [page]);
 
   const addSection = async () => {
     if (!newName.trim() || !newRoom.trim()) return;
@@ -101,32 +101,14 @@ export default function AdminSections() {
     }
   };
 
-  const loadSections = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("sections")
-        .select("id, name, room");
-
-      if (error) {
-        console.error("[Sections] loadSections error:", error);
-      }
-
-      if (data?.length) {
-        setSections(data);
-        cacheSections(data).catch(() => {});
-      }
-    } catch (err) {
-      console.log("[Sections] loadSections failed, using cache:", err);
-      const cached = await getCachedSections().catch(() => []);
-      if (cached.length) setSections(cached);
-    }
-  }
-
+  // The old loadSections() duplicate refetched page 1 with an unfiltered,
+  // unpaged query, overwriting the paged result. Refetch the current page on
+  // focus (and whenever the page changes) instead.
   useFocusEffect(
     useCallback(() => {
-      loadSections()
-    }, [])
-  )
+      fetchSections();
+    }, [page]),
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -197,12 +179,9 @@ export default function AdminSections() {
           of {totalCount}
         </Text>
         <TouchableOpacity
-          style={[
-            styles.pagerBtn,
-            (page + 1) * PAGE_SIZE >= totalCount && styles.pagerBtnDisabled,
-          ]}
+          style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
-          disabled={(page + 1) * PAGE_SIZE >= totalCount}
+          disabled={!hasNext}
         >
           <Text style={styles.pagerBtnText}>Next →</Text>
         </TouchableOpacity>

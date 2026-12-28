@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useAuthStore } from "../../../../stores/authStore";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
@@ -29,6 +30,7 @@ export default function FacultySessionHistory() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
 
   const fetchSessions = async () => {
     setLoading(true);
@@ -37,17 +39,25 @@ export default function FacultySessionHistory() {
     } = await supabase.auth.getUser();
     if (!user) return;
 
+    const schoolId = useAuthStore.getState().schoolId;
     const { from, to } = getRange(page);
 
-    const { data, count } = await supabase
+    const base = supabase
       .from("sessions")
       .select("id, subject, room, created_at, session_type, event_name", {
-        count: "exact",
-      })
-      .order("created_at", { ascending: false })
-      .range(from, to);
+        count: "planned",
+      });
+    const scoped = schoolId ? base.eq("school_id", schoolId) : base;
 
-    if (data) setSessions(data);
+    // "planned" is the planner's estimate, so one extra row is fetched and
+    // "Next" is driven by real rows instead of the estimate.
+    const { data, count } = await scoped
+      .order("created_at", { ascending: false })
+      .range(from, to + 1);
+
+    const rows = (data ?? []).slice(0, PAGE_SIZE);
+    setSessions(rows);
+    setHasNext(rows.length === PAGE_SIZE);
     setTotalCount(count ?? 0);
     setLoading(false);
   };
@@ -119,12 +129,9 @@ export default function FacultySessionHistory() {
           of {totalCount}
         </Text>
         <TouchableOpacity
-          style={[
-            styles.pagerBtn,
-            (page + 1) * PAGE_SIZE >= totalCount && styles.pagerBtnDisabled,
-          ]}
+          style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
-          disabled={(page + 1) * PAGE_SIZE >= totalCount}
+          disabled={!hasNext}
         >
           <Text style={styles.pagerBtnText}>Next →</Text>
         </TouchableOpacity>

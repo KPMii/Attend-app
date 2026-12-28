@@ -17,10 +17,12 @@ export default function RoleSelect() {
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
 
-  const chooseRole = (href: "/student/login" | "/faculty/login") =>
+  const chooseRole = (
+    href: "/student/login" | "/faculty/login" | "/onboarding",
+  ) =>
     guard(async () => {
       await useAuthStore.getState().logout();
-      router.push(href);
+      router.push(href as any);
     });
 
   return (
@@ -55,6 +57,16 @@ export default function RoleSelect() {
           disabled={isLocked}
         >
           <Text style={styles.cardText}>Faculty</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.card, styles.orgCard]}
+          onPress={() => chooseRole("/onboarding")}
+          disabled={isLocked}
+        >
+          <Text style={[styles.cardText, styles.orgCardText]}>
+            Create Organization
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -108,4 +120,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   cardText: { color: "#FFFFFF", fontSize: 13, fontWeight: "bold" },
+  orgCard: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#D8E3FB",
+  },
+  orgCardText: { color: "#305CDE" },
 });

@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   FlatList,
   Image,
@@ -51,10 +51,6 @@ export default function StudentList() {
       fetchStudents();
     }, []),
   );
-
-  useEffect(() => {
-    fetchStudents();
-  }, []);
 
   const filtered = students.filter(
     (s) =>
