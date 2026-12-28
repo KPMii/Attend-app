@@ -46,6 +46,14 @@ async function rollback(
   supabaseAdmin: any,
   ids: { orgId?: string; schoolId?: string; userId?: string },
 ) {
+  // Unlink the profile from the school first so the schools row can be deleted
+  // regardless of the ON DELETE action on profiles.school_id.
+  if (ids.userId && ids.schoolId) {
+    await supabaseAdmin
+      .from("profiles")
+      .update({ school_id: null })
+      .eq("id", ids.userId);
+  }
   if (ids.userId) {
     await supabaseAdmin.auth.admin.deleteUser(ids.userId);
   }
@@ -139,20 +147,40 @@ Deno.serve(async (req) => {
       return json({ error: "That organization URL is already taken" }, 409);
     }
 
-    // ---- 1) create the organization ---------------------------------------
+    // ---- 1) create the head (auth) account --------------------------------
+    // email_confirm is kept true (matching create-student / create-faculty) so
+    // the app can sign the head in immediately after onboarding. Created first
+    // so the backing schools row can record created_by = head account (the live
+    // schools table has a uuid created_by column).
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+      });
+    if (authError || !authData?.user) {
+      return json(
+        { error: authError?.message ?? "Could not create account" },
+        400,
+      );
+    }
+    const headId = authData.user.id;
+
+    // ---- 2) create the organization ---------------------------------------
     const { data: org, error: orgError } = await supabaseAdmin
       .from("organizations")
       .insert({ name, slug })
       .select("id, slug")
       .single();
     if (orgError || !org) {
+      await rollback(supabaseAdmin, { userId: headId });
       return json(
         { error: orgError?.message ?? "Could not create organization" },
         400,
       );
     }
 
-    // ---- 1b) create the backing school row --------------------------------
+    // ---- 3) create the backing school row ---------------------------------
     // In the live schema profiles.school_id (plus sessions/sections/subjects/
     // audit_logs.school_id) still references public.schools(id), not
     // organizations(id). Pointing profiles.school_id at a bare organizations
@@ -166,61 +194,47 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!existingSchool) {
-      const { error: schoolError } = await supabaseAdmin
-        .from("schools")
-        .insert({
+      // The live schools table also has created_by (uuid), and code may be
+      // unique. Try the richest payload first, then leaner / suffixed-code
+      // variants, so an unknown NOT NULL column or a legacy school already
+      // using the slug never blocks onboarding.
+      const variants = [
+        { id: org.id, name, code: slug, is_active: true, created_by: headId },
+        { id: org.id, name, code: slug, is_active: true },
+        {
           id: org.id,
           name,
-          code: slug,
+          code: `${slug}-${org.id.slice(0, 8)}`,
           is_active: true,
-        });
-
-      if (schoolError) {
-        // `code` is unique on schools; fall back to a suffixed code if the
-        // slug is already taken by a legacy school row.
-        const { error: retryError } = await supabaseAdmin
-          .from("schools")
-          .insert({
-            id: org.id,
-            name,
-            code: `${slug}-${org.id.slice(0, 8)}`,
-            is_active: true,
-          });
-
-        if (retryError) {
-          await rollback(supabaseAdmin, {
-            orgId: org.id,
-            schoolId: org.id,
-          });
-          return json(
-            {
-              error: retryError.message ?? "Could not create organization",
-            },
-            400,
-          );
+          created_by: headId,
+        },
+        {
+          id: org.id,
+          name,
+          code: `${slug}-${org.id.slice(0, 8)}`,
+          is_active: true,
+        },
+      ];
+      let schoolError: string | null = null;
+      let schoolCreated = false;
+      for (const variant of variants) {
+        const { error } = await supabaseAdmin.from("schools").insert(variant);
+        if (!error) {
+          schoolCreated = true;
+          break;
         }
+        schoolError = error.message ?? String(error);
+      }
+      if (!schoolCreated) {
+        await rollback(supabaseAdmin, { orgId: org.id, userId: headId });
+        return json(
+          { error: schoolError ?? "Could not create organization" },
+          400,
+        );
       }
     }
 
-    // ---- 2) create the head (auth) account --------------------------------
-    // email_confirm is kept true (matching create-student / create-faculty) so
-    // the app can sign the head in immediately after onboarding.
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
-    if (authError || !authData?.user) {
-      await rollback(supabaseAdmin, { orgId: org.id, schoolId: org.id });
-      return json(
-        { error: authError?.message ?? "Could not create account" },
-        400,
-      );
-    }
-    const headId = authData.user.id;
-
-    // ---- 3) promote the head profile to owner/admin of this org -----------
+    // ---- 4) promote the head profile to owner/admin of this org -----------
     const { data: updated, error: profileError } = await supabaseAdmin
       .from("profiles")
       .update({
@@ -263,7 +277,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ---- 4) link the organization to its owner ----------------------------
+    // ---- 5) link the organization to its owner ----------------------------
     const { error: ownerError } = await supabaseAdmin
       .from("organizations")
       .update({ owner_id: headId })
