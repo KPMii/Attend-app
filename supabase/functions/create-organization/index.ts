@@ -44,10 +44,13 @@ function rateLimit(key: string): { allowed: boolean; retryAfterMs: number } {
 async function rollback(
   // deno-lint-ignore no-explicit-any
   supabaseAdmin: any,
-  ids: { orgId?: string; userId?: string },
+  ids: { orgId?: string; schoolId?: string; userId?: string },
 ) {
   if (ids.userId) {
     await supabaseAdmin.auth.admin.deleteUser(ids.userId);
+  }
+  if (ids.schoolId) {
+    await supabaseAdmin.from("schools").delete().eq("id", ids.schoolId);
   }
   if (ids.orgId) {
     await supabaseAdmin.from("organizations").delete().eq("id", ids.orgId);
@@ -149,6 +152,56 @@ Deno.serve(async (req) => {
       );
     }
 
+    // ---- 1b) create the backing school row --------------------------------
+    // In the live schema profiles.school_id (plus sessions/sections/subjects/
+    // audit_logs.school_id) still references public.schools(id), not
+    // organizations(id). Pointing profiles.school_id at a bare organizations
+    // row therefore trips the profiles_school_id_fkey foreign key. Creating a
+    // schools row with the SAME id keeps both tables interchangeable so every
+    // existing school_id FK and RLS policy (my_school_id()) keeps working.
+    const { data: existingSchool } = await supabaseAdmin
+      .from("schools")
+      .select("id")
+      .eq("id", org.id)
+      .maybeSingle();
+
+    if (!existingSchool) {
+      const { error: schoolError } = await supabaseAdmin
+        .from("schools")
+        .insert({
+          id: org.id,
+          name,
+          code: slug,
+          is_active: true,
+        });
+
+      if (schoolError) {
+        // `code` is unique on schools; fall back to a suffixed code if the
+        // slug is already taken by a legacy school row.
+        const { error: retryError } = await supabaseAdmin
+          .from("schools")
+          .insert({
+            id: org.id,
+            name,
+            code: `${slug}-${org.id.slice(0, 8)}`,
+            is_active: true,
+          });
+
+        if (retryError) {
+          await rollback(supabaseAdmin, {
+            orgId: org.id,
+            schoolId: org.id,
+          });
+          return json(
+            {
+              error: retryError.message ?? "Could not create organization",
+            },
+            400,
+          );
+        }
+      }
+    }
+
     // ---- 2) create the head (auth) account --------------------------------
     // email_confirm is kept true (matching create-student / create-faculty) so
     // the app can sign the head in immediately after onboarding.
@@ -159,7 +212,7 @@ Deno.serve(async (req) => {
         email_confirm: true,
       });
     if (authError || !authData?.user) {
-      await rollback(supabaseAdmin, { orgId: org.id });
+      await rollback(supabaseAdmin, { orgId: org.id, schoolId: org.id });
       return json(
         { error: authError?.message ?? "Could not create account" },
         400,
@@ -193,11 +246,19 @@ Deno.serve(async (req) => {
             is_owner: true,
           });
         if (insertError) {
-          await rollback(supabaseAdmin, { orgId: org.id, userId: headId });
+          await rollback(supabaseAdmin, {
+            orgId: org.id,
+            schoolId: org.id,
+            userId: headId,
+          });
           return json({ error: insertError.message }, 400);
         }
       } else {
-        await rollback(supabaseAdmin, { orgId: org.id, userId: headId });
+        await rollback(supabaseAdmin, {
+          orgId: org.id,
+          schoolId: org.id,
+          userId: headId,
+        });
         return json({ error: profileError.message }, 400);
       }
     }
@@ -208,14 +269,15 @@ Deno.serve(async (req) => {
       .update({ owner_id: headId })
       .eq("id", org.id);
     if (ownerError) {
-      await rollback(supabaseAdmin, { orgId: org.id, userId: headId });
+      await rollback(supabaseAdmin, {
+        orgId: org.id,
+        schoolId: org.id,
+        userId: headId,
+      });
       return json({ error: ownerError.message }, 400);
     }
 
-    return json(
-      { success: true, organizationId: org.id, slug: org.slug },
-      200,
-    );
+    return json({ success: true, organizationId: org.id, slug: org.slug }, 200);
   } catch (err) {
     return json({ error: String(err) }, 500);
   }
