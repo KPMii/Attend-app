@@ -130,7 +130,15 @@ export default function FacultyLogin() {
             </View>
             <View style={styles.passwordLabelRow}>
               <Text style={styles.label}>Password</Text>
-              <TouchableOpacity onPress={() => router}>
+              <TouchableOpacity
+                onPress={() =>
+                  push({
+                    pathname: "/forgot-password",
+                    params: { email: email.trim() },
+                  })
+                }
+                disabled={isLocked}
+              >
                 <Text style={styles.forgotPassword}>Forgot password?</Text>
               </TouchableOpacity>
             </View>
