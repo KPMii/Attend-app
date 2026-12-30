@@ -12,6 +12,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type EventRow = {
   id: string;
@@ -22,6 +23,7 @@ type EventRow = {
 };
 
 export default function EventsList() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,7 +86,7 @@ export default function EventsList() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   header: {
     flexDirection: "row",

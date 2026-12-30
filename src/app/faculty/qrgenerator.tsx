@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -24,7 +23,13 @@ import {
   saveSession,
 } from "../../lib/db";
 import { supabase } from "../../lib/supabase";
-import { colors, font, ui } from "../../lib/theme";
+import {
+  colors,
+  font,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../../lib/theme";
 import { useNavigationLock } from "../../lib/useNavigationLock";
 
 async function saveSessionToLocal(session: SessionDraft) {
@@ -97,6 +102,9 @@ function generateSessionId() {
 }
 
 export default function QRGenerator() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
+  const ui = useUi();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
   const { resume } = useLocalSearchParams<{ resume?: string }>();
@@ -339,7 +347,6 @@ export default function QRGenerator() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -457,7 +464,7 @@ export default function QRGenerator() {
                 <TextInput
                   style={ui.fieldText}
                   placeholder="e.g. Foundation Day"
-                  placeholderTextColor={colors.mutedLight}
+                  placeholderTextColor={themeColors.mutedLight}
                   value={eventName}
                   onChangeText={setEventName}
                 />
@@ -468,7 +475,7 @@ export default function QRGenerator() {
                 <TextInput
                   style={ui.fieldText}
                   placeholder="e.g. Main Gymnasium"
-                  placeholderTextColor={colors.mutedLight}
+                  placeholderTextColor={themeColors.mutedLight}
                   value={eventRoom}
                   onChangeText={setEventRoom}
                 />
@@ -542,7 +549,7 @@ export default function QRGenerator() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,

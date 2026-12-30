@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,7 +13,7 @@ import OptionPicker from "../../../components/optionPicker";
 import { logAction } from "../../../lib/audit";
 import { buildSingleCsv, shareCsv } from "../../../lib/csvExport";
 import { supabase } from "../../../lib/supabase";
-import { colors, font, ui } from "../../../lib/theme";
+import { colors, font, useThemedStyles, useUi } from "../../../lib/theme";
 
 type Section = { id: string; name: string };
 type SessionRow = {
@@ -38,6 +37,8 @@ function formatSessionDate(iso: string) {
 }
 
 export default function Reports() {
+  const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
   const role = useAuthStore((s) => s.role);
   const userId = useAuthStore((s) => s.userId);
 
@@ -221,8 +222,6 @@ export default function Reports() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -310,7 +309,7 @@ export default function Reports() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,

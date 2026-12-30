@@ -19,6 +19,7 @@ import {
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type Row = {
   id: string;
@@ -29,6 +30,7 @@ type Row = {
 };
 
 export default function EventDetails() {
+  const styles = useThemedStyles(baseStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { push, isLocked } = useNavigationLock();
 
@@ -218,7 +220,7 @@ export default function EventDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
   backButton: { alignSelf: "flex-start", marginBottom: 8 },

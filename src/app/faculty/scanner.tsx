@@ -30,6 +30,7 @@ import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
 
 const { width } = Dimensions.get("window");
 const SCAN_SIZE = width * 0.7;
@@ -180,6 +181,8 @@ function feedbackColors(kind: FeedbackKind) {
 }
 
 export default function FacultyScanner() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const { guard } = useNavigationLock();
   const params = useLocalSearchParams<{
@@ -620,7 +623,7 @@ export default function FacultyScanner() {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#305CDE" />
+          <ActivityIndicator size="large" color={themeColors.blueText} />
           <Text style={styles.msgText}>Loading session…</Text>
         </View>
       ) : !session ? (
@@ -738,7 +741,7 @@ const CORNER_SIZE = 28;
 const CORNER_THICKNESS = 4;
 const CORNER_COLOR = "#305CDE";
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000" },
   centered: {
     flex: 1,

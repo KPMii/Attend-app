@@ -1,13 +1,14 @@
 import { useRouter, type Href } from "expo-router";
 import {
-  Image,
   StyleSheet,
   TouchableOpacity,
-  type ImageStyle,
-  type StyleProp,
-  type ViewStyle,
+  ImageStyle,
+  StyleProp,
+  ViewStyle,
 } from "react-native";
 import { useNavigationLock } from "../lib/useNavigationLock";
+import { useThemedStyles } from "../lib/theme";
+import ThemedIcon from "./themedIcon";
 
 export type BackButtonProps = {
   onPress?: () => void;
@@ -26,6 +27,7 @@ export function BackButton({
   iconStyle,
   accessibilityLabel = "Go back",
 }: BackButtonProps) {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { back, replace, isLocked } = useNavigationLock();
 
@@ -53,7 +55,7 @@ export function BackButton({
       accessibilityLabel={accessibilityLabel}
       hitSlop={8}
     >
-      <Image
+      <ThemedIcon
         source={require("../app/assets/icons/back.png")}
         style={[{ width: size, height: size }, iconStyle]}
       />
@@ -63,7 +65,7 @@ export function BackButton({
 
 export default BackButton;
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   button: {
     width: 40,
     height: 40,

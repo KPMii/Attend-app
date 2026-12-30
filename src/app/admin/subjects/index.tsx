@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -15,10 +14,13 @@ import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Subject = { id: string; name: string };
 
 export default function AdminSubjects() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [newName, setNewName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -114,7 +116,6 @@ export default function AdminSubjects() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <BackButton fallbackHref="/admin" />
         <Text style={styles.title}>Subjects</Text>
@@ -126,7 +127,7 @@ export default function AdminSubjects() {
         <TextInput
           style={styles.input}
           placeholder="New subject e.g. Gen Math"
-          placeholderTextColor="rgba(107, 85, 85, 0.25)"
+          placeholderTextColor={themeColors.placeholder}
           value={newName}
           onChangeText={setNewName}
         />
@@ -150,7 +151,9 @@ export default function AdminSubjects() {
           </View>
         )}
         ListEmptyComponent={
-          !loading ? <Text style={styles.empty}>No subjects yet</Text> : undefined
+          !loading ? (
+            <Text style={styles.empty}>No subjects yet</Text>
+          ) : undefined
         }
       />
 
@@ -183,7 +186,7 @@ export default function AdminSubjects() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
     flexDirection: "row",

@@ -12,6 +12,7 @@ import {
   linkGoogleAccount,
   unlinkGoogleAccount,
 } from "../lib/googleAuth";
+import { useThemedStyles } from "../lib/theme";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -24,6 +25,7 @@ const RED = "#D90000";
 type Message = { ok: boolean; text: string } | null;
 
 export default function LinkGoogleAccount() {
+  const styles = useThemedStyles(baseStyles);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [linked, setLinked] = useState(false);
@@ -145,7 +147,7 @@ export default function LinkGoogleAccount() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     gap: 12,
   },

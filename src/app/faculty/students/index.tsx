@@ -4,7 +4,6 @@ import {
   FlatList,
   Image,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +14,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Student = {
   id: string;
@@ -26,6 +26,8 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function StudentManager() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { push, isLocked } = useNavigationLock();
   const [students, setStudents] = useState<Student[]>([]);
   const [search, setSearch] = useState("");
@@ -55,8 +57,6 @@ export default function StudentManager() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <View style={styles.content}>
         <View style={styles.titleRow}>
           <BackButton style={styles.backbuttonBG} fallbackHref="/faculty" />
@@ -77,7 +77,7 @@ export default function StudentManager() {
           <TextInput
             style={styles.search}
             placeholder="Search by name or school ID"
-            placeholderTextColor="#B5B8C7"
+            placeholderTextColor={themeColors.placeholder}
             value={search}
             onChangeText={setSearch}
             autoCapitalize="none"
@@ -121,7 +121,7 @@ export default function StudentManager() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

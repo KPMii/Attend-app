@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -14,11 +13,14 @@ import {
 import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function AddFaculty() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
@@ -59,8 +61,6 @@ export default function AddFaculty() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -88,7 +88,7 @@ export default function AddFaculty() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. 2024-00142"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={email}
                   onChangeText={setEmail}
                   maxLength={12}
@@ -105,7 +105,7 @@ export default function AddFaculty() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. Juan Dela Cruz"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={fullName}
                   onChangeText={setFullName}
                   autoCapitalize="words"
@@ -122,7 +122,7 @@ export default function AddFaculty() {
                 <TextInput
                   style={styles.input}
                   placeholder="At least 6 characters"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -172,7 +172,7 @@ export default function AddFaculty() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

@@ -24,8 +24,12 @@ import { useNavigationLock } from "../../lib/useNavigationLock";
 import { facultyLoginSchema } from "../../lib/validation";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
+import ThemedIcon from "../../components/themedIcon";
 
 export default function FacultyLogin() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const { push, isLocked } = useNavigationLock();
   const [email, setEmail] = useState("");
@@ -112,7 +116,7 @@ export default function FacultyLogin() {
           <View style={styles.form}>
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputContainer}>
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/mail.png")}
                 style={styles.inputIcon}
                 resizeMode="contain"
@@ -120,7 +124,7 @@ export default function FacultyLogin() {
               <TextInput
                 style={styles.inputWithIcon}
                 placeholder="you@school.edu"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor={themeColors.placeholder}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -143,7 +147,7 @@ export default function FacultyLogin() {
               </TouchableOpacity>
             </View>
             <View style={styles.inputContainer}>
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/keyLock.png")}
                 style={styles.inputIcon}
                 resizeMode="contain"
@@ -151,7 +155,7 @@ export default function FacultyLogin() {
               <TextInput
                 style={styles.inputWithIcon}
                 placeholder="Enter your password"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor={themeColors.placeholder}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -160,7 +164,7 @@ export default function FacultyLogin() {
                 onPress={() => setShowPassword(!showPassword)}
                 style={styles.eyeButton}
               >
-                <Image
+                <ThemedIcon
                   source={
                     showPassword
                       ? require("../assets/icons/eye.png")
@@ -206,7 +210,7 @@ export default function FacultyLogin() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
   backButton: {
     position: "absolute",

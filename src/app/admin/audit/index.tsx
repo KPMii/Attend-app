@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,6 +12,7 @@ import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type LogRow = {
   id: string;
@@ -21,14 +21,16 @@ type LogRow = {
   created_at: string;
 };
 
-const actionColor: Record<string, string> = {
-  login: "#6D9F24",
-  logout: "#B07A18",
-  session_created: "#6D9F24",
-  profile_updated: "#4EA1F2",
-};
-
 export default function AuditLog() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
+  const actionColor: Record<string, string> = {
+    login: themeColors.success,
+    logout: themeColors.warning,
+    session_created: themeColors.success,
+    profile_updated: themeColors.blueText,
+  };
+
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -64,7 +66,6 @@ export default function AuditLog() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <BackButton fallbackHref="/admin" />
         <View>
@@ -84,7 +85,10 @@ export default function AuditLog() {
             <View
               style={[
                 styles.dot,
-                { backgroundColor: actionColor[item.action] ?? "#888" },
+                {
+                  backgroundColor:
+                    actionColor[item.action] ?? themeColors.mutedLight,
+                },
               ]}
             />
             <View style={styles.rowContent}>
@@ -110,7 +114,9 @@ export default function AuditLog() {
           </View>
         )}
         ListEmptyComponent={
-          !loading ? <Text style={styles.empty}>No activity yet</Text> : undefined
+          !loading ? (
+            <Text style={styles.empty}>No activity yet</Text>
+          ) : undefined
         }
       />
 
@@ -140,7 +146,7 @@ export default function AuditLog() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
     flexDirection: "row",

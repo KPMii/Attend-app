@@ -17,10 +17,12 @@ import {
   type FacultyAssignment,
 } from "../../lib/facultyAssignments";
 import { logoutAndRedirect } from "../../lib/navigation";
-import { colors, font, ui } from "../../lib/theme";
+import { colors, font, useThemedStyles, useUi } from "../../lib/theme";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 
 export default function FacultyProfile() {
+  const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
   const fullName = useAuthStore((s) => s.fullName);
   const userId = useAuthStore((s) => s.userId);
   const role = useAuthStore((s) => s.role);
@@ -158,7 +160,7 @@ export default function FacultyProfile() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.blue,

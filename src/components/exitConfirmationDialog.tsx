@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useThemedStyles } from "../lib/theme";
 
 export type ExitConfirmationDialogProps = {
   visible: boolean;
@@ -28,6 +29,7 @@ export function ExitConfirmationDialog({
   onConfirm,
   onCancel,
 }: ExitConfirmationDialogProps) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <Modal
       transparent
@@ -65,7 +67,7 @@ export function ExitConfirmationDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",

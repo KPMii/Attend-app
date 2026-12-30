@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Row = {
   id: string;
@@ -23,6 +23,8 @@ type Row = {
 };
 
 export default function SessionDetail() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { push, isLocked } = useNavigationLock();
 
@@ -129,8 +131,6 @@ export default function SessionDetail() {
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Session Attendance" }} />
 
-      <StatusBar barStyle="dark-content" />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -146,7 +146,11 @@ export default function SessionDetail() {
 
             <View style={styles.metaRow}>
               <Text style={styles.meta}>{sessionInfo.room || "No room"}</Text>
-              <Ionicons name="time-outline" size={15} color="#85899B" />
+              <Ionicons
+                name="time-outline"
+                size={15}
+                color={themeColors.mutedLight}
+              />
               <Text style={styles.meta}>
                 {formatTime(sessionInfo.createdAt)}
               </Text>
@@ -212,10 +216,10 @@ export default function SessionDetail() {
             {rows.map((r, index) => {
               const statusColor =
                 r.status === "present"
-                  ? "#6D9F24"
+                  ? themeColors.success
                   : r.status === "late"
-                    ? "#B07A18"
-                    : "#C85D4D";
+                    ? themeColors.warning
+                    : themeColors.red;
 
               return (
                 <View
@@ -255,7 +259,7 @@ export default function SessionDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F9F9FF",

@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -17,8 +16,12 @@ import { useNavigationLock } from "../lib/useNavigationLock";
 import { emailSchema } from "../lib/validation";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../lib/theme";
+import ThemedIcon from "../components/themedIcon";
 
 export default function ForgotPassword() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const { push, isLocked } = useNavigationLock();
   const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
@@ -115,7 +118,7 @@ export default function ForgotPassword() {
               <View style={styles.form}>
                 <Text style={styles.label}>Email</Text>
                 <View style={styles.inputContainer}>
-                  <Image
+                  <ThemedIcon
                     source={require("./assets/icons/mail.png")}
                     style={styles.inputIcon}
                     resizeMode="contain"
@@ -123,7 +126,7 @@ export default function ForgotPassword() {
                   <TextInput
                     style={styles.inputWithIcon}
                     placeholder="you@school.edu"
-                    placeholderTextColor="#6B7280"
+                    placeholderTextColor={themeColors.placeholder}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -168,7 +171,7 @@ export default function ForgotPassword() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
   backButton: {
     position: "absolute",

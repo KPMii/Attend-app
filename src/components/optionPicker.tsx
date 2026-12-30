@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { colors, font } from "../lib/theme";
+import { colors, font, useThemedStyles } from "../lib/theme";
 
 export type OptionItem = {
   id: string;
@@ -18,6 +18,7 @@ export default function OptionPicker({
   selectedId,
   onSelect,
 }: OptionPickerProps) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.list}>
       {items.map((item) => {
@@ -52,7 +53,7 @@ export default function OptionPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   list: {
     gap: 8,
   },

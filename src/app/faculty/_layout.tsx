@@ -1,9 +1,11 @@
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { useAuthStore } from "../../../stores/authStore";
+import { useThemeColors } from "../../lib/theme";
 
 export default function StudentLayout() {
   const loading = useAuthStore((s) => s.loading);
+  const themeColors = useThemeColors();
 
   // Show a loading spinner while the auth store is hydrating
   if (loading) {
@@ -11,11 +13,11 @@ export default function StudentLayout() {
       <View
         style={{
           flex: 1,
-          backgroundColor: "#0D0D0D",
+          backgroundColor: themeColors.bg,
           justifyContent: "center",
         }}
       >
-        <ActivityIndicator size="large" color="#C8F04D" />
+        <ActivityIndicator size="large" color={themeColors.blueText} />
       </View>
     );
   }

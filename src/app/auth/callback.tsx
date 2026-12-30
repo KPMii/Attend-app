@@ -14,8 +14,11 @@ import {
   completeRecoveryFromUrl,
   isPasswordRecoveryUrl,
 } from "../../lib/passwordReset";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
 
 export default function AuthCallback() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const url = Linking.useLinkingURL();
   const isRecovery = url ? isPasswordRecoveryUrl(url) : false;
@@ -91,7 +94,7 @@ export default function AuthCallback() {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color="#305CDE" />
+      <ActivityIndicator size="large" color={themeColors.blueText} />
       <Text style={styles.text}>
         {isRecovery ? "Preparing your password reset…" : "Completing sign-in…"}
       </Text>
@@ -99,7 +102,7 @@ export default function AuthCallback() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",

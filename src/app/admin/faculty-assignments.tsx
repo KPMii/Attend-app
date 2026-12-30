@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,12 +17,14 @@ import {
 import { supabase } from "../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../lib/theme";
 
 type Faculty = { id: string; full_name: string };
 type Subject = { id: string; name: string };
 type Section = { id: string; name: string; room: string | null };
 
 export default function ManageAssignments() {
+  const styles = useThemedStyles(baseStyles);
   const params = useLocalSearchParams<{ facultyId?: string }>();
   const initialFacultyId = params.facultyId;
 
@@ -130,7 +131,6 @@ export default function ManageAssignments() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Manage Assignments" }} />
-      <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.titleRow}>
           <BackButton fallbackHref="/admin" />
@@ -274,13 +274,12 @@ export default function ManageAssignments() {
             )}
           </>
         )}
-
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
   titleRow: {

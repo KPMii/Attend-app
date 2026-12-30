@@ -1,7 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import {
-  Image,
   StatusBar,
   StyleSheet,
   Text,
@@ -14,8 +13,11 @@ import { logoutAndRedirect } from "../../lib/navigation";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
+import { useThemedStyles } from "../../lib/theme";
+import ThemedIcon from "../../components/themedIcon";
 
 export default function StudentHome() {
+  const styles = useThemedStyles(baseStyles);
   const [showName, setShowName] = useState("Guest");
 
   const { push, isLocked } = useNavigationLock();
@@ -78,8 +80,8 @@ export default function StudentHome() {
           <View style={styles.greetingCard}>
             <Text style={styles.greetingText}>{getGreeting()}</Text>
             <Text style={styles.greetingName}>{showName}</Text>
-            <Text>Student ID:</Text>
-            <Text>{studentNumber}</Text>
+            <Text style={styles.greetingMeta}>Student ID:</Text>
+            <Text style={styles.greetingMeta}>{studentNumber}</Text>
             <Text style={styles.greetingDate}>{today}</Text>
           </View>
         </View>
@@ -105,7 +107,7 @@ export default function StudentHome() {
               onPress={() => push("/student/settings")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/Settings.png")}
                 style={styles.listIcon}
               />
@@ -143,7 +145,7 @@ const DARK_GRAY = "#1a1a1a";
 const MEDIUM_GRAY = "#9a9a9a";
 const RED = "#F2534D";
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: BLUE,
@@ -189,6 +191,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "800",
     marginTop: 2,
+  },
+  greetingMeta: {
+    color: DARK_GRAY,
+    fontSize: 14,
   },
   greetingDate: {
     color: MEDIUM_GRAY,

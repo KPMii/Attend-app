@@ -9,11 +9,12 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
-import { PAGE_SIZE, getRange } from "../../../lib/pagination";
+import { PAGE_SIZE, getPageRange, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type SessionRow = {
   id: string;
@@ -25,6 +26,7 @@ type SessionRow = {
 };
 
 export default function FacultySessionHistory() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,7 +112,9 @@ export default function FacultySessionHistory() {
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          !loading ? <Text style={styles.empty}>No sessions yet</Text> : undefined
+          !loading ? (
+            <Text style={styles.empty}>No sessions yet</Text>
+          ) : undefined
         }
       />
 
@@ -123,10 +127,7 @@ export default function FacultySessionHistory() {
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
         <Text style={styles.pagerLabel}>
-          {totalCount === 0
-            ? "0"
-            : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
-          of {totalCount}
+          {getPageRange(page, totalCount).label} of {totalCount}
         </Text>
         <TouchableOpacity
           style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
@@ -140,7 +141,7 @@ export default function FacultySessionHistory() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   header: {
     flexDirection: "row",

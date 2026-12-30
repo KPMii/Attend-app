@@ -2,7 +2,6 @@ import { logoutAndRedirect } from "@/lib/navigation";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import {
-  Image,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -14,8 +13,11 @@ import { useAuthStore } from "../../../stores/authStore";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
+import { useThemedStyles } from "../../lib/theme";
+import ThemedIcon from "../../components/themedIcon";
 
 export default function FacultyHome() {
+  const styles = useThemedStyles(baseStyles);
   const [showName, setShowName] = useState("Guest");
 
   const { push, isLocked } = useNavigationLock();
@@ -105,7 +107,7 @@ export default function FacultyHome() {
               onPress={() => push("/faculty/sessions")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/SessionHistory.png")}
                 style={styles.pillEmoji}
               />
@@ -116,7 +118,7 @@ export default function FacultyHome() {
               onPress={() => push("/faculty/students")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/Users.png")}
                 style={styles.pillEmoji}
               />
@@ -127,7 +129,7 @@ export default function FacultyHome() {
               onPress={() => push("/faculty/reports")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/Document.png")}
                 style={styles.pillEmoji}
               />
@@ -142,7 +144,7 @@ export default function FacultyHome() {
               onPress={() => push("/faculty/profile")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/Profile.png")}
                 style={styles.listIcon}
               />
@@ -155,7 +157,7 @@ export default function FacultyHome() {
               onPress={() => push("/faculty/settings")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/Settings.png")}
                 style={styles.listIcon}
               />
@@ -194,7 +196,7 @@ const DARK_GRAY = "#1a1a1a";
 const MEDIUM_GRAY = "#9a9a9a";
 const RED = "#F2534D";
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: BLUE,

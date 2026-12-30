@@ -1,12 +1,14 @@
 import { useFocusEffect } from "expo-router";
 import React, { useCallback } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { useThemedStyles } from "../lib/theme";
 
 /**
  * ScreenLoading - a full-screen skeleton layout that shows
  * while a route or heavy component is being loaded.
  */
 export function ScreenLoading({ label = "" }: { label?: string }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.container}>
       <View style={styles.skeletonHeader}>
@@ -31,7 +33,7 @@ export function ScreenLoading({ label = "" }: { label?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#0D0D0D",

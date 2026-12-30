@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type EventRow = {
   id: string;
@@ -24,6 +24,7 @@ type EventRow = {
 };
 
 export default function EventsList() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +72,6 @@ export default function EventsList() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <BackButton fallbackHref="/admin" />
@@ -131,7 +131,7 @@ export default function EventsList() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
     flexDirection: "row",

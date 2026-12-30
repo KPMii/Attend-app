@@ -3,15 +3,14 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
-import { ui } from "../../../lib/theme";
+import { useThemedStyles, useUi } from "../../../lib/theme";
 
 import BackButton from "@/components/backButton";
 import { StudentQrPassModal } from "../../../components/studentQrPass";
@@ -28,13 +27,15 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 const GREEN = "#6D9F24";
 const AMBER = "#B07A18";
-const BLACK = "#000"
+const BLACK = "#000";
 const BG = "#FBFBFF";
 const WHITE = "#FFFFFF";
 const INK = "#171C2E";
 const BORDER = "#F1F1F6";
 
 export default function StudentDetailReadOnly() {
+  const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [fullName, setFullName] = useState("");
@@ -114,21 +115,22 @@ export default function StudentDetailReadOnly() {
 
   return (
     <SafeAreaView style={styles.container}>
-          <Stack.Screen options={{ title: "Student Detail" }} />
-          <StatusBar barStyle="dark-content" />
+      <Stack.Screen options={{ title: "Student Detail" }} />
 
-          <View style={styles.header}>
-            <BackButton style={styles.backButton} fallbackHref="/faculty/students" />
+      <View style={styles.header}>
+        <BackButton
+          style={styles.backButton}
+          fallbackHref="/faculty/students"
+        />
 
-            <Text style={styles.headerTitle}>Student Profile</Text>
+        <Text style={styles.headerTitle}>Student Profile</Text>
 
-            <View style={styles.headerSpacer} />
-          </View>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scroll}
-          >
-
+        <View style={styles.headerSpacer} />
+      </View>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         <View style={styles.profileCard}>
           <Text style={styles.studentName}>{fullName || "—"}</Text>
           <View style={styles.metaRow}>
@@ -265,7 +267,7 @@ export default function StudentDetailReadOnly() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   scroll: { padding: 20, gap: 12, paddingBottom: 40 },
   header: {

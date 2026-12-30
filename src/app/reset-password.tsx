@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -16,8 +15,12 @@ import { updatePassword } from "../lib/passwordReset";
 import { supabase } from "../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../lib/theme";
+import ThemedIcon from "../components/themedIcon";
 
 export default function ResetPassword() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [hasSession, setHasSession] = useState(false);
@@ -102,7 +105,7 @@ export default function ResetPassword() {
 
           {checking ? (
             <View style={styles.form}>
-              <ActivityIndicator size="large" color="#305CDE" />
+              <ActivityIndicator size="large" color={themeColors.blueText} />
               <Text style={styles.stateText}>Checking your reset link…</Text>
             </View>
           ) : done ? (
@@ -136,7 +139,7 @@ export default function ResetPassword() {
             <View style={styles.form}>
               <Text style={styles.label}>New Password</Text>
               <View style={styles.inputContainer}>
-                <Image
+                <ThemedIcon
                   source={require("./assets/icons/keyLock.png")}
                   style={styles.inputIcon}
                   resizeMode="contain"
@@ -144,7 +147,7 @@ export default function ResetPassword() {
                 <TextInput
                   style={styles.inputWithIcon}
                   placeholder="Minimum 6 characters"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor={themeColors.placeholder}
                   value={next}
                   onChangeText={setNext}
                   secureTextEntry={!showPassword}
@@ -155,7 +158,7 @@ export default function ResetPassword() {
                   onPress={() => setShowPassword(!showPassword)}
                   style={styles.eyeButton}
                 >
-                  <Image
+                  <ThemedIcon
                     source={require("./assets/icons/eye.png")}
                     style={styles.eyeIcon}
                     resizeMode="contain"
@@ -165,7 +168,7 @@ export default function ResetPassword() {
 
               <Text style={styles.label}>Confirm New Password</Text>
               <View style={styles.inputContainer}>
-                <Image
+                <ThemedIcon
                   source={require("./assets/icons/keyLock.png")}
                   style={styles.inputIcon}
                   resizeMode="contain"
@@ -173,7 +176,7 @@ export default function ResetPassword() {
                 <TextInput
                   style={styles.inputWithIcon}
                   placeholder="Re-enter new password"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor={themeColors.placeholder}
                   value={confirm}
                   onChangeText={setConfirm}
                   secureTextEntry={!showPassword}
@@ -206,7 +209,7 @@ export default function ResetPassword() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
   backButton: {
     position: "absolute",

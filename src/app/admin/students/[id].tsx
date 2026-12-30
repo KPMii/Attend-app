@@ -2,10 +2,8 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Image,
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -18,12 +16,13 @@ import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 import { StudentQrPassModal } from "../../../components/studentQrPass";
-import { ui } from "../../../lib/theme";
+import { useThemeColors, useThemedStyles, useUi } from "../../../lib/theme";
 
 import BackButton from "@/components/backButton";
+import ThemedIcon from "../../../components/themedIcon";
 
 const BLUE = "#305CDE";
-const BLACK = "#000"
+const BLACK = "#000";
 const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
 const WHITE = "#FFFFFF";
@@ -41,6 +40,9 @@ type AttendanceRecord = {
 };
 
 export default function StudentDetail() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
@@ -52,7 +54,7 @@ export default function StudentDetail() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const [showPassword, setShowPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(false);
 
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(true);
@@ -191,7 +193,10 @@ export default function StudentDetail() {
 
     const { error: saveError } = await supabase
       .from("profiles")
-      .update({ full_name: fullName.trim(), student_number: studentNumber.trim() })
+      .update({
+        full_name: fullName.trim(),
+        student_number: studentNumber.trim(),
+      })
       .eq("id", id);
 
     setSaving(false);
@@ -281,17 +286,18 @@ export default function StudentDetail() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Student Detail" }} />
-      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <BackButton style={styles.backButton} fallbackHref="/admin/students" />
-          <Text style={styles.headerTitle}>Student Profile</Text>
-          <View style={styles.headerSpacer} />
+        <Text style={styles.headerTitle}>Student Profile</Text>
+        <View style={styles.headerSpacer} />
       </View>
       <ScrollView contentContainerStyle={styles.scroll}>
         {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
 
         <Text style={styles.sectionMainTitle}>Edit Student</Text>
-        <Text style={styles.sectionSubtitle}>Manage profile, access and attendance records. </Text>
+        <Text style={styles.sectionSubtitle}>
+          Manage profile, access and attendance records.{" "}
+        </Text>
         <View style={styles.card}>
           <Text style={styles.label}>Full Name</Text>
           <TextInput
@@ -411,9 +417,7 @@ export default function StudentDetail() {
             <>
               <Text style={styles.sectionTitle}>Role Assignment</Text>
               <View style={[styles.card, styles.councilCard]}>
-                <Text style={styles.councilBadge}>
-                  Student Council Officer
-                </Text>
+                <Text style={styles.councilBadge}>Student Council Officer</Text>
                 <Text style={styles.roleDescription}>
                   This student has elevated permissions for event management and
                   school-wide attendance oversight.
@@ -432,26 +436,26 @@ export default function StudentDetail() {
         <View style={styles.card}>
           <Text style={styles.label}>New Password</Text>
           <View style={styles.inputContainer}>
-  <TextInput
-    style={styles.input}
-    value={newPassword}
-    onChangeText={setNewPassword}
-    placeholder={showPassword ? "At least 6 characters" : "••••••••"}
-    placeholderTextColor="rgba(59, 49, 49, 0.25)"
-    secureTextEntry={!showPassword}
-  />
+            <TextInput
+              style={styles.input}
+              value={newPassword}
+              onChangeText={setNewPassword}
+              placeholder={showPassword ? "At least 6 characters" : "••••••••"}
+              placeholderTextColor={themeColors.placeholder}
+              secureTextEntry={!showPassword}
+            />
 
-  <TouchableOpacity
-    style={styles.eyeButton}
-    onPress={() => setShowPassword((prev) => !prev)}
-    activeOpacity={0.7}
-  >
-    <Image
-      source={require("../../assets/icons/eye.png")}
-      style={styles.eyeIcon}
-    />
-  </TouchableOpacity>
-</View>
+            <TouchableOpacity
+              style={styles.eyeButton}
+              onPress={() => setShowPassword((prev) => !prev)}
+              activeOpacity={0.7}
+            >
+              <ThemedIcon
+                source={require("../../assets/icons/eye.png")}
+                style={styles.eyeIcon}
+              />
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             style={[styles.resetBtn, resetting && styles.saveBtnDisabled]}
@@ -591,7 +595,7 @@ export default function StudentDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   scroll: { padding: 24, gap: 12, paddingBottom: 48 },
   header: {
@@ -707,7 +711,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   saveBtnDisabled: { opacity: 0.5 },
-  saveBtnText: { color: WHITE , fontSize: 14, fontWeight: "800" },
+  saveBtnText: { color: WHITE, fontSize: 14, fontWeight: "800" },
   roleDescription: {
     color: "#55596B",
     fontSize: 13,

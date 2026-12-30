@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -11,11 +10,17 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
 import { getLocalSessions } from "../../../lib/db";
-import { PAGE_SIZE, getRange } from "../../../lib/pagination";
+import {
+  PAGE_SIZE,
+  getPageRange,
+  getPageWindow,
+  getRange,
+} from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type SessionRow = {
   id: string;
@@ -26,10 +31,23 @@ type SessionRow = {
   event_name: string | null;
 };
 
+type LocalRow = SessionRow & { synced: number };
+
+const toSessionRow = (s: LocalRow): SessionRow => ({
+  id: s.id,
+  subject: s.subject,
+  room: s.room,
+  created_at: s.created_at,
+  session_type: s.session_type,
+  event_name: s.event_name,
+});
+
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function FacultySessionHistory() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { push, isLocked } = useNavigationLock();
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
@@ -47,10 +65,20 @@ export default function FacultySessionHistory() {
       return;
     }
 
-    const local = await getLocalSessions(userId).catch(() => []);
+    const local: LocalRow[] = await getLocalSessions(userId).catch(() => []);
+    const pinned = local.filter((s) => s.synced === 0).map(toSessionRow);
+    const { from, to } = getRange(page);
 
     try {
-      const { from, to } = getRange(page);
+      // Sessions that are still only on the device sit at the top of the list,
+      // so they take page slots and push the remote window back. Otherwise the
+      // pager would number every page from the same base and pinned rows would
+      // show up again on page 2, 3, ...
+      const pageWindow = getPageWindow(page, pinned.length);
+      const pinnedOnPage = pinned.slice(
+        pageWindow.pinnedFrom,
+        pageWindow.pinnedFrom + pageWindow.pinnedCount,
+      );
 
       // "planned" uses the planner's estimate instead of an exact count();
       // the extra row decides whether "Next" is available.
@@ -61,36 +89,30 @@ export default function FacultySessionHistory() {
         })
         .eq("faculty_id", userId)
         .order("created_at", { ascending: false })
-        .range(from, to + 1);
+        .range(
+          pageWindow.remoteFrom,
+          pageWindow.remoteFrom + pageWindow.remoteSlots,
+        );
 
-      const rows = (data ?? []).slice(0, PAGE_SIZE);
+      const fetched = data ?? [];
+      const rows = fetched.slice(0, pageWindow.remoteSlots);
       const remoteIds = new Set(rows.map((s) => s.id));
-      const unsyncedLocal = local
-        .filter((s) => s.synced === 0 && !remoteIds.has(s.id))
-        .map((s) => ({
-          id: s.id,
-          subject: s.subject,
-          room: s.room,
-          created_at: s.created_at,
-          session_type: s.session_type,
-          event_name: s.event_name,
-        }));
 
-      setSessions([...unsyncedLocal, ...rows]);
-      setHasNext(rows.length === PAGE_SIZE);
-      setTotalCount((count ?? 0) + unsyncedLocal.length);
+      setSessions([
+        ...pinnedOnPage.filter((s) => !remoteIds.has(s.id)),
+        ...rows,
+      ]);
+      setHasNext(
+        fetched.length > pageWindow.remoteSlots ||
+          pinned.length > (page + 1) * PAGE_SIZE,
+      );
+      setTotalCount((count ?? 0) + pinned.length);
     } catch (err) {
       console.log("[Sessions] Remote fetch failed, using local:", err);
-      const rows = local.map((s) => ({
-        id: s.id,
-        subject: s.subject,
-        room: s.room,
-        created_at: s.created_at,
-        session_type: s.session_type,
-        event_name: s.event_name,
-      }));
-      setSessions(rows);
-      setHasNext(false);
+      // Offline: page through the local cache so the numbers still line up.
+      const rows = local.map(toSessionRow);
+      setSessions(rows.slice(from, to + 1));
+      setHasNext(to + 1 < rows.length);
       setTotalCount(rows.length);
     }
 
@@ -101,10 +123,10 @@ export default function FacultySessionHistory() {
     fetchSessions();
   }, [page]);
 
+  const pageRange = getPageRange(page, totalCount);
+
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <View style={styles.header}>
         <BackButton fallbackHref="/faculty" style={styles.backButton} />
         <View style={styles.headerTitleArea}>
@@ -114,7 +136,11 @@ export default function FacultySessionHistory() {
           </Text>
         </View>
         <View style={styles.countBadge}>
-          <Ionicons name="calendar-outline" size={18} color={BLUE} />
+          <Ionicons
+            name="calendar-outline"
+            size={18}
+            color={themeColors.blueText}
+          />
           <Text style={styles.countText}>{totalCount.toLocaleString()}</Text>
         </View>
       </View>
@@ -149,7 +175,7 @@ export default function FacultySessionHistory() {
 
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>{item.room}</Text>
-                <Text>-</Text>
+                <Text style={styles.meta}>-</Text>
                 <Text style={styles.meta}>
                   {new Date(item.created_at).toLocaleDateString([], {
                     month: "short",
@@ -176,7 +202,11 @@ export default function FacultySessionHistory() {
               disabled={isLocked}
               activeOpacity={0.75}
             >
-              <Ionicons name="scan-outline" size={17} color={BLUE} />
+              <Ionicons
+                name="scan-outline"
+                size={17}
+                color={themeColors.blueText}
+              />
 
               <Text style={styles.resumeBtnText}>Resume Scan</Text>
             </TouchableOpacity>
@@ -185,7 +215,11 @@ export default function FacultySessionHistory() {
               disabled={isLocked}
               style={styles.chevronButton}
             >
-              <Ionicons name="chevron-forward" size={23} color="#C3C6D5" />
+              <Ionicons
+                name="chevron-forward"
+                size={23}
+                color={themeColors.mutedLight}
+              />
             </TouchableOpacity>
           </View>
         )}
@@ -194,7 +228,11 @@ export default function FacultySessionHistory() {
           !loading ? (
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="calendar-outline" size={27} color="#AAB0C5" />
+                <Ionicons
+                  name="calendar-outline"
+                  size={27}
+                  color={themeColors.mutedLight}
+                />
               </View>
 
               <Text style={styles.emptyTitle}>No sessions yet</Text>
@@ -217,7 +255,7 @@ export default function FacultySessionHistory() {
           <Ionicons
             name="chevron-back"
             size={17}
-            color={page === 0 ? "#AEB2C1" : BLUE}
+            color={page === 0 ? themeColors.mutedLight : themeColors.blueText}
           />
           <Text
             style={[styles.pagerText, page === 0 && styles.pagerTextDisabled]}
@@ -226,9 +264,7 @@ export default function FacultySessionHistory() {
           </Text>
         </TouchableOpacity>
         <View style={styles.pageInfo}>
-          <Text style={styles.pageNumber}>
-            {totalCount === 0 ? "0" : `${page * PAGE_SIZE + 1}`}
-          </Text>
+          <Text style={styles.pageNumber}>{pageRange.label}</Text>
 
           <Text style={styles.pageOf}> of {totalCount}</Text>
         </View>
@@ -248,7 +284,7 @@ export default function FacultySessionHistory() {
           <Ionicons
             name="chevron-forward"
             size={17}
-            color={!hasNext ? "#AEB2C1" : BLUE}
+            color={!hasNext ? themeColors.mutedLight : themeColors.blueText}
           />
         </TouchableOpacity>
       </View>
@@ -256,7 +292,7 @@ export default function FacultySessionHistory() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

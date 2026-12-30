@@ -8,11 +8,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { PAGE_SIZE, getRange } from "../../../lib/pagination";
+import { PAGE_SIZE, getPageRange, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type EventRow = {
   id: string;
@@ -22,6 +23,7 @@ type EventRow = {
 };
 
 export default function EventHistory() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,10 +121,7 @@ export default function EventHistory() {
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
         <Text style={styles.pagerLabel}>
-          {totalCount === 0
-            ? "0"
-            : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
-          of {totalCount}
+          {getPageRange(page, totalCount).label} of {totalCount}
         </Text>
         <TouchableOpacity
           style={[
@@ -139,7 +138,7 @@ export default function EventHistory() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   header: {
     flexDirection: "row",

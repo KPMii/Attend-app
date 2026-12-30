@@ -13,8 +13,10 @@ import {
 import { supabase } from "../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../lib/theme";
 
 export default function DebugScan() {
+  const styles = useThemedStyles(baseStyles);
   const [sessionId, setSessionId] = useState("");
   const [qrData, setQrData] = useState("");
   const [log, setLog] = useState<string[]>([]);
@@ -83,7 +85,10 @@ export default function DebugScan() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.titleRow}>
-          <BackButton fallbackHref="/student" iconStyle={{ tintColor: "#fff" }} />
+          <BackButton
+            fallbackHref="/student"
+            iconStyle={{ tintColor: "#fff" }}
+          />
           <Text style={styles.title}>🧪 Debug Scan</Text>
         </View>
         <Text style={styles.subtitle}>
@@ -139,7 +144,7 @@ export default function DebugScan() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   scroll: { padding: 24, gap: 12 },
   titleRow: {

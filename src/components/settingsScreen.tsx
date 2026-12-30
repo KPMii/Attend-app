@@ -2,21 +2,23 @@ import { Stack, type Href } from "expo-router";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  useColorScheme,
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
+import { useThemeStore, type ThemePreference } from "../../stores/themeStore";
 import { logoutAndRedirect } from "../lib/navigation";
-import { colors, font, ui } from "../lib/theme";
+import { colors, font, useThemedStyles, useUi } from "../lib/theme";
 import { useExitConfirmation } from "../lib/useExitConfirmation";
 import BackButton from "./backButton";
 import ChangePasswordForm from "./changePasswordForm";
 import EditDisplayName from "./editDisplayName";
 import { ExitConfirmationDialog } from "./exitConfirmationDialog";
 import LinkGoogleAccount from "./linkGoogleAccount";
+import OptionPicker from "./optionPicker";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
@@ -34,14 +36,30 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
   const role = useAuthStore((s) => s.role);
   const studentNumber = useAuthStore((s) => s.studentNumber);
 
+  const ui = useUi();
+  const styles = useThemedStyles(baseStyles);
+
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
+
+  const systemScheme = useColorScheme();
+  const themePreference = useThemeStore((s) => s.preference);
+  const setThemePreference = useThemeStore((s) => s.setPreference);
+
+  const themeItems = [
+    {
+      id: "system",
+      label: "Follow device",
+      meta: `Device is ${systemScheme === "dark" ? "dark" : "light"}`,
+    },
+    { id: "light", label: "Light" },
+    { id: "dark", label: "Dark" },
+  ];
 
   const roleLabel = role ? (ROLE_LABELS[role] ?? role) : "—";
 
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -80,6 +98,16 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
           </View>
         </View>
 
+        <Text style={[ui.heading, styles.sectionHeading]}>Appearance</Text>
+        <View style={ui.card}>
+          <Text style={ui.label}>Theme</Text>
+          <OptionPicker
+            items={themeItems}
+            selectedId={themePreference}
+            onSelect={(id) => setThemePreference(id as ThemePreference)}
+          />
+        </View>
+
         <TouchableOpacity
           style={styles.logoutButton}
           activeOpacity={0.8}
@@ -103,7 +131,7 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,

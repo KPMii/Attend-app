@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -14,10 +13,13 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Student = { id: string; full_name: string; student_number: string | null };
 
 export default function AdminSectionDetail() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const route = useRouter();
   const { guard, isLocked } = useNavigationLock();
 
@@ -134,7 +136,6 @@ export default function AdminSectionDetail() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: sectionName || "Section" }} />
-      <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.titleRow}>
           <BackButton fallbackHref="/admin/sections" />
@@ -147,7 +148,7 @@ export default function AdminSectionDetail() {
           <TextInput
             style={styles.input}
             placeholder="Enter School ID"
-            placeholderTextColor="rgba(107, 85, 85, 0.25)"
+            placeholderTextColor={themeColors.placeholder}
             value={searchId}
             onChangeText={setSearchId}
             autoCapitalize="characters"
@@ -159,9 +160,7 @@ export default function AdminSectionDetail() {
             onPress={() => removeSection(id)}
             disabled={isLocked}
           >
-            <Text>
-              Delete
-            </Text>
+            <Text style={styles.deleteText}>Delete</Text>
           </TouchableOpacity>
         </View>
 
@@ -207,7 +206,7 @@ export default function AdminSectionDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
   titleRow: {
@@ -257,6 +256,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 20,
     justifyContent: "center",
+  },
+  deleteText: {
+    color: "#171C2E",
+    fontFamily: "Inter_400Regular",
   },
   searchBtnText: {
     color: "#305CDE",
