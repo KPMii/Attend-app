@@ -6,7 +6,6 @@ import {
   Platform,
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -18,6 +17,8 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
+import ThemedIcon from "../../../components/themedIcon";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -30,6 +31,8 @@ const RED_FILL = "#FFD8D4";
 const RED = "#D90000";
 
 export default function FacultyDetail() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
@@ -145,7 +148,6 @@ export default function FacultyDetail() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -176,7 +178,7 @@ export default function FacultyDetail() {
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionIconBox}>
-                <Image
+                <ThemedIcon
                   source={require("../../assets/icons/Profile.png")}
                   style={styles.sectionIcon}
                 />
@@ -195,7 +197,7 @@ export default function FacultyDetail() {
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder="Faculty full name"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   autoCapitalize="words"
                 />
               </View>
@@ -216,7 +218,7 @@ export default function FacultyDetail() {
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionIconBox}>
-                <Image
+                <ThemedIcon
                   source={require("../../assets/icons/keyLock.png")}
                   style={styles.sectionIcon}
                 />
@@ -235,7 +237,7 @@ export default function FacultyDetail() {
                   placeholder={
                     showPassword ? "At least 6 characters" : "••••••••"
                   }
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -246,7 +248,7 @@ export default function FacultyDetail() {
                   onPress={() => setShowPassword(!showPassword)}
                   activeOpacity={0.7}
                 >
-                  <Image
+                  <ThemedIcon
                     source={require("../../assets/icons/eye.png")}
                     style={styles.eyeIcon}
                   />
@@ -319,7 +321,7 @@ export default function FacultyDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: BG,

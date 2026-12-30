@@ -1,5 +1,4 @@
 import {
-  Image,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -12,8 +11,11 @@ import { ExitConfirmationDialog } from "../../../components/exitConfirmationDial
 import { logoutAndRedirect } from "../../../lib/navigation";
 import { useExitConfirmation } from "../../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
+import { useThemedStyles } from "../../../lib/theme";
+import ThemedIcon from "../../../components/themedIcon";
 
 export default function StudentCouncilHome() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
 
   const fullName = useAuthStore((s) => s.fullName);
@@ -55,8 +57,10 @@ export default function StudentCouncilHome() {
           <View style={styles.greetingCard}>
             <Text style={styles.greetingText}>{getGreeting()}</Text>
             <Text style={styles.greetingName}>{fullName ?? "-"}</Text>
-            <Text>Student ID:</Text>
-            <Text>{studentNumber ?? "Student"}</Text>
+            <Text style={styles.greetingMeta}>Student ID:</Text>
+            <Text style={styles.greetingMeta}>
+              {studentNumber ?? "Student"}
+            </Text>
             <Text style={styles.greetingDate}>{today}</Text>
           </View>
         </View>
@@ -82,7 +86,7 @@ export default function StudentCouncilHome() {
               onPress={() => push("/faculty/sessions")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../../assets/icons/SessionHistory.png")}
                 style={styles.pillEmoji}
               />
@@ -93,7 +97,7 @@ export default function StudentCouncilHome() {
               onPress={() => push("/faculty/qrgenerator")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../../assets/icons/Users.png")}
                 style={styles.pillEmoji}
               />
@@ -104,7 +108,7 @@ export default function StudentCouncilHome() {
               onPress={() => push("/faculty/reports")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../../assets/icons/Document.png")}
                 style={styles.pillEmoji}
               />
@@ -119,7 +123,7 @@ export default function StudentCouncilHome() {
               onPress={() => push("/faculty/student-council/settings")}
               disabled={isLocked}
             >
-              <Image
+              <ThemedIcon
                 source={require("../../assets/icons/Settings.png")}
                 style={styles.listIcon}
               />
@@ -158,7 +162,7 @@ const DARK_GRAY = "#1a1a1a";
 const MEDIUM_GRAY = "#9a9a9a";
 const RED = "#F2534D";
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: BLUE,
@@ -204,6 +208,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "800",
     marginTop: 2,
+  },
+  greetingMeta: {
+    color: DARK_GRAY,
+    fontSize: 14,
   },
   greetingDate: {
     color: MEDIUM_GRAY,

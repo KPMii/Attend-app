@@ -12,8 +12,11 @@ import { useAuthStore } from "../../stores/authStore";
 import { useNavigationLock } from "../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useStatusBarStyle, useThemedStyles } from "../lib/theme";
 
 export default function RoleSelect() {
+  const styles = useThemedStyles(baseStyles);
+  const statusBarStyle = useStatusBarStyle();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
 
@@ -27,7 +30,7 @@ export default function RoleSelect() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={statusBarStyle} />
       <BackButton fallbackHref="/" style={styles.backButton} />
       <View style={styles.content}>
         <Text style={styles.title}>Welcome</Text>
@@ -73,7 +76,7 @@ export default function RoleSelect() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
   backButton: {
     position: "absolute",

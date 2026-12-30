@@ -8,10 +8,13 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import { Stack } from "expo-router";
+import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import { AppState } from "react-native";
+import { AppState, StatusBar } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
+import { useThemeStore } from "../../stores/themeStore";
 import { syncPendingQueue } from "../lib/syncQueue";
+import { useStatusBarStyle, useThemeColors } from "../lib/theme";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -22,9 +25,19 @@ export default function RootLayout() {
     Inter_800ExtraBold,
   });
 
+  const themeColors = useThemeColors();
+  const statusBarStyle = useStatusBarStyle();
+
   useEffect(() => {
     useAuthStore.getState().hydrate();
+    useThemeStore.getState().hydrate();
   }, []);
+
+  // Paint the native root view so the gap behind screens matches the theme
+  // (visible during push transitions and under the navigation bar).
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(themeColors.bg).catch(() => {});
+  }, [themeColors.bg]);
 
   useEffect(() => {
     syncPendingQueue();
@@ -55,12 +68,18 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        animation: "slide_from_right",
-        animationDuration: 300,
-      }}
-    />
+    <>
+      {/* Screens render their own StatusBar and win over this one while
+          mounted; this keeps the bar in sync everywhere else. */}
+      <StatusBar barStyle={statusBarStyle} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "slide_from_right",
+          animationDuration: 300,
+          contentStyle: { backgroundColor: themeColors.bg },
+        }}
+      />
+    </>
   );
 }

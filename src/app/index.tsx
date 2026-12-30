@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Image,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,8 +12,11 @@ import { useAuthStore } from "../../stores/authStore";
 import { signInWithGoogle } from "../lib/googleAuth";
 import { routeForRole } from "../lib/navigation";
 import { useNavigationLock } from "../lib/useNavigationLock";
+import { useThemeColors, useThemedStyles } from "../lib/theme";
 
 export default function Landing() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { push, replace, isLocked } = useNavigationLock();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +58,6 @@ export default function Landing() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.content}>
         <Image
           source={require("./assets/logo.png")}
@@ -86,7 +87,7 @@ export default function Landing() {
             activeOpacity={0.85}
           >
             {googleLoading ? (
-              <ActivityIndicator size="small" color="#305CDE" />
+              <ActivityIndicator size="small" color={themeColors.blueText} />
             ) : (
               <Image
                 style={styles.googlelogo}
@@ -109,7 +110,7 @@ export default function Landing() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9FF" },
   content: {
     flex: 1,

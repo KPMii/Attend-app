@@ -20,6 +20,7 @@ import { supabase } from "../../lib/supabase";
 import { StudentQrPassModal } from "../../components/studentQrPass";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
 
 const { width } = Dimensions.get("window");
 const CACHE_PREFIX = "dumalo.student.qr.";
@@ -67,6 +68,8 @@ type StudentQrPayload = {
 };
 
 export default function StudentQrCode() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const { guard } = useNavigationLock();
   const userId = useAuthStore((s) => s.userId);
@@ -198,7 +201,7 @@ export default function StudentQrCode() {
         <View style={styles.card}>
           {status === "loading" && (
             <View style={styles.qrPlaceholder}>
-              <ActivityIndicator size="large" color={BLUE} />
+              <ActivityIndicator size="large" color={themeColors.blueText} />
             </View>
           )}
 
@@ -264,7 +267,7 @@ const LIGHT_GRAY = "#F4F5FA";
 const DARK_GRAY = "#1a1a1a";
 const MEDIUM_GRAY = "#9a9a9a";
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: BLUE },
   header: {
     flexDirection: "row",

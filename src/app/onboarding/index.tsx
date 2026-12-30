@@ -5,7 +5,6 @@ import {
   Platform,
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -17,6 +16,7 @@ import { supabase } from "../../lib/supabase";
 import { organizationSignupSchema } from "../../lib/validation";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
@@ -50,6 +50,8 @@ function slugify(value: string): string {
 }
 
 export default function CreateOrganization() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -152,7 +154,6 @@ export default function CreateOrganization() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -181,7 +182,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. University of San Carlos"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={name}
                     onChangeText={handleNameChange}
                     autoCapitalize="words"
@@ -195,7 +196,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. usc"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={slug}
                     onChangeText={handleSlugChange}
                     autoCapitalize="none"
@@ -214,7 +215,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. Juan Dela Cruz"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={fullName}
                     onChangeText={setFullName}
                     autoCapitalize="words"
@@ -228,7 +229,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="you@school.edu"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -244,7 +245,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="At least 8 characters"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
@@ -260,7 +261,7 @@ export default function CreateOrganization() {
                   <TextInput
                     style={styles.input}
                     placeholder="Re-enter your password"
-                    placeholderTextColor="#AEB2C2"
+                    placeholderTextColor={themeColors.placeholder}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry
@@ -297,7 +298,7 @@ export default function CreateOrganization() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

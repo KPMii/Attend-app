@@ -22,8 +22,12 @@ import { useNavigationLock } from "../../lib/useNavigationLock";
 import { studentLoginSchema } from "../../lib/validation";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../lib/theme";
+import ThemedIcon from "../../components/themedIcon";
 
 export default function StudentLogin() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const router = useRouter();
   const { push, isLocked } = useNavigationLock();
   const [studentNumber, setStudentNumber] = useState("");
@@ -116,7 +120,7 @@ export default function StudentLogin() {
             <TextInput
               style={styles.input}
               placeholder="e.g. 123456"
-              placeholderTextColor="#6B7280"
+              placeholderTextColor={themeColors.placeholder}
               value={studentNumber}
               onChangeText={(t) =>
                 setStudentNumber(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
@@ -131,7 +135,7 @@ export default function StudentLogin() {
             )}
             <Text style={styles.label}>Password</Text>
             <View style={styles.passwordContainer}>
-              <Image
+              <ThemedIcon
                 source={require("../assets/icons/keyLock.png")}
                 style={styles.passwordIcon}
                 resizeMode="contain"
@@ -139,7 +143,7 @@ export default function StudentLogin() {
               <TextInput
                 style={styles.passwordInput}
                 placeholder={showPassword ? "123456" : "••••••••"}
-                placeholderTextColor="#6B7280"
+                placeholderTextColor={themeColors.placeholder}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -148,7 +152,7 @@ export default function StudentLogin() {
                 onPress={() => setShowPassword(!showPassword)}
                 style={styles.eyeButton}
               >
-                <Image
+                <ThemedIcon
                   source={
                     showPassword
                       ? require("../assets/icons/eye.png")
@@ -193,7 +197,7 @@ export default function StudentLogin() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F9F9FF",

@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -14,11 +13,14 @@ import {
 import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function AddStudent() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const [studentNumber, setStudentNumber] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
@@ -67,14 +69,15 @@ export default function AddStudent() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
       >
         <View style={styles.header}>
-          <BackButton style={styles.backButton} fallbackHref="/admin/students" />
+          <BackButton
+            style={styles.backButton}
+            fallbackHref="/admin/students"
+          />
 
           <Text style={styles.headerTitle}>Add Student</Text>
 
@@ -98,10 +101,12 @@ export default function AddStudent() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. 2024-00142"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={studentNumber}
                   onChangeText={(t) =>
-                    setStudentNumber(t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))
+                    setStudentNumber(
+                      t.replace(/[^A-Za-z0-9]/g, "").slice(0, 12),
+                    )
                   }
                   autoCapitalize="characters"
                   maxLength={12}
@@ -118,7 +123,7 @@ export default function AddStudent() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. Juan Dela Cruz"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={fullName}
                   onChangeText={setFullName}
                   autoCapitalize="words"
@@ -135,7 +140,7 @@ export default function AddStudent() {
                 <TextInput
                   style={styles.input}
                   placeholder="At least 6 characters"
-                  placeholderTextColor="#AEB2C2"
+                  placeholderTextColor={themeColors.placeholder}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -185,7 +190,7 @@ export default function AddStudent() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

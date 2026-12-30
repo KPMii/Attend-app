@@ -1,20 +1,15 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { supabase } from "../../../lib/supabase";
 
 import BackButton from "@/components/backButton";
+import { useThemedStyles } from "../../../lib/theme";
 
 type SessionRow = { id: string; created_at: string; room: string };
 
 export default function AdminSubjectDetail() {
+  const styles = useThemedStyles(baseStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [subjectName, setSubjectName] = useState("");
@@ -50,7 +45,6 @@ export default function AdminSubjectDetail() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: subjectName || "Subject" }} />
-      <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.titleRow}>
           <BackButton fallbackHref="/admin/subjects" />
@@ -81,7 +75,7 @@ export default function AdminSubjectDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   scroll: { padding: 24, gap: 8, paddingBottom: 48 },
   titleRow: {

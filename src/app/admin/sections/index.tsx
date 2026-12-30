@@ -3,7 +3,6 @@ import { useCallback, useState } from "react";
 import {
   FlatList,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -17,10 +16,13 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Section = { id: string; name: string; room: string | null };
 
 export default function AdminSections() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { push, isLocked } = useNavigationLock();
   const [sections, setSections] = useState<Section[]>([]);
   const [newName, setNewName] = useState("");
@@ -112,7 +114,6 @@ export default function AdminSections() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <BackButton fallbackHref="/admin" />
         <Text style={styles.title}>Sections</Text>
@@ -124,14 +125,14 @@ export default function AdminSections() {
         <TextInput
           style={styles.input}
           placeholder="Grade 10-A"
-          placeholderTextColor="rgba(107, 85, 85, 0.25)"
+          placeholderTextColor={themeColors.placeholder}
           value={newName}
           onChangeText={setNewName}
         />
         <TextInput
           style={styles.input}
           placeholder="Room 204"
-          placeholderTextColor="rgba(107, 85, 85, 0.25)"
+          placeholderTextColor={themeColors.placeholder}
           value={newRoom}
           onChangeText={setNewRoom}
         />
@@ -160,7 +161,9 @@ export default function AdminSections() {
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          !loading ? <Text style={styles.empty}>No sections yet</Text> : undefined
+          !loading ? (
+            <Text style={styles.empty}>No sections yet</Text>
+          ) : undefined
         }
       />
 
@@ -190,7 +193,7 @@ export default function AdminSections() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBFBFF" },
   header: {
     flexDirection: "row",

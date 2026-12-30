@@ -4,7 +4,6 @@ import {
   FlatList,
   Image,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +15,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
+import { useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Faculty = { id: string; full_name: string | null };
 
@@ -23,6 +23,8 @@ const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 
 export default function FacultyList() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const { push, isLocked } = useNavigationLock();
   const [faculty, setFaculty] = useState<Faculty[]>([]);
   const [search, setSearch] = useState("");
@@ -68,8 +70,6 @@ export default function FacultyList() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <View style={styles.content}>
         <View style={styles.titleRow}>
           <BackButton style={styles.backbuttonBG} fallbackHref="/admin" />
@@ -99,7 +99,7 @@ export default function FacultyList() {
           <TextInput
             style={styles.search}
             placeholder="Search this page by name..."
-            placeholderTextColor="#B5B8C7"
+            placeholderTextColor={themeColors.placeholder}
             value={search}
             onChangeText={setSearch}
             autoCapitalize="none"
@@ -167,7 +167,7 @@ export default function FacultyList() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",

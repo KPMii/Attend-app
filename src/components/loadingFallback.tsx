@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useThemedStyles } from "../lib/theme";
 
 type LoadingFallbackProps = {
   label?: string;
@@ -11,6 +12,7 @@ export function LoadingFallback({
   size = "md",
   fullScreen = false,
 }: LoadingFallbackProps) {
+  const styles = useThemedStyles(baseStyles);
   const dotSize = size === "sm" ? 6 : size === "lg" ? 12 : 8;
   const containerPadding = size === "sm" ? 24 : size === "lg" ? 48 : 32;
 
@@ -45,7 +47,7 @@ export function LoadingFallback({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     alignItems: "center",
     justifyContent: "center",

@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { captureRef } from "react-native-view-shot";
 import { supabase } from "../lib/supabase";
-import { colors, font } from "../lib/theme";
+import { colors, font, useThemeColors, useThemedStyles } from "../lib/theme";
 import { LazyQRCode } from "./lazyQRCode";
 
 export type StudentPassPayload = {
@@ -73,6 +73,7 @@ export function StudentQrPassCard({
 }: {
   payload: StudentPassPayload;
 }) {
+  const styles = useThemedStyles(baseStyles);
   // RN 0.88 types `View` refs as host elements, which don't line up with
   // view-shot's CaptureTarget union — `any` keeps both happy.
   const shotRef = useRef<any>(null);
@@ -163,6 +164,8 @@ export function StudentQrPassModal({
   title?: string;
   onClose: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payload, setPayload] = useState<StudentPassPayload | null>(null);
@@ -210,7 +213,7 @@ export function StudentQrPassModal({
           </View>
           <ScrollView contentContainerStyle={styles.sheetBody}>
             {loading ? (
-              <ActivityIndicator size="large" color={colors.blue} />
+              <ActivityIndicator size="large" color={themeColors.blueText} />
             ) : null}
             {!loading && error ? (
               <Text style={styles.errorText}>{error}</Text>
@@ -225,7 +228,7 @@ export function StudentQrPassModal({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   cardWrap: { alignItems: "center", gap: 14 },
   passCard: {
     width: 300,

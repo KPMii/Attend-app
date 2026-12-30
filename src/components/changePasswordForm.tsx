@@ -7,9 +7,18 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../lib/supabase";
-import { colors, font, ui } from "../lib/theme";
+import {
+  colors,
+  font,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../lib/theme";
 
 export default function ChangePasswordForm() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
+  const ui = useUi();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -87,7 +96,7 @@ export default function ChangePasswordForm() {
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Enter current password"
-          placeholderTextColor={colors.mutedLight}
+          placeholderTextColor={themeColors.mutedLight}
         />
       </View>
 
@@ -102,7 +111,7 @@ export default function ChangePasswordForm() {
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Minimum 6 characters"
-          placeholderTextColor={colors.mutedLight}
+          placeholderTextColor={themeColors.mutedLight}
         />
       </View>
 
@@ -117,7 +126,7 @@ export default function ChangePasswordForm() {
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="Confirm new password"
-          placeholderTextColor={colors.mutedLight}
+          placeholderTextColor={themeColors.mutedLight}
         />
       </View>
 
@@ -158,7 +167,7 @@ export default function ChangePasswordForm() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     gap: 10,
   },

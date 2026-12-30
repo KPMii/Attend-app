@@ -8,9 +8,18 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../stores/authStore";
 import { supabase } from "../lib/supabase";
-import { colors, font, ui } from "../lib/theme";
+import {
+  colors,
+  font,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../lib/theme";
 
 export default function EditDisplayName() {
+  const styles = useThemedStyles(baseStyles);
+  const themeColors = useThemeColors();
+  const ui = useUi();
   const userId = useAuthStore((s) => s.userId);
   const fullName = useAuthStore((s) => s.fullName);
 
@@ -57,7 +66,7 @@ export default function EditDisplayName() {
               setError(null);
             }}
             placeholder="Your full name"
-            placeholderTextColor={colors.mutedLight}
+            placeholderTextColor={themeColors.mutedLight}
             autoCapitalize="words"
             autoCorrect={false}
           />
@@ -84,7 +93,7 @@ export default function EditDisplayName() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     gap: 8,
   },

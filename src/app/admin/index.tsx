@@ -6,7 +6,6 @@ import {
   Image,
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,8 +15,11 @@ import { supabase } from "../../lib/supabase";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
+import { useThemedStyles } from "../../lib/theme";
+import ThemedIcon from "../../components/themedIcon";
 
 export default function AdminHome() {
+  const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
 
   const [stats, setStats] = useState({
@@ -129,8 +131,6 @@ export default function AdminHome() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -149,7 +149,7 @@ export default function AdminHome() {
             <View style={styles.statDecoration} />
 
             <View style={styles.statHeader}>
-              <Image
+              <ThemedIcon
                 style={styles.Icons}
                 source={require("../assets/icons/Users.png")}
               />
@@ -164,7 +164,7 @@ export default function AdminHome() {
             <View style={styles.statDecoration} />
 
             <View style={styles.statHeader}>
-              <Image
+              <ThemedIcon
                 style={styles.Icons}
                 source={require("../assets/icons/personal-card.png")}
               />
@@ -180,7 +180,7 @@ export default function AdminHome() {
             <View style={styles.statDecoration} />
 
             <View style={styles.statHeader}>
-              <Image
+              <ThemedIcon
                 style={styles.Icons}
                 source={require("../assets/icons/book.png")}
               />
@@ -196,7 +196,7 @@ export default function AdminHome() {
             <View style={styles.statDecoration} />
 
             <View style={styles.statHeader}>
-              <Image
+              <ThemedIcon
                 style={styles.Icons}
                 source={require("../assets/icons/book.png")}
               />
@@ -221,7 +221,7 @@ export default function AdminHome() {
               disabled={isLocked}
             >
               <View style={styles.managementIcon}>
-                <Image source={item.image} style={styles.Icons} />
+                <ThemedIcon source={item.image} style={styles.Icons} />
               </View>
 
               <Text style={styles.managementText}>{item.title}</Text>
@@ -239,7 +239,7 @@ export default function AdminHome() {
             disabled={isLocked}
           >
             <View style={styles.systemLeft}>
-              <Image
+              <ThemedIcon
                 style={styles.Icons}
                 source={require("../assets/icons/Settings.png")}
               />
@@ -280,7 +280,7 @@ export default function AdminHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FBFBFF",
