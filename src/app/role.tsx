@@ -1,22 +1,34 @@
 import { useRouter } from "expo-router";
 import {
   Image,
-  SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../stores/authStore";
 import { useNavigationLock } from "../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
-import { useStatusBarStyle, useThemedStyles } from "../lib/theme";
+import {
+  colors,
+  font,
+  useStatusBarStyle,
+  useThemedStyles,
+  useUi,
+} from "../lib/theme";
 
 export default function RoleSelect() {
   const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
   const statusBarStyle = useStatusBarStyle();
+  const { width } = useWindowDimensions();
+  const logoWidth = Math.min(width * 0.52, 200);
+  const logoHeight = logoWidth * 0.95;
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
 
@@ -31,8 +43,13 @@ export default function RoleSelect() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle={statusBarStyle} />
-      <BackButton fallbackHref="/" style={styles.backButton} />
-      <View style={styles.content}>
+      <View style={styles.topBar}>
+        <BackButton fallbackHref="/" />
+      </View>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>Welcome</Text>
         <Text style={styles.subtitle}>
           Choose how you&apos;d like to sign in
@@ -40,92 +57,91 @@ export default function RoleSelect() {
 
         <Image
           source={require("./assets/logo.png")}
-          style={{
-            width: 215,
-            height: 210,
-          }}
+          style={{ width: logoWidth, height: logoHeight }}
+          resizeMode="contain"
         />
 
-        <TouchableOpacity
-          style={[styles.card, styles.facultyCard]}
-          onPress={() => chooseRole("/student/login")}
-          disabled={isLocked}
-        >
-          <Text style={styles.cardText}>Student</Text>
-        </TouchableOpacity>
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={ui.button}
+            onPress={() => chooseRole("/student/login")}
+            disabled={isLocked}
+            activeOpacity={0.85}
+          >
+            <Text style={ui.buttonText}>Student</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.card, styles.studentCard]}
-          onPress={() => chooseRole("/faculty/login")}
-          disabled={isLocked}
-        >
-          <Text style={styles.cardText}>Faculty</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={ui.button}
+            onPress={() => chooseRole("/faculty/login")}
+            disabled={isLocked}
+            activeOpacity={0.85}
+          >
+            <Text style={ui.buttonText}>Faculty</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.card, styles.orgCard]}
-          onPress={() => chooseRole("/onboarding")}
-          disabled={isLocked}
-        >
-          <Text style={[styles.cardText, styles.orgCardText]}>
-            Create Organization
-          </Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={() => chooseRole("/onboarding")}
+            disabled={isLocked}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.secondaryButtonText}>Create Organization</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const baseStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9FF" },
-  backButton: {
-    position: "absolute",
-    top: 16,
-    left: 16,
-    zIndex: 1,
-    marginTop: 64,
-    marginLeft: 16,
+  container: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  topBar: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    gap: 16,
+    paddingBottom: 32,
+    gap: 14,
   },
   title: {
-    color: "#000000",
-    fontSize: 48,
+    color: colors.ink,
+    fontSize: 32,
     fontWeight: "800",
-    letterSpacing: -1,
+    letterSpacing: -0.5,
     textAlign: "center",
+    fontFamily: font,
   },
   subtitle: {
-    color: "#6B7280",
-    fontSize: 16,
+    color: colors.mutedLight,
+    fontSize: 15,
     textAlign: "center",
-    marginBottom: 24,
+    fontFamily: font,
   },
-  card: {
-    borderRadius: 20,
-    paddingHorizontal: 100,
-    paddingVertical: 15,
-    borderWidth: 1,
+  actions: {
+    width: "100%",
+    maxWidth: 320,
+    gap: 12,
+    marginTop: 4,
+  },
+  secondaryButton: {
+    height: 52,
+    borderRadius: 13,
+    backgroundColor: colors.fadedBlue,
     alignItems: "center",
-    gap: 6,
+    justifyContent: "center",
   },
-  facultyCard: {
-    backgroundColor: "#305CDE",
-    borderColor: "rgba(200,240,77,0.25)",
+  secondaryButtonText: {
+    color: colors.blue,
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: font,
   },
-  studentCard: {
-    backgroundColor: "#305CDE",
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  cardText: { color: "#FFFFFF", fontSize: 13, fontWeight: "bold" },
-  orgCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#D8E3FB",
-  },
-  orgCardText: { color: "#305CDE" },
 });
