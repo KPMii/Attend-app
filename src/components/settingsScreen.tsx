@@ -1,24 +1,26 @@
 import { Stack, type Href } from "expo-router";
+import { useState } from "react";
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../stores/authStore";
-import { useThemeStore, type ThemePreference } from "../../stores/themeStore";
+import { useThemeStore } from "../../stores/themeStore";
 import { logoutAndRedirect } from "../lib/navigation";
-import { colors, font, useThemedStyles, useUi } from "../lib/theme";
+import { colors, font, useIsDark, useThemedStyles, useUi } from "../lib/theme";
 import { useExitConfirmation } from "../lib/useExitConfirmation";
 import BackButton from "./backButton";
 import ChangePasswordForm from "./changePasswordForm";
 import EditDisplayName from "./editDisplayName";
 import { ExitConfirmationDialog } from "./exitConfirmationDialog";
 import LinkGoogleAccount from "./linkGoogleAccount";
-import OptionPicker from "./optionPicker";
+import SettingsPopover from "./settingsPopover";
+import ThemeToggle from "./themeToggle";
+import ThemedIcon from "./themedIcon";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
@@ -38,22 +40,13 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
 
   const ui = useUi();
   const styles = useThemedStyles(baseStyles);
+  const isDark = useIsDark();
+  const setThemePreference = useThemeStore((s) => s.setPreference);
+  const [openPanel, setOpenPanel] = useState<"profile" | "security" | null>(
+    null,
+  );
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
-
-  const systemScheme = useColorScheme();
-  const themePreference = useThemeStore((s) => s.preference);
-  const setThemePreference = useThemeStore((s) => s.setPreference);
-
-  const themeItems = [
-    {
-      id: "system",
-      label: "Follow device",
-      meta: `Device is ${systemScheme === "dark" ? "dark" : "light"}`,
-    },
-    { id: "light", label: "Light" },
-    { id: "dark", label: "Dark" },
-  ];
 
   const roleLabel = role ? (ROLE_LABELS[role] ?? role) : "—";
 
@@ -80,13 +73,44 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
 
         <Text style={[ui.heading, styles.sectionHeading]}>Profile</Text>
         <View style={ui.card}>
-          <Text style={ui.label}>Display Name</Text>
-          <EditDisplayName />
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => setOpenPanel("profile")}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile settings"
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Display name</Text>
+              <Text style={styles.rowMeta} numberOfLines={1}>
+                {fullName ?? "—"}
+              </Text>
+            </View>
+            <ThemedIcon
+              source={require("../app/assets/icons/Right Arrow.png")}
+              style={styles.chevron}
+            />
+          </TouchableOpacity>
         </View>
 
         <Text style={[ui.heading, styles.sectionHeading]}>Security</Text>
         <View style={ui.card}>
-          <ChangePasswordForm />
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => setOpenPanel("security")}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Open security settings"
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Password</Text>
+              <Text style={styles.rowMeta}>Change your password</Text>
+            </View>
+            <ThemedIcon
+              source={require("../app/assets/icons/Right Arrow.png")}
+              style={styles.chevron}
+            />
+          </TouchableOpacity>
         </View>
 
         <Text style={[ui.heading, styles.sectionHeading]}>
@@ -100,12 +124,15 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
 
         <Text style={[ui.heading, styles.sectionHeading]}>Appearance</Text>
         <View style={ui.card}>
-          <Text style={ui.label}>Theme</Text>
-          <OptionPicker
-            items={themeItems}
-            selectedId={themePreference}
-            onSelect={(id) => setThemePreference(id as ThemePreference)}
-          />
+          <View style={styles.themeRow}>
+            <Text style={styles.themeLabel}>Theme</Text>
+            <ThemeToggle
+              isDark={isDark}
+              onChange={(dark) =>
+                void setThemePreference(dark ? "dark" : "light")
+              }
+            />
+          </View>
         </View>
 
         <TouchableOpacity
@@ -115,7 +142,25 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
         >
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
+
+        <Text style={styles.copyright}>© 2027 Dumalo</Text>
       </ScrollView>
+
+      <SettingsPopover
+        visible={openPanel === "profile"}
+        title="Profile"
+        onClose={() => setOpenPanel(null)}
+      >
+        <EditDisplayName />
+      </SettingsPopover>
+
+      <SettingsPopover
+        visible={openPanel === "security"}
+        title="Security"
+        onClose={() => setOpenPanel(null)}
+      >
+        <ChangePasswordForm />
+      </SettingsPopover>
 
       <ExitConfirmationDialog
         visible={exit.visible}
@@ -139,7 +184,7 @@ const baseStyles = StyleSheet.create({
 
   scroll: {
     paddingHorizontal: 20,
-    paddingBottom: 48,
+    paddingBottom: 32,
     gap: 12,
   },
 
@@ -147,7 +192,7 @@ const baseStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginTop: 72,
+    marginTop: 24,
     marginBottom: 4,
   },
 
@@ -164,6 +209,51 @@ const baseStyles = StyleSheet.create({
 
   sectionHeading: {
     marginTop: 8,
+  },
+
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 44,
+  },
+
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+
+  rowTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: "600",
+    fontFamily: font,
+  },
+
+  rowMeta: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: font,
+  },
+
+  chevron: {
+    width: 14,
+    height: 14,
+    opacity: 0.55,
+  },
+
+  themeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+
+  themeLabel: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: "600",
+    fontFamily: font,
   },
 
   connectedBody: {
@@ -198,6 +288,14 @@ const baseStyles = StyleSheet.create({
     color: colors.red,
     fontSize: 15,
     fontWeight: "700",
+    fontFamily: font,
+  },
+
+  copyright: {
+    marginTop: 4,
+    textAlign: "center",
+    color: colors.muted,
+    fontSize: 12,
     fontFamily: font,
   },
 });

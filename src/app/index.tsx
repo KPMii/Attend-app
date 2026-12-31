@@ -2,21 +2,36 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Image,
-  SafeAreaView,
+  ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../stores/authStore";
 import { signInWithGoogle } from "../lib/googleAuth";
 import { routeForRole } from "../lib/navigation";
 import { useNavigationLock } from "../lib/useNavigationLock";
-import { useThemeColors, useThemedStyles } from "../lib/theme";
+import {
+  colors,
+  font,
+  useStatusBarStyle,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../lib/theme";
 
 export default function Landing() {
   const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
   const themeColors = useThemeColors();
+  const statusBarStyle = useStatusBarStyle();
+  const { width } = useWindowDimensions();
+  const logoWidth = Math.min(width * 0.52, 200);
+  const logoHeight = logoWidth * 0.95;
   const { push, replace, isLocked } = useNavigationLock();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,23 +73,28 @@ export default function Landing() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Image
-          source={require("./assets/logo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-
-        <Text style={styles.subtitle}>Sign in to get started</Text>
+      <StatusBar barStyle={statusBarStyle} />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.hero}>
+          <Image
+            source={require("./assets/logo.png")}
+            style={{ width: logoWidth, height: logoHeight }}
+            resizeMode="contain"
+          />
+          <Text style={styles.subtitle}>Sign in to get started</Text>
+        </View>
 
         <View style={styles.actions}>
           <TouchableOpacity
-            style={styles.primaryButton}
+            style={ui.button}
             onPress={() => push("/role")}
             disabled={isLocked}
             activeOpacity={0.85}
           >
-            <Text style={styles.primaryButtonText}>Sign In</Text>
+            <Text style={ui.buttonText}>Sign In</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -99,66 +119,86 @@ export default function Landing() {
               {googleLoading ? "Signing in..." : "Continue with Google"}
             </Text>
           </TouchableOpacity>
-          <Text style={styles.subtitle}>
-            By continuing, you agree to our Terms of Service and Privacy Policy.
-          </Text>
-
-          {error && <Text style={styles.errorText}>{error}</Text>}
         </View>
-      </View>
+
+        <Text style={styles.legal}>
+          By continuing, you agree to our Terms of Service and Privacy Policy.
+        </Text>
+
+        {error && <Text style={styles.errorText}>{error}</Text>}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const baseStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9FF" },
-  content: {
+  container: {
     flex: 1,
+    backgroundColor: colors.bg,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
+    paddingVertical: 32,
+    gap: 20,
   },
-  logo: { width: 215, height: 200, marginTop: 345 },
-  googlelogo: {
-    width: 25,
-    height: 25,
+  hero: {
+    alignItems: "center",
+    gap: 8,
   },
   subtitle: {
-    color: "#6B7280",
+    color: colors.mutedLight,
     fontSize: 16,
-    fontWeight: "500",
+    fontWeight: "600",
     textAlign: "center",
-    marginTop: 8,
-    marginBottom: 235,
+    fontFamily: font,
   },
-  actions: { width: "100%", gap: 12, alignItems: "center" },
-  primaryButton: {
-    backgroundColor: "#305CDE",
-    borderRadius: 50,
-    paddingVertical: 12,
-    alignItems: "center",
-    width: 300,
+  actions: {
+    width: "100%",
+    maxWidth: 320,
+    gap: 12,
   },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
   googleButton: {
+    height: 52,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 50,
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: "#D8E3FB",
-    paddingVertical: 12,
-    width: 300,
+    borderColor: colors.border,
+    paddingHorizontal: 16,
   },
-  googleButtonText: { fontSize: 18, fontWeight: "800", color: "#17181C" },
-  buttonDisabled: { opacity: 0.5 },
+  googlelogo: {
+    width: 22,
+    height: 22,
+  },
+  googleButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: colors.ink,
+    fontFamily: font,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  legal: {
+    maxWidth: 320,
+    color: colors.mutedLight,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: "center",
+    fontFamily: font,
+  },
   errorText: {
-    color: "#F2816B",
+    maxWidth: 320,
+    color: colors.red,
     fontSize: 13,
     lineHeight: 18,
     textAlign: "center",
-    marginTop: 4,
+    fontFamily: font,
   },
 });
