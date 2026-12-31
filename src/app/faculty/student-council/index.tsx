@@ -20,7 +20,6 @@ export default function StudentCouncilHome() {
 
   const fullName = useAuthStore((s) => s.fullName);
   const studentNumber = useAuthStore((s) => s.studentNumber);
-  const hasPermission = useAuthStore((s) => s.hasPermission);
   const role = useAuthStore((s) => s.role);
 
   const isStudentCouncil = role === "student_council_officer";
@@ -72,11 +71,14 @@ export default function StudentCouncilHome() {
             onPress={() => push("/student/qrcode")}
             disabled={isLocked}
           >
-            <Text style={styles.startTitle}>Show My QR Code</Text>
-            <Text style={styles.startSub}>
-              Let your instructor scan your personal QR to record your
-              attendance.
-            </Text>
+            <View style={styles.startContent}>
+              <Text style={styles.startTitle}>Show My QR Code</Text>
+              <Text style={styles.startSub}>
+                Let your instructor scan your personal QR to record your
+                attendance.
+              </Text>
+            </View>
+            <Text style={styles.startChevron}>›</Text>
           </TouchableOpacity>
 
           <Text style={styles.sectionLabel}>Student Council Management</Text>
@@ -136,9 +138,6 @@ export default function StudentCouncilHome() {
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.bottomBox}>
-          <Text></Text>
-        </View>
       </View>
 
       <ExitConfirmationDialog
@@ -155,11 +154,11 @@ export default function StudentCouncilHome() {
   );
 }
 
-const BLUE = "#4361EE";
+const BLUE = "#305CDE";
 const WHITE = "#FFFFFF";
-const LIGHT_GRAY = "#F4F5FA";
+const LIGHT_GRAY = "#FBFBFF";
 const DARK_GRAY = "#1a1a1a";
-const MEDIUM_GRAY = "#9a9a9a";
+const MEDIUM_GRAY = "#55596B";
 const RED = "#F2534D";
 
 const baseStyles = StyleSheet.create({
@@ -175,17 +174,13 @@ const baseStyles = StyleSheet.create({
     backgroundColor: BLUE,
     paddingHorizontal: 24,
   },
-  bottomBox: {
-    backgroundColor: BLUE,
-    paddingHorizontal: 24,
-    paddingBottom: 48,
-  },
   headerTitle: {
     color: WHITE,
     fontSize: 26,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
-    marginTop: 72,
+    marginTop: 52,
     marginBottom: 20,
   },
   greetingCard: {
@@ -202,20 +197,24 @@ const baseStyles = StyleSheet.create({
   greetingText: {
     color: DARK_GRAY,
     fontSize: 15,
+    fontFamily: "Inter_400Regular",
   },
   greetingName: {
     color: DARK_GRAY,
     fontSize: 18,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   greetingMeta: {
     color: DARK_GRAY,
     fontSize: 14,
+    fontFamily: "Inter_400Regular",
   },
   greetingDate: {
     color: MEDIUM_GRAY,
     fontSize: 13,
+    fontFamily: "Inter_400Regular",
     marginTop: 8,
   },
   body: {
@@ -228,29 +227,44 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 17,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: 12,
     marginTop: 4,
   },
   startCard: {
-    backgroundColor: WHITE,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: BLUE,
     borderRadius: 20,
     padding: 22,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowColor: BLUE,
+    shadowOpacity: 0.2,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  startContent: {
+    flex: 1,
+    gap: 6,
   },
   startTitle: {
-    color: DARK_GRAY,
+    color: WHITE,
     fontSize: 19,
     fontWeight: "800",
-    marginBottom: 6,
+    fontFamily: "Inter_800ExtraBold",
   },
   startSub: {
-    color: MEDIUM_GRAY,
+    color: "rgba(255,255,255,0.85)",
     fontSize: 14,
+    fontFamily: "Inter_400Regular",
     lineHeight: 20,
+  },
+  startChevron: {
+    color: WHITE,
+    fontSize: 28,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    marginLeft: 12,
   },
   pillRow: {
     flexDirection: "row",
@@ -279,6 +293,7 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 12,
     fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   listGroup: {
@@ -307,10 +322,12 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 15,
     fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   listChevron: {
     color: "#c0c0c0",
     fontSize: 22,
+    fontFamily: "Inter_400Regular",
   },
   divider: {
     height: 1,
@@ -334,49 +351,6 @@ const baseStyles = StyleSheet.create({
     color: RED,
     fontSize: 15,
     fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
-  container: { flex: 1, backgroundColor: "#0D0D0D" },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    gap: 16,
-  },
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconBtn: {
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  iconBtnText: { fontSize: 16 },
-  title: {
-    color: "#fff",
-    fontSize: 28,
-    fontWeight: "800",
-  },
-  subtitle: {
-    color: "rgba(255,255,255,0.4)",
-    fontSize: 14,
-    marginTop: 2,
-  },
-  logoutBtnText: { color: "#F2816B", fontSize: 13, fontWeight: "700" },
-  card: {
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 20,
-    padding: 24,
-    alignItems: "center",
-    gap: 4,
-  },
-  cardEmoji: { fontSize: 32, marginBottom: 4 },
-  cardTitle: { color: "#fff", fontSize: 17, fontWeight: "800" },
-  cardSub: { color: "rgba(255,255,255,0.4)", fontSize: 13 },
 });

@@ -1,26 +1,28 @@
 import { logoutAndRedirect } from "@/lib/navigation";
 import { useFocusEffect } from "expo-router";
-import { useAuthStore } from "../../../stores/authStore";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
-  Image,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { supabase } from "../../lib/supabase";
+import { useAuthStore } from "../../../stores/authStore";
 import { ExitConfirmationDialog } from "../../components/exitConfirmationDialog";
+import ThemedIcon from "../../components/themedIcon";
+import { supabase } from "../../lib/supabase";
+import { useThemedStyles } from "../../lib/theme";
 import { useExitConfirmation } from "../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../lib/useNavigationLock";
-import { useThemedStyles } from "../../lib/theme";
-import ThemedIcon from "../../components/themedIcon";
 
 export default function AdminHome() {
   const styles = useThemedStyles(baseStyles);
   const { push, isLocked } = useNavigationLock();
+
+  const fullName = useAuthStore((s) => s.fullName);
 
   const [stats, setStats] = useState({
     students: 0,
@@ -29,11 +31,7 @@ export default function AdminHome() {
     sections: 0,
   });
 
-  useEffect(() => {
-    loadStats();
-  }, []);
-
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     const schoolId = useAuthStore.getState().schoolId;
     if (!schoolId) return;
 
@@ -72,12 +70,12 @@ export default function AdminHome() {
       subjects: subjects ?? 0,
       sections: sections ?? 0,
     });
-  };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       loadStats();
-    }, []),
+    }, [loadStats]),
   );
 
   const exit = useExitConfirmation({ onConfirm: logoutAndRedirect });
@@ -86,185 +84,213 @@ export default function AdminHome() {
     exit.show();
   };
 
-  const menuItems = [
+  function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+  }
+
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+
+  const menuGroups = [
     {
-      title: "Students",
-      image: require("../assets/icons/students.png"),
-      route: "/admin/students",
+      label: "People",
+      items: [
+        {
+          title: "Students",
+          image: require("../assets/icons/students.png"),
+          route: "/admin/students",
+        },
+        {
+          title: "Faculty",
+          image: require("../assets/icons/dude-whiteboard.png"),
+          route: "/admin/faculty",
+        },
+        {
+          title: "Assignments",
+          image: require("../assets/icons/user-check.png"),
+          route: "/admin/faculty-assignments",
+        },
+      ],
     },
     {
-      title: "Faculty",
-      image: require("../assets/icons/dude-whiteboard.png"),
-      route: "/admin/faculty",
+      label: "Classes",
+      items: [
+        {
+          title: "Subjects",
+          image: require("../assets/icons/book.png"),
+          route: "/admin/subjects",
+        },
+        {
+          title: "Sections",
+          image: require("../assets/icons/gird.png"),
+          route: "/admin/sections",
+        },
+        {
+          title: "Events",
+          image: require("../assets/icons/event.png"),
+          route: "/admin/events",
+        },
+      ],
     },
     {
-      title: "Assignments",
-      image: require("../assets/icons/user-check.png"),
-      route: "/admin/faculty-assignments",
-    },
-    {
-      title: "Subjects",
-      image: require("../assets/icons/book.png"),
-      route: "/admin/subjects",
-    },
-    {
-      title: "Sections",
-      image: require("../assets/icons/gird.png"),
-      route: "/admin/sections",
-    },
-    {
-      title: "Events",
-      image: require("../assets/icons/event.png"),
-      route: "/admin/events",
-    },
-    {
-      title: "Audit Log",
-      image: require("../assets/icons/spreadsheet.png"),
-      route: "/admin/audit",
-    },
-    {
-      title: "Reports",
-      image: require("../assets/icons/Document.png"),
-      route: "/admin/reports",
+      label: "Records",
+      items: [
+        {
+          title: "Audit Log",
+          image: require("../assets/icons/spreadsheet.png"),
+          route: "/admin/audit",
+        },
+        {
+          title: "Reports",
+          image: require("../assets/icons/Document.png"),
+          route: "/admin/reports",
+        },
+      ],
     },
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
-      >
-        <View style={styles.header}></View>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
 
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>Admin Panel</Text>
-          <Text style={styles.subtitle}>System overview and management.</Text>
-        </View>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Admin Home</Text>
 
-        <Text style={styles.sectionTitle}>OVERVIEW</Text>
-
-        <View style={styles.statsGrid}>
-          <View style={styles.statBox}>
-            <View style={styles.statDecoration} />
-
-            <View style={styles.statHeader}>
-              <ThemedIcon
-                style={styles.Icons}
-                source={require("../assets/icons/Users.png")}
-              />
-              <Text style={styles.statLabel}>Students</Text>
-            </View>
-
-            <Text style={styles.statNumber}>
-              {stats.students.toLocaleString()}
+          <View style={styles.greetingCard}>
+            <Text style={styles.greetingText}>{getGreeting()}</Text>
+            <Text style={styles.greetingName}>
+              {fullName ?? "Administrator"}
             </Text>
-          </View>
-          <View style={styles.statBox}>
-            <View style={styles.statDecoration} />
-
-            <View style={styles.statHeader}>
-              <ThemedIcon
-                style={styles.Icons}
-                source={require("../assets/icons/personal-card.png")}
-              />
-              <Text style={styles.statLabel}>Faculty</Text>
-            </View>
-
-            <Text style={styles.statNumber}>
-              {stats.faculty.toLocaleString()}
-            </Text>
-          </View>
-
-          <View style={styles.statBox}>
-            <View style={styles.statDecoration} />
-
-            <View style={styles.statHeader}>
-              <ThemedIcon
-                style={styles.Icons}
-                source={require("../assets/icons/book.png")}
-              />
-              <Text style={styles.statLabel}>Subjects</Text>
-            </View>
-
-            <Text style={styles.statNumber}>
-              {stats.subjects.toLocaleString()}
-            </Text>
-          </View>
-
-          <View style={styles.statBox}>
-            <View style={styles.statDecoration} />
-
-            <View style={styles.statHeader}>
-              <ThemedIcon
-                style={styles.Icons}
-                source={require("../assets/icons/book.png")}
-              />
-              <Text style={styles.statLabel}>Sections</Text>
-            </View>
-
-            <Text style={styles.statNumber}>
-              {stats.sections.toLocaleString()}
-            </Text>
+            <Text style={styles.greetingDate}>{today}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>MANAGEMENT</Text>
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.sectionLabel}>Overview</Text>
 
-        <View style={styles.managementGrid}>
-          {menuItems.map((item) => (
+          <View style={styles.statsGrid}>
+            <View style={styles.statBox}>
+              <View style={styles.statHeader}>
+                <ThemedIcon
+                  style={styles.statIcon}
+                  source={require("../assets/icons/Users.png")}
+                />
+                <Text style={styles.statLabel}>Students</Text>
+              </View>
+              <Text style={styles.statNumber}>
+                {stats.students.toLocaleString()}
+              </Text>
+            </View>
+
+            <View style={styles.statBox}>
+              <View style={styles.statHeader}>
+                <ThemedIcon
+                  style={styles.statIcon}
+                  source={require("../assets/icons/personal-card.png")}
+                />
+                <Text style={styles.statLabel}>Faculty</Text>
+              </View>
+              <Text style={styles.statNumber}>
+                {stats.faculty.toLocaleString()}
+              </Text>
+            </View>
+
+            <View style={styles.statBox}>
+              <View style={styles.statHeader}>
+                <ThemedIcon
+                  style={styles.statIcon}
+                  source={require("../assets/icons/book.png")}
+                />
+                <Text style={styles.statLabel}>Subjects</Text>
+              </View>
+              <Text style={styles.statNumber}>
+                {stats.subjects.toLocaleString()}
+              </Text>
+            </View>
+
+            <View style={styles.statBox}>
+              <View style={styles.statHeader}>
+                <ThemedIcon
+                  style={styles.statIcon}
+                  source={require("../assets/icons/gird.png")}
+                />
+                <Text style={styles.statLabel}>Sections</Text>
+              </View>
+              <Text style={styles.statNumber}>
+                {stats.sections.toLocaleString()}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.sectionLabel}>Management</Text>
+
+          {menuGroups.map((group) => (
+            <View key={group.label}>
+              <Text style={styles.subLabel}>{group.label}</Text>
+              <View style={styles.managementGrid}>
+                {group.items.map((item) => (
+                  <TouchableOpacity
+                    key={item.route}
+                    style={styles.managementCard}
+                    activeOpacity={0.7}
+                    onPress={() => push(item.route as any)}
+                    disabled={isLocked}
+                  >
+                    <ThemedIcon
+                      source={item.image}
+                      style={styles.managementIcon}
+                    />
+                    <Text style={styles.managementText}>{item.title}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ))}
+
+          <Text style={styles.sectionLabel}>System</Text>
+
+          <View style={styles.systemCard}>
             <TouchableOpacity
-              key={item.route}
-              style={styles.managementCard}
+              style={styles.systemRow}
               activeOpacity={0.7}
-              onPress={() => push(item.route as any)}
+              onPress={() => push("/admin/settings" as any)}
               disabled={isLocked}
             >
-              <View style={styles.managementIcon}>
-                <ThemedIcon source={item.image} style={styles.Icons} />
+              <View style={styles.systemLeft}>
+                <ThemedIcon
+                  style={styles.systemIcon}
+                  source={require("../assets/icons/Settings.png")}
+                />
+                <Text style={styles.systemText}>Settings</Text>
               </View>
-
-              <Text style={styles.managementText}>{item.title}</Text>
+              <Text style={styles.systemChevron}>›</Text>
             </TouchableOpacity>
-          ))}
-        </View>
 
-        <Text style={styles.sectionTitle}>SYSTEM</Text>
+            <View style={styles.divider} />
 
-        <View style={styles.systemCard}>
-          <TouchableOpacity
-            style={styles.systemRow}
-            activeOpacity={0.7}
-            onPress={() => push("/admin/settings" as any)}
-            disabled={isLocked}
-          >
-            <View style={styles.systemLeft}>
-              <ThemedIcon
-                style={styles.Icons}
-                source={require("../assets/icons/Settings.png")}
-              />
-              <Text style={styles.systemText}>Settings</Text>
-            </View>
-
-            <Image
-              style={styles.Icons}
-              source={require("../assets/icons/Right Arrow.png")}
-            />
-          </TouchableOpacity>
-
-          <View style={styles.divider} />
-
-          <TouchableOpacity
-            style={styles.systemRow}
-            activeOpacity={0.7}
-            onPress={handleLogout}
-          >
-            <View style={styles.systemLeft}>
-              <Text style={styles.logoutText}>Log Out</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            <TouchableOpacity
+              style={styles.systemRow}
+              activeOpacity={0.7}
+              onPress={handleLogout}
+            >
+              <View style={styles.systemLeft}>
+                <Text style={styles.logoutText}>Log Out</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
 
       <ExitConfirmationDialog
         visible={exit.visible}
@@ -280,187 +306,203 @@ export default function AdminHome() {
   );
 }
 
+const BLUE = "#305CDE";
+const WHITE = "#FFFFFF";
+const LIGHT_GRAY = "#FBFBFF";
+const DARK_GRAY = "#1a1a1a";
+const MEDIUM_GRAY = "#55596B";
+const MUTED = "#55596B";
+const TINT = "#F0F3FF";
+const RED = "#F2534D";
+
 const baseStyles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: "#FBFBFF",
+    backgroundColor: BLUE,
   },
-
-  scroll: {
-    paddingBottom: 35,
+  root: {
+    flex: 1,
+    backgroundColor: LIGHT_GRAY,
   },
-
   header: {
-    height: 42,
-    paddingHorizontal: 28,
-    backgroundColor: "#FFFFFF",
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F6",
-
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    backgroundColor: BLUE,
+    paddingHorizontal: 24,
   },
-
-  titleContainer: {
-    marginTop: 22,
-    paddingHorizontal: 28,
-    paddingTop: 18,
-    paddingBottom: 31,
+  headerTitle: {
+    color: WHITE,
+    fontSize: 26,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+    textAlign: "center",
+    marginTop: 52,
+    marginBottom: 20,
   },
-
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#171C2E",
-    fontFamily: "Inter_400Regular",
+  greetingCard: {
+    backgroundColor: WHITE,
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: -44,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+    zIndex: 90,
   },
-
-  subtitle: {
-    marginTop: 1,
+  greetingText: {
+    color: DARK_GRAY,
     fontSize: 15,
-    color: "#626575",
     fontFamily: "Inter_400Regular",
   },
-
-  sectionTitle: {
-    marginHorizontal: 28,
-    marginBottom: 10,
+  greetingName: {
+    color: DARK_GRAY,
+    fontSize: 18,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+    marginTop: 2,
+  },
+  greetingDate: {
+    color: MEDIUM_GRAY,
     fontSize: 13,
-    letterSpacing: 1,
-    color: "#555967",
     fontFamily: "Inter_400Regular",
+    marginTop: 8,
   },
-
+  body: {
+    flex: 1,
+  },
+  bodyContent: {
+    paddingTop: 60,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+  },
+  sectionLabel: {
+    color: DARK_GRAY,
+    fontSize: 17,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+    marginBottom: 12,
+    marginTop: 4,
+  },
   statsGrid: {
-    paddingHorizontal: 28,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    marginBottom: 38,
+    marginBottom: 16,
   },
-
   statBox: {
     width: "48%",
-    height: 113,
-    borderRadius: 12,
-    backgroundColor: "#E8EBFF",
-    padding: 15,
-    marginBottom: 11,
-
-    overflow: "hidden",
+    borderRadius: 18,
+    backgroundColor: TINT,
+    padding: 16,
+    marginBottom: 12,
   },
-
-  statDecoration: {
-    position: "absolute",
-    width: 82,
-    height: 82,
-    borderRadius: 50,
-    right: -16,
-    top: -30,
-    backgroundColor: "#DDE2FF",
-  },
-
   statHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
   },
-
+  statIcon: {
+    width: 20,
+    height: 20,
+  },
   statLabel: {
-    fontSize: 12,
-    color: "#545969",
-    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
+    color: MUTED,
   },
-
   statNumber: {
-    marginTop: 8,
-    fontSize: 43,
-    lineHeight: 48,
-    fontWeight: "500",
-    color: "#141A2D",
-    fontFamily: "Inter_400Regular",
+    marginTop: 10,
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    color: DARK_GRAY,
   },
-
   managementGrid: {
-    paddingHorizontal: 28,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    marginBottom: 34,
+    marginBottom: 16,
   },
-
+  subLabel: {
+    color: MUTED,
+    fontSize: 13,
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
+    marginBottom: 8,
+    marginTop: 4,
+  },
   managementCard: {
     width: "48%",
-    height: 112,
-    borderRadius: 12,
-    borderWidth: 1,
-    backgroundColor: "#FCFCFF",
-    borderColor: "#F0F0F7",
+    borderRadius: 16,
+    backgroundColor: WHITE,
+    paddingVertical: 18,
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 11,
+    gap: 8,
+    marginBottom: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
-
   managementIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 25,
-    backgroundColor: "#E9EDFF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
+    width: 24,
+    height: 24,
   },
-
   managementText: {
     fontSize: 14,
-    color: "#171C2E",
-    fontFamily: "Inter_400Regular",
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
+    color: DARK_GRAY,
   },
-
   systemCard: {
-    marginHorizontal: 28,
-    borderRadius: 12,
-    backgroundColor: "#FCFCFF",
-    borderWidth: 1,
-    borderColor: "#F0F0F7",
+    backgroundColor: WHITE,
+    borderRadius: 18,
     overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
-
   systemRow: {
-    minHeight: 59,
-    paddingHorizontal: 15,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingVertical: 16,
+    paddingHorizontal: 18,
   },
-
   systemLeft: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
-
+  systemIcon: {
+    width: 24,
+    height: 24,
+  },
   systemText: {
     fontSize: 15,
-    color: "#303445",
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
+    color: DARK_GRAY,
+  },
+  systemChevron: {
+    color: "#c0c0c0",
+    fontSize: 22,
     fontFamily: "Inter_400Regular",
   },
-
-  logoutText: {
-    fontSize: 15,
-    color: "#E00000",
-    fontFamily: "Inter_400Regular",
-  },
-
   divider: {
     height: 1,
-    backgroundColor: "#E3E5F0",
-    marginHorizontal: 48,
+    backgroundColor: "#f0f0f0",
+    marginLeft: 100,
   },
-
-  Icons: {
-    width: 20,
-    height: 20,
+  logoutText: {
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    color: RED,
   },
 });

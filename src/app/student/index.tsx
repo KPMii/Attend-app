@@ -93,11 +93,14 @@ export default function StudentHome() {
             onPress={() => push("/student/qrcode")}
             disabled={isLocked}
           >
-            <Text style={styles.startTitle}>Show My QR Code</Text>
-            <Text style={styles.startSub}>
-              Let your instructor scan your personal QR code to record your
-              attendance
-            </Text>
+            <View style={styles.startContent}>
+              <Text style={styles.startTitle}>Show My QR Code</Text>
+              <Text style={styles.startSub}>
+                Let your instructor scan your personal QR code to record your
+                attendance
+              </Text>
+            </View>
+            <Text style={styles.startChevron}>›</Text>
           </TouchableOpacity>
 
           <Text style={styles.sectionLabel}>Account</Text>
@@ -119,9 +122,6 @@ export default function StudentHome() {
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.bottomBox}>
-          <Text></Text>
-        </View>
       </View>
 
       <ExitConfirmationDialog
@@ -140,9 +140,9 @@ export default function StudentHome() {
 
 const BLUE = "#305CDE";
 const WHITE = "#FFFFFF";
-const LIGHT_GRAY = "#F4F5FA";
+const LIGHT_GRAY = "#FBFBFF";
 const DARK_GRAY = "#1a1a1a";
-const MEDIUM_GRAY = "#9a9a9a";
+const MEDIUM_GRAY = "#55596B";
 const RED = "#F2534D";
 
 const baseStyles = StyleSheet.create({
@@ -158,15 +158,11 @@ const baseStyles = StyleSheet.create({
     backgroundColor: BLUE,
     paddingHorizontal: 24,
   },
-  bottomBox: {
-    backgroundColor: BLUE,
-    paddingHorizontal: 24,
-    paddingBottom: 48,
-  },
   headerTitle: {
     color: WHITE,
     fontSize: 26,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
     marginTop: 52,
     marginBottom: 20,
@@ -185,20 +181,24 @@ const baseStyles = StyleSheet.create({
   greetingText: {
     color: DARK_GRAY,
     fontSize: 15,
+    fontFamily: "Inter_400Regular",
   },
   greetingName: {
     color: DARK_GRAY,
     fontSize: 18,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   greetingMeta: {
     color: DARK_GRAY,
     fontSize: 14,
+    fontFamily: "Inter_400Regular",
   },
   greetingDate: {
     color: MEDIUM_GRAY,
     fontSize: 13,
+    fontFamily: "Inter_400Regular",
     marginTop: 8,
   },
   body: {
@@ -211,29 +211,44 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 17,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: 12,
     marginTop: 4,
   },
   startCard: {
-    backgroundColor: WHITE,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: BLUE,
     borderRadius: 20,
     padding: 22,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowColor: BLUE,
+    shadowOpacity: 0.2,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  startContent: {
+    flex: 1,
+    gap: 6,
   },
   startTitle: {
-    color: DARK_GRAY,
+    color: WHITE,
     fontSize: 19,
     fontWeight: "800",
-    marginBottom: 6,
+    fontFamily: "Inter_800ExtraBold",
   },
   startSub: {
-    color: MEDIUM_GRAY,
+    color: "rgba(255,255,255,0.85)",
     fontSize: 14,
+    fontFamily: "Inter_400Regular",
     lineHeight: 20,
+  },
+  startChevron: {
+    color: WHITE,
+    fontSize: 28,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    marginLeft: 12,
   },
   listGroup: {
     backgroundColor: WHITE,
@@ -261,10 +276,12 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 15,
     fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   listChevron: {
     color: "#c0c0c0",
     fontSize: 22,
+    fontFamily: "Inter_400Regular",
   },
   logoutBtn: {
     backgroundColor: WHITE,
@@ -282,5 +299,6 @@ const baseStyles = StyleSheet.create({
     color: RED,
     fontSize: 15,
     fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
 });

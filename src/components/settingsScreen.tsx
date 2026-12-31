@@ -143,7 +143,7 @@ export default function SettingsScreen({ fallbackHref }: SettingsScreenProps) {
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
 
-        <Text style={styles.copyright}>© 2027 Dumalo</Text>
+        <Text style={styles.copyright}>© 2026 KPMua</Text>
       </ScrollView>
 
       <SettingsPopover

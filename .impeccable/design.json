@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T00:00:00.000Z",
+  "title": "Design System: Dumalo",
+  "extensions": {
+    "colorMeta": {
+      "registry-blue": {
+        "role": "primary",
+        "displayName": "Registry Blue",
+        "canonical": "#305CDE",
+        "tonalRamp": [
+          "#0C1D4A",
+          "#142A66",
+          "#1B3A8A",
+          "#2449B4",
+          "#305CDE",
+          "#5C80F0",
+          "#8AA5FF",
+          "#C6D4FF"
+        ]
+      },
+      "registry-blue-tint": {
+        "role": "primary",
+        "displayName": "Registry Blue Tint",
+        "canonical": "#F0F3FF",
+        "tonalRamp": [
+          "#1E2740",
+          "#2A3555",
+          "#3A4568",
+          "#55618A",
+          "#8A95BC",
+          "#B9C2E0",
+          "#DCE2F5",
+          "#F0F3FF"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FBFBFF",
+        "tonalRamp": [
+          "#0E1016",
+          "#171A22",
+          "#1D212B",
+          "#262B36",
+          "#8A8F9E",
+          "#C2C6D2",
+          "#E9EBF2",
+          "#FBFBFF"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#171A22",
+          "#1D212B",
+          "#262B36",
+          "#8A8F9E",
+          "#C2C6D2",
+          "#E9EBF2",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#F4F5FA",
+        "tonalRamp": [
+          "#1D212B",
+          "#262B36",
+          "#333A47",
+          "#5A6172",
+          "#8F96A6",
+          "#C2C7D4",
+          "#E3E6EE",
+          "#F4F5FA"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ledger Ink",
+        "canonical": "#171C2E",
+        "tonalRamp": [
+          "#0C0F1A",
+          "#171C2E",
+          "#232941",
+          "#3A4150",
+          "#55596B",
+          "#85899B",
+          "#AEB2C2",
+          "#DDE2EE"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#434654",
+        "tonalRamp": [
+          "#17181C",
+          "#25262B",
+          "#434654",
+          "#5A5E70",
+          "#85899B",
+          "#AEB4C2",
+          "#D2D6E0",
+          "#ECEEF3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Gray",
+        "canonical": "#55596B",
+        "tonalRamp": [
+          "#17181C",
+          "#303143",
+          "#434654",
+          "#55596B",
+          "#85899B",
+          "#AEB2C1",
+          "#D2D6E0",
+          "#ECEEF3"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint Gray",
+        "canonical": "#85899B",
+        "tonalRamp": [
+          "#17181C",
+          "#303143",
+          "#55596B",
+          "#85899B",
+          "#939AAB",
+          "#B4BAC8",
+          "#D2D6E0",
+          "#ECEEF3"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#F1F1F6",
+        "tonalRamp": [
+          "#262B36",
+          "#333A47",
+          "#3A4150",
+          "#5A6172",
+          "#8F96A6",
+          "#C2C6D2",
+          "#E3E5F0",
+          "#F1F1F6"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#ECECE7",
+        "tonalRamp": [
+          "#2A2F3A",
+          "#333A47",
+          "#3A4150",
+          "#5A6172",
+          "#8F96A6",
+          "#C2C6D2",
+          "#E3E5F0",
+          "#ECECE7"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder",
+        "canonical": "#AEB2C2",
+        "tonalRamp": [
+          "#17181C",
+          "#303143",
+          "#55596B",
+          "#85899B",
+          "#AEB2C2",
+          "#C2C7D4",
+          "#DDE2EE",
+          "#ECEEF3"
+        ]
+      },
+      "alert-red": {
+        "role": "semantic",
+        "displayName": "Alert Red",
+        "canonical": "#D90000",
+        "tonalRamp": [
+          "#3A0000",
+          "#5A0000",
+          "#8A0A0A",
+          "#B81A1A",
+          "#D90000",
+          "#F2534D",
+          "#FF8F80",
+          "#FFD8D4"
+        ]
+      },
+      "alert-red-tint": {
+        "role": "semantic",
+        "displayName": "Alert Red Tint",
+        "canonical": "#FFD8D4",
+        "tonalRamp": [
+          "#3A2126",
+          "#4A2A30",
+          "#5A2E2E",
+          "#8A5555",
+          "#B88585",
+          "#D8A8A8",
+          "#F2C9C8",
+          "#FFD8D4"
+        ]
+      },
+      "success-green": {
+        "role": "semantic",
+        "displayName": "Confirmation Green",
+        "canonical": "#287A3E",
+        "tonalRamp": [
+          "#0E2A16",
+          "#143A1E",
+          "#1B4F2A",
+          "#226636",
+          "#287A3E",
+          "#4FA36A",
+          "#6FD08C",
+          "#B9E2C0"
+        ]
+      },
+      "success-tint": {
+        "role": "semantic",
+        "displayName": "Confirmation Tint",
+        "canonical": "#EEF9F0",
+        "tonalRamp": [
+          "#1C2F24",
+          "#243A2C",
+          "#2F5A3C",
+          "#5A8A66",
+          "#8AB594",
+          "#B9E2C0",
+          "#D8EFDC",
+          "#EEF9F0"
+        ]
+      },
+      "caution-amber": {
+        "role": "semantic",
+        "displayName": "Caution Amber",
+        "canonical": "#B07A18",
+        "tonalRamp": [
+          "#33291A",
+          "#4A3A1E",
+          "#5A4620",
+          "#8A6A2A",
+          "#B07A18",
+          "#E0A94A",
+          "#F2C14E",
+          "#FFF4E0"
+        ]
+      },
+      "present-lime": {
+        "role": "semantic",
+        "displayName": "Present Lime",
+        "canonical": "#C8F04D",
+        "tonalRamp": [
+          "#1E260A",
+          "#2A3512",
+          "#3A4A1A",
+          "#5A6E2A",
+          "#8AA840",
+          "#B8D448",
+          "#C8F04D",
+          "#EAF7B8"
+        ]
+      },
+      "late-amber": {
+        "role": "semantic",
+        "displayName": "Late Amber",
+        "canonical": "#F2C14E",
+        "tonalRamp": [
+          "#33291A",
+          "#4A3A1E",
+          "#5A4620",
+          "#8A6A2A",
+          "#C89A3A",
+          "#E0A94A",
+          "#F2C14E",
+          "#FFF4E0"
+        ]
+      },
+      "absent-coral": {
+        "role": "semantic",
+        "displayName": "Absent Coral",
+        "canonical": "#F2816B",
+        "tonalRamp": [
+          "#3A2126",
+          "#4A2A30",
+          "#5A2E2E",
+          "#8A5555",
+          "#C85D4D",
+          "#E0705A",
+          "#F2816B",
+          "#FFD8D4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Screen titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, card and sheet titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "List row labels, form labels, field titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Body text, field input, meta values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, meta text, copyright."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-legacy",
+        "value": "0 3px 8px rgba(0,0,0,0.04)",
+        "purpose": "Legacy card shadow; being removed under the flat doctrine."
+      },
+      {
+        "name": "button-legacy",
+        "value": "0 2px 7px rgba(48,92,222,0.2)",
+        "purpose": "Legacy brand-tinted button shadow; being removed under the flat doctrine."
+      }
+    ],
+    "motion": [
+      {
+        "name": "screen-transition",
+        "value": "300ms ease-out slide-from-right",
+        "purpose": "Stack push/pop animation (slide_from_right, duration 300)."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White rounded content container; its title always sits outside.",
+      "html": "<div class=\"ds-card\">Section content</div>",
+      "css": ".ds-card { background:#FFFFFF; border:1px solid #F1F1F6; border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width primary action.",
+      "html": "<button class=\"ds-btn-primary\">SAVE</button>",
+      "css": ".ds-btn-primary { background:#305CDE; color:#FFFFFF; border:none; border-radius:13px; height:52px; padding:0 22px; font-family:Inter,sans-serif; font-size:15px; font-weight:700; cursor:pointer; } .ds-btn-primary:hover { background:#2449B4; } .ds-btn-primary:focus-visible { outline:2px solid #305CDE; outline-offset:2px; } .ds-btn-primary:active { background:#1B3A8A; } .ds-btn-primary:disabled { opacity:0.4; cursor:default; }"
+    },
+    {
+      "name": "Pill Button",
+      "kind": "button",
+      "refersTo": "pill-button",
+      "description": "Compact action used inline (e.g. Connect).",
+      "html": "<button class=\"ds-btn-pill\">CONNECT</button>",
+      "css": ".ds-btn-pill { background:#305CDE; color:#FFFFFF; border:none; border-radius:13px; height:44px; padding:0 22px; font-family:Inter,sans-serif; font-size:15px; font-weight:700; cursor:pointer; } .ds-btn-pill:hover { background:#2449B4; } .ds-btn-pill:focus-visible { outline:2px solid #305CDE; outline-offset:2px; } .ds-btn-pill:active { background:#1B3A8A; } .ds-btn-pill:disabled { opacity:0.4; cursor:default; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Blue-tinted input field.",
+      "html": "<input class=\"ds-field\" placeholder=\"Student number\" />",
+      "css": ".ds-field { background:#F0F3FF; border:none; border-radius:12px; height:52px; padding:0 15px; font-family:Inter,sans-serif; font-size:15px; color:#171C2E; } .ds-field::placeholder { color:#AEB2C2; } .ds-field:focus-visible { outline:2px solid #305CDE; outline-offset:2px; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Destructive action (e.g. Log Out).",
+      "html": "<button class=\"ds-btn-destructive\">LOG OUT</button>",
+      "css": ".ds-btn-destructive { background:#FFD8D4; color:#D90000; border:none; border-radius:14px; height:52px; padding:0 22px; font-family:Inter,sans-serif; font-size:15px; font-weight:700; cursor:pointer; } .ds-btn-destructive:hover { background:#F2C9C8; } .ds-btn-destructive:focus-visible { outline:2px solid #D90000; outline-offset:2px; } .ds-btn-destructive:active { background:#D8A8A8; }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "refersTo": "heading",
+      "description": "Plain title above a card.",
+      "html": "<h2 class=\"ds-heading\">Profile</h2>",
+      "css": ".ds-heading { font-family:Inter,sans-serif; font-size:17px; font-weight:800; color:#171C2E; margin:8px 0 0; }"
+    },
+    {
+      "name": "List Row",
+      "kind": "nav",
+      "refersTo": "list-row",
+      "description": "Settings list row with title, meta, and chevron.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-row-text\"><span class=\"ds-row-title\">Display name</span><span class=\"ds-row-meta\">Jane Doe</span></div><svg class=\"ds-row-chevron\" viewBox=\"0 0 14 14\" width=\"14\" height=\"14\"><path d=\"M5 2.5 9 7l-4 4.5\" fill=\"none\" stroke=\"#85899B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+      "css": ".ds-row { display:flex; align-items:center; gap:12px; min-height:44px; } .ds-row-text { flex:1; display:flex; flex-direction:column; gap:2px; } .ds-row-title { font-family:Inter,sans-serif; font-size:15px; font-weight:600; color:#171C2E; } .ds-row-meta { font-family:Inter,sans-serif; font-size:13px; color:#55596B; } .ds-row-chevron { opacity:0.55; }"
+    },
+    {
+      "name": "Scanner Count Pill",
+      "kind": "custom",
+      "refersTo": "count-pill",
+      "description": "Live check-in count on the dark scanner.",
+      "html": "<span class=\"ds-count-pill\">12</span>",
+      "css": ".ds-count-pill { background:#305CDE; color:#FFFFFF; border:1px solid #305CDE; border-radius:20px; min-width:44px; padding:8px 12px; text-align:center; font-family:Inter,sans-serif; font-size:16px; font-weight:800; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Campus ID",
+    "overview": "Dumalo presents attendance as a credential. Every surface is a clean, official page — the signed pass a student holds up, the register a faculty member reads, the report an admin relies on. The visual voice is calm and official: generous whitespace, one Registry Blue accent, and high legibility, with nothing decorative competing against the record.\n\nThe palette is institutional rather than playful: a single blue carries every action and active state, near-neutral inks carry the text, and semantic colors appear only where a status must be unambiguous (success, warning, error). Dark surfaces are reserved for the moments that are genuinely dark — the camera/scanner and its sheets — so the rest of the product stays light-first and trustworthy.\n\nVisual directions explicitly rejected: gradients and glassmorphism, and rainbow multi-accent theming. The system earns trust through restraint, not flourish.",
+    "keyCharacteristics": [
+      "A single Registry Blue accent plus restrained semantic status colors",
+      "Flat, tonal surface layering — surfaces are separated by fill and hairline, not shadow",
+      "Rounded, reassuring geometry (12–20px radii, pill buttons)",
+      "Inter at weights 400–800, high legibility",
+      "Light-first; dark surfaces reserved for the camera and session moments"
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Registry Blue is the only accent on light surfaces; every other color is either a neutral or a status. Semantic colors appear only where a status is being communicated.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light-First Rule",
+        "body": "Screens are light by default. Dark surfaces are reserved for the camera/scanner and its sheets, where the darkened canvas is functional, not a theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lime Stays Dark Rule",
+        "body": "Present Lime (#C8F04D) lives only on dark session and report surfaces; never on a light screen.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use Registry Blue (#305CDE) as the only accent on light surfaces.",
+      "Do keep cards white with a 20px radius, 1px #F1F1F6 border, and 20px padding.",
+      "Do place section titles outside and above cards as plain 17px / 800 text.",
+      "Do set type in Inter at weights 400–800.",
+      "Do reserve dark surfaces for the scanner and session moments.",
+      "Do distinguish surfaces with fill and hairline borders rather than shadows."
+    ],
+    "donts": [
+      "Don't use gradients or glassmorphism anywhere.",
+      "Don't introduce a second accent color or rainbow multi-accent theming.",
+      "Don't move section titles inside cards or add icon-box headers.",
+      "Don't use Present Lime (#C8F04D) on light surfaces.",
+      "Don't add profile-photo avatars or round initial placeholders."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "fef8bef5e9abd8b4fbd6f94c30ea3b897d776a6994ed93e3840ce9270acc3251"
+  }
+}

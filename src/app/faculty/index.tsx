@@ -21,7 +21,6 @@ export default function FacultyHome() {
   const [showName, setShowName] = useState("Guest");
 
   const { push, isLocked } = useNavigationLock();
-  const hasPermission = useAuthStore((s) => s.hasPermission);
   const role = useAuthStore((s) => s.role);
   const isStudentCouncil = role === "student_council_officer";
 
@@ -94,10 +93,13 @@ export default function FacultyHome() {
             onPress={() => push("/faculty/qrgenerator")}
             disabled={isLocked}
           >
-            <Text style={styles.startTitle}>Start Session</Text>
-            <Text style={styles.startSub}>
-              Create a new attendance session and scan students' QR codes
-            </Text>
+            <View style={styles.startContent}>
+              <Text style={styles.startTitle}>Start Session</Text>
+              <Text style={styles.startSub}>
+                Create a new attendance session and scan students' QR codes
+              </Text>
+            </View>
+            <Text style={styles.startChevron}>›</Text>
           </TouchableOpacity>
 
           <Text style={styles.sectionLabel}>Management</Text>
@@ -170,9 +172,6 @@ export default function FacultyHome() {
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.bottomBox}>
-          <Text></Text>
-        </View>
       </View>
 
       <ExitConfirmationDialog
@@ -189,11 +188,11 @@ export default function FacultyHome() {
   );
 }
 
-const BLUE = "#4361EE";
+const BLUE = "#305CDE";
 const WHITE = "#FFFFFF";
-const LIGHT_GRAY = "#F4F5FA";
+const LIGHT_GRAY = "#FBFBFF";
 const DARK_GRAY = "#1a1a1a";
-const MEDIUM_GRAY = "#9a9a9a";
+const MEDIUM_GRAY = "#55596B";
 const RED = "#F2534D";
 
 const baseStyles = StyleSheet.create({
@@ -208,18 +207,14 @@ const baseStyles = StyleSheet.create({
   header: {
     backgroundColor: BLUE,
     paddingHorizontal: 24,
-    paddingTop: 90,
-  },
-  bottomBox: {
-    backgroundColor: BLUE,
-    paddingHorizontal: 24,
-    paddingBottom: 48,
   },
   headerTitle: {
     color: WHITE,
     fontSize: 26,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
+    marginTop: 52,
     marginBottom: 20,
   },
   greetingCard: {
@@ -236,16 +231,19 @@ const baseStyles = StyleSheet.create({
   greetingText: {
     color: DARK_GRAY,
     fontSize: 15,
+    fontFamily: "Inter_400Regular",
   },
   greetingName: {
     color: DARK_GRAY,
     fontSize: 18,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginTop: 2,
   },
   greetingDate: {
     color: MEDIUM_GRAY,
     fontSize: 13,
+    fontFamily: "Inter_400Regular",
     marginTop: 8,
   },
   body: {
@@ -258,29 +256,44 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 17,
     fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     marginBottom: 12,
     marginTop: 4,
   },
   startCard: {
-    backgroundColor: WHITE,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: BLUE,
     borderRadius: 20,
     padding: 22,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowColor: BLUE,
+    shadowOpacity: 0.2,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  startContent: {
+    flex: 1,
+    gap: 6,
   },
   startTitle: {
-    color: DARK_GRAY,
+    color: WHITE,
     fontSize: 19,
     fontWeight: "800",
-    marginBottom: 6,
+    fontFamily: "Inter_800ExtraBold",
   },
   startSub: {
-    color: MEDIUM_GRAY,
+    color: "rgba(255,255,255,0.85)",
     fontSize: 14,
+    fontFamily: "Inter_400Regular",
     lineHeight: 20,
+  },
+  startChevron: {
+    color: WHITE,
+    fontSize: 28,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    marginLeft: 12,
   },
   pillRow: {
     flexDirection: "row",
@@ -309,6 +322,7 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 12,
     fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   listGroup: {
@@ -337,10 +351,12 @@ const baseStyles = StyleSheet.create({
     color: DARK_GRAY,
     fontSize: 15,
     fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   listChevron: {
     color: "#c0c0c0",
     fontSize: 22,
+    fontFamily: "Inter_400Regular",
   },
   divider: {
     height: 1,
@@ -363,5 +379,6 @@ const baseStyles = StyleSheet.create({
     color: RED,
     fontSize: 15,
     fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
 });
