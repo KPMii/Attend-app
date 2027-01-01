@@ -10,12 +10,7 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
 import { getLocalSessions } from "../../../lib/db";
-import {
-  PAGE_SIZE,
-  getPageRange,
-  getPageWindow,
-  getRange,
-} from "../../../lib/pagination";
+import { PAGE_SIZE, getPageWindow, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
@@ -122,8 +117,6 @@ export default function FacultySessionHistory() {
   useEffect(() => {
     fetchSessions();
   }, [page]);
-
-  const pageRange = getPageRange(page, totalCount);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -263,11 +256,6 @@ export default function FacultySessionHistory() {
             Previous
           </Text>
         </TouchableOpacity>
-        <View style={styles.pageInfo}>
-          <Text style={styles.pageNumber}>{pageRange.label}</Text>
-
-          <Text style={styles.pageOf}> of {totalCount}</Text>
-        </View>
 
         <TouchableOpacity
           style={[styles.pagerButton, !hasNext && styles.pagerButtonDisabled]}
@@ -525,23 +513,5 @@ const baseStyles = StyleSheet.create({
 
   pagerTextDisabled: {
     color: "#AEB2C1",
-  },
-
-  pageInfo: {
-    flexDirection: "row",
-    alignItems: "baseline",
-  },
-
-  pageNumber: {
-    color: "#000",
-    fontSize: 13,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-
-  pageOf: {
-    color: "#8D91A1",
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
   },
 });

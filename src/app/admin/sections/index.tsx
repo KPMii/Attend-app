@@ -30,7 +30,6 @@ export default function AdminSections() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
 
   const fetchSections = async () => {
@@ -44,12 +43,11 @@ export default function AdminSections() {
     const { from, to } = getRange(page);
 
     try {
-      // "planned" uses the query planner's row estimate instead of counting
-      // every visible row; one extra row is fetched so "Next" is driven by real
-      // rows rather than by the estimate.
-      const { data, count } = await supabase
+      // One extra row is fetched so "Next" is driven by real rows rather than
+      // by an estimate.
+      const { data } = await supabase
         .from("sections")
-        .select("id, name, room", { count: "planned" })
+        .select("id, name, room")
         .eq("school_id", schoolId)
         .order("name")
         .range(from, to + 1);
@@ -58,12 +56,10 @@ export default function AdminSections() {
       setSections(rows);
       if (rows.length) cacheSections(rows).catch(() => {});
       setHasNext(rows.length === PAGE_SIZE);
-      setTotalCount(count ?? 0);
     } catch (err) {
       console.log("[Sections] Remote fetch failed, using cache:", err);
       const cached = await getCachedSections().catch(() => []);
       setSections(cached);
-      setTotalCount(cached.length);
     }
 
     setLoading(false);
@@ -175,12 +171,6 @@ export default function AdminSections() {
         >
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
-        <Text style={styles.pagerLabel}>
-          {totalCount === 0
-            ? "0"
-            : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
-          of {totalCount}
-        </Text>
         <TouchableOpacity
           style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
@@ -289,11 +279,6 @@ const baseStyles = StyleSheet.create({
     color: "#305CDE",
     fontSize: 13,
     fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-  pagerLabel: {
-    color: "#85899B",
-    fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
 });

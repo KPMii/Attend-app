@@ -13,7 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
-import { useThemeColors, useThemedStyles } from "../../../lib/theme";
+import { colors, useThemeColors, useThemedStyles } from "../../../lib/theme";
 
 type Student = { id: string; full_name: string; student_number: string | null };
 
@@ -157,6 +157,7 @@ export default function AdminSectionDetail() {
             <Text style={styles.searchBtnText}>Find</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            style={styles.deleteBtn}
             onPress={() => removeSection(id)}
             disabled={isLocked}
           >
@@ -258,8 +259,15 @@ const baseStyles = StyleSheet.create({
     justifyContent: "center",
   },
   deleteText: {
-    color: "#171C2E",
+    color: "#C85D4D",
+    fontWeight: "700",
     fontFamily: "Inter_400Regular",
+  },
+  deleteBtn: {
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    backgroundColor: colors.redFill,
+    justifyContent: "center",
   },
   searchBtnText: {
     color: "#305CDE",

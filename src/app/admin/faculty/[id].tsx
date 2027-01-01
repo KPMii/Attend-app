@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -17,10 +16,16 @@ import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
 import BackButton from "@/components/backButton";
-import { useThemeColors, useThemedStyles } from "../../../lib/theme";
+import SettingsPopover from "../../../components/settingsPopover";
 import ThemedIcon from "../../../components/themedIcon";
+import {
+  colors,
+  font,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../../../lib/theme";
 
-const BLUE = "#305CDE";
 const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
 const WHITE = "#FFFFFF";
@@ -33,6 +38,7 @@ const RED = "#D90000";
 export default function FacultyDetail() {
   const styles = useThemedStyles(baseStyles);
   const themeColors = useThemeColors();
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
@@ -48,6 +54,9 @@ export default function FacultyDetail() {
   const [resetDone, setResetDone] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [openPanel, setOpenPanel] = useState<"profile" | "security" | null>(
+    null,
+  );
 
   const [error, setError] = useState("");
 
@@ -175,100 +184,47 @@ export default function FacultyDetail() {
             Manage this faculty member's account details.
           </Text>
 
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionIconBox}>
-                <ThemedIcon
-                  source={require("../../assets/icons/Profile.png")}
-                  style={styles.sectionIcon}
-                />
-              </View>
-              <Text style={styles.sectionHeading}>Profile</Text>
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>FULL NAME</Text>
-
-              <View style={styles.inputContainer}>
-                <Image />
-
-                <TextInput
-                  style={styles.input}
-                  value={fullName}
-                  onChangeText={setFullName}
-                  placeholder="Faculty full name"
-                  placeholderTextColor={themeColors.placeholder}
-                  autoCapitalize="words"
-                />
-              </View>
-            </View>
-
+          <Text style={[ui.heading, styles.sectionHeadingMargin]}>Profile</Text>
+          <View style={[ui.card, styles.sectionCardMargin]}>
             <TouchableOpacity
-              style={[styles.primaryButton, saving && styles.buttonDisabled]}
-              onPress={handleSave}
-              disabled={saving}
-              activeOpacity={0.8}
+              style={styles.row}
+              onPress={() => setOpenPanel("profile")}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Edit faculty profile"
             >
-              <Text style={styles.primaryButtonText}>
-                {saving ? "Saving..." : saved ? "Saved" : "Save Changes"}
-              </Text>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>Full name</Text>
+                <Text style={styles.rowMeta} numberOfLines={1}>
+                  {fullName || "—"}
+                </Text>
+              </View>
+              <ThemedIcon
+                source={require("../../assets/icons/Right Arrow.png")}
+                style={styles.chevron}
+              />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionIconBox}>
-                <ThemedIcon
-                  source={require("../../assets/icons/keyLock.png")}
-                  style={styles.sectionIcon}
-                />
-              </View>
-              <Text style={styles.sectionHeading}>Security</Text>
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>NEW PASSWORD</Text>
-
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={styles.input}
-                  value={newPassword}
-                  onChangeText={setNewPassword}
-                  placeholder={
-                    showPassword ? "At least 6 characters" : "••••••••"
-                  }
-                  placeholderTextColor={themeColors.placeholder}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword(!showPassword)}
-                  activeOpacity={0.7}
-                >
-                  <ThemedIcon
-                    source={require("../../assets/icons/eye.png")}
-                    style={styles.eyeIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-
+          <Text style={[ui.heading, styles.sectionHeadingMargin]}>
+            Security
+          </Text>
+          <View style={[ui.card, styles.sectionCardMargin]}>
             <TouchableOpacity
-              style={[styles.primaryButton, resetting && styles.buttonDisabled]}
-              onPress={handleResetPassword}
-              disabled={resetting}
-              activeOpacity={0.8}
+              style={styles.row}
+              onPress={() => setOpenPanel("security")}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Reset faculty password"
             >
-              <Text style={styles.primaryButtonText}>
-                {resetting
-                  ? "Resetting..."
-                  : resetDone
-                    ? "Password Reset"
-                    : "Reset Password"}
-              </Text>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>Password</Text>
+                <Text style={styles.rowMeta}>Reset password</Text>
+              </View>
+              <ThemedIcon
+                source={require("../../assets/icons/Right Arrow.png")}
+                style={styles.chevron}
+              />
             </TouchableOpacity>
           </View>
 
@@ -317,6 +273,88 @@ export default function FacultyDetail() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <SettingsPopover
+        visible={openPanel === "profile"}
+        title="Profile"
+        onClose={() => setOpenPanel(null)}
+      >
+        <View style={styles.popoverForm}>
+          <Text style={ui.label}>FULL NAME</Text>
+          <View style={ui.field}>
+            <TextInput
+              style={ui.fieldText}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Faculty full name"
+              placeholderTextColor={themeColors.placeholder}
+              autoCapitalize="words"
+            />
+          </View>
+
+          {error ? <Text style={styles.popoverError}>{error}</Text> : null}
+          {saved ? <Text style={styles.popoverSaved}>Saved</Text> : null}
+
+          <TouchableOpacity
+            style={[ui.pillButton, saving && ui.pillButtonDisabled]}
+            onPress={handleSave}
+            disabled={saving}
+            activeOpacity={0.8}
+          >
+            <Text style={ui.pillButtonText}>
+              {saving ? "Saving..." : "Save Changes"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SettingsPopover>
+
+      <SettingsPopover
+        visible={openPanel === "security"}
+        title="Security"
+        onClose={() => setOpenPanel(null)}
+      >
+        <View style={styles.popoverForm}>
+          <Text style={ui.label}>NEW PASSWORD</Text>
+          <View style={ui.field}>
+            <TextInput
+              style={ui.fieldText}
+              value={newPassword}
+              onChangeText={setNewPassword}
+              placeholder={showPassword ? "At least 6 characters" : "••••••••"}
+              placeholderTextColor={themeColors.placeholder}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity
+              style={styles.eyeButton}
+              onPress={() => setShowPassword(!showPassword)}
+              activeOpacity={0.7}
+            >
+              <ThemedIcon
+                source={require("../../assets/icons/eye.png")}
+                style={styles.eyeIcon}
+              />
+            </TouchableOpacity>
+          </View>
+
+          {error ? <Text style={styles.popoverError}>{error}</Text> : null}
+          {resetDone ? (
+            <Text style={styles.popoverSaved}>Password reset</Text>
+          ) : null}
+
+          <TouchableOpacity
+            style={[ui.pillButton, resetting && ui.pillButtonDisabled]}
+            onPress={handleResetPassword}
+            disabled={resetting}
+            activeOpacity={0.8}
+          >
+            <Text style={ui.pillButtonText}>
+              {resetting ? "Resetting..." : "Reset Password"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SettingsPopover>
     </SafeAreaView>
   );
 }
@@ -337,7 +375,7 @@ const baseStyles = StyleSheet.create({
     backgroundColor: WHITE,
     borderBottomWidth: 1,
     borderBottomColor: BORDER,
-    marginTop: 30,
+    marginTop: 40,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -407,93 +445,67 @@ const baseStyles = StyleSheet.create({
     gap: 12,
   },
 
-  sectionHeader: {
+  sectionHeadingMargin: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+
+  sectionCardMargin: {
+    marginBottom: 20,
+  },
+
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 4,
+    gap: 12,
+    minHeight: 44,
   },
 
-  sectionIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: FADED_BLUE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  sectionIcon: {
-    width: 14,
-    height: 19,
-  },
-
-  sectionHeading: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: INK,
-    fontFamily: "Inter_400Regular",
-  },
-
-  field: {
-    gap: 8,
-  },
-
-  label: {
-    marginLeft: 3,
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#55596B",
-    fontFamily: "Inter_400Regular",
-  },
-
-  inputContainer: {
-    height: 53,
-    paddingHorizontal: 15,
-    borderRadius: 12,
-    backgroundColor: FADED_BLUE,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-
-  input: {
+  rowText: {
     flex: 1,
-    height: "100%",
-    paddingHorizontal: 0,
-    color: INK,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    gap: 2,
   },
 
-  primaryButton: {
-    height: 55,
-    marginTop: 4,
-    borderRadius: 13,
-    backgroundColor: BLUE,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  rowTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: "600",
+    fontFamily: font,
+  },
+
+  rowMeta: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: font,
+  },
+
+  chevron: {
+    width: 14,
+    height: 14,
+    opacity: 0.55,
+  },
+
+  popoverForm: {
     gap: 10,
-    shadowColor: BLUE,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 7,
-    elevation: 4,
+    paddingBottom: 8,
+  },
+
+  popoverError: {
+    color: colors.red,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: font,
+  },
+
+  popoverSaved: {
+    color: colors.success,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: font,
   },
 
   buttonDisabled: {
     opacity: 0.4,
-  },
-
-  primaryButtonText: {
-    color: WHITE,
-    fontSize: 16,
-    fontWeight: "700",
-    fontFamily: "Inter_400Regular",
   },
 
   eyeButton: {

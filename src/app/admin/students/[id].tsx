@@ -2,8 +2,10 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
+  Image,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -15,10 +17,17 @@ import { logAction } from "../../../lib/audit";
 import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
-import { StudentQrPassModal } from "../../../components/studentQrPass";
-import { useThemeColors, useThemedStyles, useUi } from "../../../lib/theme";
+import {
+  colors,
+  font,
+  useStatusBarStyle,
+  useThemeColors,
+  useThemedStyles,
+  useUi,
+} from "../../../lib/theme";
 
 import BackButton from "@/components/backButton";
+import SettingsPopover from "../../../components/settingsPopover";
 import ThemedIcon from "../../../components/themedIcon";
 
 const BLUE = "#305CDE";
@@ -27,10 +36,7 @@ const FADED_BLUE = "#F0F3FF";
 const BG = "#FBFBFF";
 const WHITE = "#FFFFFF";
 const INK = "#171C2E";
-const MUTED = "#85899B";
 const BORDER = "#F1F1F6";
-const RED_FILL = "#FFD8D4";
-const RED = "#D90000";
 
 type AttendanceRecord = {
   id: string;
@@ -40,13 +46,14 @@ type AttendanceRecord = {
 };
 
 export default function StudentDetail() {
-  const styles = useThemedStyles(baseStyles);
-  const themeColors = useThemeColors();
-  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { guard, isLocked } = useNavigationLock();
   const hasPermission = useAuthStore((s) => s.hasPermission);
+  const styles = useThemedStyles(baseStyles);
+  const ui = useUi();
+  const themeColors = useThemeColors();
+  const statusBarStyle = useStatusBarStyle();
 
   const [fullName, setFullName] = useState("");
   const [studentNumber, setStudentNumber] = useState("");
@@ -59,20 +66,20 @@ export default function StudentDetail() {
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(true);
   const [attendancePage, setAttendancePage] = useState(0);
-  const [attendanceTotal, setAttendanceTotal] = useState(0);
-  const [attendanceHasNext, setAttendanceHasNext] = useState(false);
+  const [hasNext, setHasNext] = useState(false);
+  const [presentCount, setPresentCount] = useState(0);
+  const [lateCount, setLateCount] = useState(0);
 
   const [newPassword, setNewPassword] = useState("");
   const [resetting, setResetting] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [openPanel, setOpenPanel] = useState<"profile" | "security" | null>(
+    null,
+  );
 
   const [error, setError] = useState("");
-  const [showPassModal, setShowPassModal] = useState(false);
-  const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
-  const [revoking, setRevoking] = useState(false);
-  const [revokedMsg, setRevokedMsg] = useState("");
   const [studentSections, setStudentSections] = useState<
     { id: string; name: string }[]
   >([]);
@@ -81,6 +88,7 @@ export default function StudentDetail() {
     if (!id) return;
     loadProfile();
     loadSections();
+    loadSummary();
   }, [id]);
 
   useEffect(() => {
@@ -139,51 +147,35 @@ export default function StudentDetail() {
     setLoadingRecords(true);
     const { from, to } = getRange(attendancePage);
 
-    // "planned" uses the planner's estimate instead of an exact count() over
-    // every attendance row of the student; the extra row drives "Next".
-    const { data, count } = await supabase
+    const { data } = await supabase
       .from("attendance")
-      .select("id, status, scanned_at, sessions(subject, room, created_at)", {
-        count: "planned",
-      })
+      .select("id, status, scanned_at, sessions(subject, room, created_at)")
       .eq("student_id", id)
       .order("scanned_at", { ascending: false })
       .range(from, to + 1);
 
     const rows = (data ?? []).slice(0, PAGE_SIZE);
     setRecords(rows as any);
-    setAttendanceHasNext(rows.length === PAGE_SIZE);
-    setAttendanceTotal(count ?? 0);
+    setHasNext(rows.length === PAGE_SIZE);
     setLoadingRecords(false);
   };
 
-  const handleRevokePass = async () => {
-    setRevoking(true);
-    setRevokedMsg("");
-    try {
-      const { data, error: fnError } = await supabase.functions.invoke(
-        "issue-student-pass",
-        { body: { action: "revoke", studentId: id } },
-      );
-      if (fnError || data?.error) {
-        setError(data?.error ?? "Failed to revoke pass");
-        return;
-      }
-      const count = Number(data?.revoked ?? 0);
-      setRevokedMsg(
-        count > 0
-          ? "Active QR pass revoked. Download a new pass to re-issue."
-          : "No active QR pass to revoke.",
-      );
-      logAction("profile_updated", {
-        tableName: "student_passes",
-        recordId: id as string,
-        description: `Revoked QR pass for: ${fullName}`,
-      });
-    } finally {
-      setRevoking(false);
-      setShowRevokeConfirm(false);
-    }
+  const loadSummary = async () => {
+    if (!id) return;
+    const [{ count: present }, { count: late }] = await Promise.all([
+      supabase
+        .from("attendance")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", id)
+        .eq("status", "present"),
+      supabase
+        .from("attendance")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", id)
+        .eq("status", "late"),
+    ]);
+    setPresentCount(present ?? 0);
+    setLateCount(late ?? 0);
   };
 
   const handleSave = async () => {
@@ -235,9 +227,7 @@ export default function StudentDetail() {
             } else {
               message = fnError.message ?? message;
             }
-          } catch {
-            // keep the generic message if the response body isn't JSON
-          }
+          } catch {}
         }
         setError(message);
         return;
@@ -280,12 +270,10 @@ export default function StudentDetail() {
     setTimeout(() => setResetDone(false), 2000);
   };
 
-  const presentCount = records.filter((r) => r.status === "present").length;
-  const lateCount = records.filter((r) => r.status === "late").length;
-
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Student Detail" }} />
+      <StatusBar barStyle={statusBarStyle} />
       <View style={styles.header}>
         <BackButton style={styles.backButton} fallbackHref="/admin/students" />
         <Text style={styles.headerTitle}>Student Profile</Text>
@@ -294,88 +282,26 @@ export default function StudentDetail() {
       <ScrollView contentContainerStyle={styles.scroll}>
         {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
 
-        <Text style={styles.sectionMainTitle}>Edit Student</Text>
-        <Text style={styles.sectionSubtitle}>
-          Manage profile, access and attendance records.{" "}
-        </Text>
-        <View style={styles.card}>
-          <Text style={styles.label}>Full Name</Text>
-          <TextInput
-            style={styles.input}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholderTextColor="rgba(255,255,255,0.25)"
-          />
-
-          <Text style={styles.label}>School ID No.</Text>
-          <TextInput
-            style={styles.input}
-            value={studentNumber}
-            onChangeText={setStudentNumber}
-            autoCapitalize="characters"
-            placeholderTextColor="rgba(255,255,255,0.25)"
-          />
-
-          <TouchableOpacity
-            style={[styles.saveBtn, saving && styles.saveBtnDisabled]}
-            onPress={handleSave}
-            disabled={saving}
-          >
-            <Text style={styles.saveBtnText}>
-              {saving ? "Saving..." : saved ? "Saved" : "Save Changes"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={ui.heading}>QR Pass</Text>
+        <Text style={[ui.heading, styles.sectionHeading]}>Edit Student</Text>
         <View style={ui.card}>
-          <Text style={styles.roleDescription}>
-            Issue a longer-lived, printable QR pass for this student. It records
-            attendance like the in-app QR and can be revoked at any time.
-          </Text>
-          {revokedMsg ? (
-            <Text style={styles.passStatus}>{revokedMsg}</Text>
-          ) : null}
-          {hasPermission("qr:pass_issue") ? (
-            <TouchableOpacity
-              style={ui.button}
-              onPress={() => setShowPassModal(true)}
-            >
-              <Text style={ui.buttonText}>Download QR Pass</Text>
-            </TouchableOpacity>
-          ) : null}
-          {hasPermission("qr:pass_revoke") ? (
-            showRevokeConfirm ? (
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                <TouchableOpacity
-                  style={[
-                    styles.deleteBtn,
-                    { flex: 1 },
-                    revoking && styles.saveBtnDisabled,
-                  ]}
-                  onPress={handleRevokePass}
-                  disabled={revoking}
-                >
-                  <Text style={styles.deleteBtnText}>
-                    {revoking ? "Revoking..." : "Confirm Revoke"}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={() => setShowRevokeConfirm(false)}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity
-                style={styles.revertBtn}
-                onPress={() => setShowRevokeConfirm(true)}
-              >
-                <Text style={styles.revertBtnText}>Revoke Active Pass</Text>
-              </TouchableOpacity>
-            )
-          ) : null}
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => setOpenPanel("profile")}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Edit student profile"
+          >
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Full name</Text>
+              <Text style={styles.rowMeta} numberOfLines={1}>
+                {fullName || "—"}
+              </Text>
+            </View>
+            <ThemedIcon
+              source={require("../../assets/icons/Right Arrow.png")}
+              style={styles.chevron}
+            />
+          </TouchableOpacity>
         </View>
 
         {studentSections.length > 0 && (
@@ -432,43 +358,23 @@ export default function StudentDetail() {
             </>
           )}
 
-        <Text style={styles.sectionTitle}>Reset Password</Text>
-        <View style={styles.card}>
-          <Text style={styles.label}>New Password</Text>
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={styles.input}
-              value={newPassword}
-              onChangeText={setNewPassword}
-              placeholder={showPassword ? "At least 6 characters" : "••••••••"}
-              placeholderTextColor={themeColors.placeholder}
-              secureTextEntry={!showPassword}
-            />
-
-            <TouchableOpacity
-              style={styles.eyeButton}
-              onPress={() => setShowPassword((prev) => !prev)}
-              activeOpacity={0.7}
-            >
-              <ThemedIcon
-                source={require("../../assets/icons/eye.png")}
-                style={styles.eyeIcon}
-              />
-            </TouchableOpacity>
-          </View>
-
+        <Text style={[ui.heading, styles.sectionHeading]}>Reset Password</Text>
+        <View style={ui.card}>
           <TouchableOpacity
-            style={[styles.resetBtn, resetting && styles.saveBtnDisabled]}
-            onPress={handleResetPassword}
-            disabled={resetting}
+            style={styles.row}
+            onPress={() => setOpenPanel("security")}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Reset student password"
           >
-            <Text style={styles.resetBtnText}>
-              {resetting
-                ? "Resetting..."
-                : resetDone
-                  ? "Password Reset"
-                  : "Reset Password"}
-            </Text>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Password</Text>
+              <Text style={styles.rowMeta}>Reset password</Text>
+            </View>
+            <ThemedIcon
+              source={require("../../assets/icons/Right Arrow.png")}
+              style={styles.chevron}
+            />
           </TouchableOpacity>
         </View>
 
@@ -566,31 +472,109 @@ export default function StudentDetail() {
           >
             <Text style={styles.pagerBtnText}>← Previous</Text>
           </TouchableOpacity>
-          <Text style={styles.pagerLabel}>
-            {attendanceTotal === 0
-              ? "0"
-              : `${attendancePage * PAGE_SIZE + 1}–${Math.min((attendancePage + 1) * PAGE_SIZE, attendanceTotal)}`}{" "}
-            of {attendanceTotal}
-          </Text>
           <TouchableOpacity
-            style={[
-              styles.pagerBtn,
-              !attendanceHasNext && styles.pagerBtnDisabled,
-            ]}
+            style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
             onPress={() => setAttendancePage((p) => p + 1)}
-            disabled={!attendanceHasNext}
+            disabled={!hasNext}
           >
             <Text style={styles.pagerBtnText}>Next →</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
 
-      <StudentQrPassModal
-        visible={showPassModal}
-        studentId={id}
-        title="Student QR Pass"
-        onClose={() => setShowPassModal(false)}
-      />
+      <SettingsPopover
+        visible={openPanel === "profile"}
+        title="Edit Student"
+        onClose={() => setOpenPanel(null)}
+      >
+        <View style={styles.popoverForm}>
+          <Text style={ui.label}>FULL NAME</Text>
+          <View style={ui.field}>
+            <TextInput
+              style={ui.fieldText}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Student full name"
+              placeholderTextColor={themeColors.placeholder}
+              autoCapitalize="words"
+            />
+          </View>
+
+          <Text style={ui.label}>SCHOOL ID NO.</Text>
+          <View style={ui.field}>
+            <TextInput
+              style={ui.fieldText}
+              value={studentNumber}
+              onChangeText={setStudentNumber}
+              placeholder="School ID number"
+              placeholderTextColor={themeColors.placeholder}
+              autoCapitalize="characters"
+            />
+          </View>
+
+          {error ? <Text style={styles.popoverError}>{error}</Text> : null}
+          {saved ? <Text style={styles.popoverSaved}>Saved</Text> : null}
+
+          <TouchableOpacity
+            style={[ui.pillButton, saving && ui.pillButtonDisabled]}
+            onPress={handleSave}
+            disabled={saving}
+            activeOpacity={0.8}
+          >
+            <Text style={ui.pillButtonText}>
+              {saving ? "Saving..." : "Save Changes"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SettingsPopover>
+
+      <SettingsPopover
+        visible={openPanel === "security"}
+        title="Reset Password"
+        onClose={() => setOpenPanel(null)}
+      >
+        <View style={styles.popoverForm}>
+          <Text style={ui.label}>NEW PASSWORD</Text>
+          <View style={ui.field}>
+            <TextInput
+              style={ui.fieldText}
+              value={newPassword}
+              onChangeText={setNewPassword}
+              placeholder={showPassword ? "At least 6 characters" : "••••••••"}
+              placeholderTextColor={themeColors.placeholder}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity
+              style={styles.eyeButton}
+              onPress={() => setShowPassword((prev) => !prev)}
+              activeOpacity={0.7}
+            >
+              <Image
+                source={require("../../assets/icons/eye.png")}
+                style={styles.eyeIcon}
+              />
+            </TouchableOpacity>
+          </View>
+
+          {error ? <Text style={styles.popoverError}>{error}</Text> : null}
+          {resetDone ? (
+            <Text style={styles.popoverSaved}>Password reset</Text>
+          ) : null}
+
+          <TouchableOpacity
+            style={[ui.pillButton, resetting && ui.pillButtonDisabled]}
+            onPress={handleResetPassword}
+            disabled={resetting}
+            activeOpacity={0.8}
+          >
+            <Text style={ui.pillButtonText}>
+              {resetting ? "Resetting..." : "Reset Password"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SettingsPopover>
     </SafeAreaView>
   );
 }
@@ -604,7 +588,7 @@ const baseStyles = StyleSheet.create({
     backgroundColor: WHITE,
     borderBottomWidth: 1,
     borderBottomColor: BORDER,
-    marginTop: 30,
+    marginTop: 45,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -644,21 +628,9 @@ const baseStyles = StyleSheet.create({
     textTransform: "uppercase",
     marginTop: 16,
   },
-  sectionMainTitle: {
-    color: BLACK,
-    fontSize: 20,
-    fontWeight: "bold",
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    marginTop: 16,
+  sectionHeading: {
+    marginTop: 8,
   },
-  sectionSubtitle: {
-    color: BLACK,
-    fontSize: 14,
-    fontWeight: "semibold",
-    letterSpacing: 0.5,
-  },
-  passStatus: { color: "#287A3E", fontSize: 13, fontWeight: "600" },
   card: {
     backgroundColor: WHITE,
     borderColor: FADED_BLUE,
@@ -667,34 +639,51 @@ const baseStyles = StyleSheet.create({
     padding: 16,
     gap: 8,
   },
-  label: {
-    color: BLACK,
-    fontSize: 11,
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 44,
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+  rowTitle: {
+    color: colors.ink,
+    fontSize: 15,
     fontWeight: "600",
-    textTransform: "uppercase",
-    marginTop: 6,
+    fontFamily: font,
   },
-  inputContainer: {
-    position: "relative",
-    justifyContent: "center",
+  rowMeta: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: font,
   },
-  input: {
-    backgroundColor: FADED_BLUE,
-    borderWidth: 1,
-    borderColor: FADED_BLUE,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    paddingRight: 45, // space for eye
-    color: "#000",
-    fontSize: 14,
+  chevron: {
+    width: 14,
+    height: 14,
+    opacity: 0.55,
+  },
+  popoverForm: {
+    gap: 10,
+    paddingBottom: 8,
+  },
+  popoverError: {
+    color: colors.red,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: font,
+  },
+  popoverSaved: {
+    color: colors.success,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: font,
   },
   eyeButton: {
-    position: "absolute",
-    right: 12,
-    top: 0,
-    bottom: 0,
     width: 30,
+    height: "100%",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -703,15 +692,7 @@ const baseStyles = StyleSheet.create({
     height: 14,
     tintColor: "#8A8FA0",
   },
-  saveBtn: {
-    backgroundColor: BLUE,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 12,
-  },
   saveBtnDisabled: { opacity: 0.5 },
-  saveBtnText: { color: WHITE, fontSize: 14, fontWeight: "800" },
   roleDescription: {
     color: "#55596B",
     fontSize: 13,
@@ -743,16 +724,6 @@ const baseStyles = StyleSheet.create({
     alignItems: "center",
   },
   revertBtnText: { color: "#F2816B", fontSize: 14, fontWeight: "700" },
-  resetBtn: {
-    backgroundColor: BLUE,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 12,
-  },
-  resetBtnText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   deleteBtn: {
     backgroundColor: "rgba(242,129,107,0.15)",
     borderWidth: 1,
@@ -809,8 +780,8 @@ const baseStyles = StyleSheet.create({
     padding: 14,
     marginBottom: 8,
   },
-  recordSubject: { color: BLACK, fontSize: 14, fontWeight: "600" },
-  recordMeta: { color: BLACK, fontSize: 12, marginTop: 2 },
+  recordSubject: { color: WHITE, fontSize: 14, fontWeight: "600" },
+  recordMeta: { color: WHITE, fontSize: 12, marginTop: 2 },
   statusBadge: { fontSize: 13, fontWeight: "700" },
   empty: { color: BLACK, fontSize: 13, marginTop: 8 },
   pagerRow: {
@@ -827,5 +798,4 @@ const baseStyles = StyleSheet.create({
   },
   pagerBtnDisabled: { opacity: 0.3 },
   pagerBtnText: { color: BLACK, fontSize: 13, fontWeight: "600" },
-  pagerLabel: { color: BLACK, fontSize: 12 },
 });

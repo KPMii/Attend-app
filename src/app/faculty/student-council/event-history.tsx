@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { PAGE_SIZE, getPageRange, getRange } from "../../../lib/pagination";
+import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
@@ -120,9 +120,6 @@ export default function EventHistory() {
         >
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
-        <Text style={styles.pagerLabel}>
-          {getPageRange(page, totalCount).label} of {totalCount}
-        </Text>
         <TouchableOpacity
           style={[
             styles.pagerBtn,
@@ -188,5 +185,4 @@ const baseStyles = StyleSheet.create({
   },
   pagerBtnDisabled: { opacity: 0.3 },
   pagerBtnText: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  pagerLabel: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
 });

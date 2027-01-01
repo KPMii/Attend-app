@@ -8,11 +8,11 @@ import {
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
 import { ExitConfirmationDialog } from "../../../components/exitConfirmationDialog";
+import ThemedIcon from "../../../components/themedIcon";
 import { logoutAndRedirect } from "../../../lib/navigation";
+import { useThemedStyles } from "../../../lib/theme";
 import { useExitConfirmation } from "../../../lib/useExitConfirmation";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
-import { useThemedStyles } from "../../../lib/theme";
-import ThemedIcon from "../../../components/themedIcon";
 
 export default function StudentCouncilHome() {
   const styles = useThemedStyles(baseStyles);
@@ -180,7 +180,7 @@ const baseStyles = StyleSheet.create({
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     textAlign: "center",
-    marginTop: 52,
+    marginTop: 80,
     marginBottom: 20,
   },
   greetingCard: {
@@ -229,7 +229,7 @@ const baseStyles = StyleSheet.create({
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     marginBottom: 12,
-    marginTop: 4,
+    marginTop: 6,
   },
   startCard: {
     flexDirection: "row",

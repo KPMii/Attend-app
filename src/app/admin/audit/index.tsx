@@ -128,12 +128,6 @@ export default function AuditLog() {
         >
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
-        <Text style={styles.pagerLabel}>
-          {totalCount === 0
-            ? "0"
-            : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
-          of {totalCount}
-        </Text>
         <TouchableOpacity
           style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
@@ -224,11 +218,6 @@ const baseStyles = StyleSheet.create({
     color: "#305CDE",
     fontSize: 13,
     fontWeight: "700",
-    fontFamily: "Inter_400Regular",
-  },
-  pagerLabel: {
-    color: "#85899B",
-    fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
 });

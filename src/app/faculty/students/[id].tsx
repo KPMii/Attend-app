@@ -48,6 +48,8 @@ export default function StudentDetailReadOnly() {
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
+  const [presentCount, setPresentCount] = useState(0);
+  const [lateCount, setLateCount] = useState(0);
   const [showPassModal, setShowPassModal] = useState(false);
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const canIssuePass = hasPermission("qr:pass_issue");
@@ -56,6 +58,7 @@ export default function StudentDetailReadOnly() {
     if (!id) return;
     loadProfile();
     loadSections();
+    loadSummary();
   }, [id]);
 
   useEffect(() => {
@@ -110,8 +113,23 @@ export default function StudentDetailReadOnly() {
     setLoading(false);
   };
 
-  const presentCount = records.filter((r) => r.status === "present").length;
-  const lateCount = records.filter((r) => r.status === "late").length;
+  const loadSummary = async () => {
+    if (!id) return;
+    const [{ count: present }, { count: late }] = await Promise.all([
+      supabase
+        .from("attendance")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", id)
+        .eq("status", "present"),
+      supabase
+        .from("attendance")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", id)
+        .eq("status", "late"),
+    ]);
+    setPresentCount(present ?? 0);
+    setLateCount(late ?? 0);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -241,12 +259,6 @@ export default function StudentDetailReadOnly() {
           >
             <Text style={styles.pagerBtnText}>← Previous</Text>
           </TouchableOpacity>
-          <Text style={styles.pagerLabel}>
-            {totalCount === 0
-              ? "0"
-              : `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)}`}{" "}
-            of {totalCount}
-          </Text>
           <TouchableOpacity
             style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
             onPress={() => setPage((p) => p + 1)}
@@ -462,5 +474,4 @@ const baseStyles = StyleSheet.create({
   },
   pagerBtnDisabled: { opacity: 0.35 },
   pagerBtnText: { color: BLUE, fontSize: 13, fontWeight: "700" },
-  pagerLabel: { color: "#85899B", fontSize: 12 },
 });

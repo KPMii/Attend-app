@@ -466,6 +466,7 @@ const baseStyles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
+    marginBottom: 25,
   },
   systemRow: {
     flexDirection: "row",

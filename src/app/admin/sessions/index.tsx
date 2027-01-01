@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { useAuthStore } from "../../../../stores/authStore";
-import { PAGE_SIZE, getPageRange, getRange } from "../../../lib/pagination";
+import { PAGE_SIZE, getRange } from "../../../lib/pagination";
 import { supabase } from "../../../lib/supabase";
 import { useNavigationLock } from "../../../lib/useNavigationLock";
 
@@ -126,9 +126,6 @@ export default function FacultySessionHistory() {
         >
           <Text style={styles.pagerBtnText}>← Previous</Text>
         </TouchableOpacity>
-        <Text style={styles.pagerLabel}>
-          {getPageRange(page, totalCount).label} of {totalCount}
-        </Text>
         <TouchableOpacity
           style={[styles.pagerBtn, !hasNext && styles.pagerBtnDisabled]}
           onPress={() => setPage((p) => p + 1)}
@@ -191,5 +188,4 @@ const baseStyles = StyleSheet.create({
   },
   pagerBtnDisabled: { opacity: 0.3 },
   pagerBtnText: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  pagerLabel: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
 });
